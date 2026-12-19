@@ -1,4 +1,4 @@
-// Built at: 2026/12/18 22:12:03
+// Built at: 2026/12/19 19:38:46
 var we = Object.defineProperty;
 var O = (t, e, i) => () => {
   if (i) throw i[0];
@@ -24,10 +24,11 @@ var Oe, G = O(() => {
     live: "\u76F4\u64AD",
     for_you: "\u63A8\u8350",
     trending: "\u70ED\u95E8",
-    anime: "\u52A8\u753B",
+    bangumi: "\u756A\u5267",
     film: "\u5F71\u89C6",
     messages: "\u6D88\u606F",
     home: "\u9996\u9875",
+    categories: "\u5206\u533A",
     following: "\u52A8\u6001",
     me: "\u6211\u7684",
     downloads: "\u79BB\u7EBF\u7F13\u5B58",
@@ -59,10 +60,11 @@ var Ie, Y = O(() => {
     live: "\u76F4\u64AD",
     for_you: "\u63A8\u85A6",
     trending: "\u71B1\u9580",
-    anime: "\u52D5\u756B",
+    bangumi: "\u756A\u5287",
     film: "\u5F71\u8996",
     messages: "\u8A0A\u606F",
     home: "\u9996\u9801",
+    categories: "\u5206\u5340",
     following: "\u95DC\u6CE8",
     me: "\u6211\u7684",
     downloads: "\u96E2\u7DDA\u5FEB\u53D6",
@@ -94,10 +96,11 @@ var Se, ee = O(() => {
     live: "Live",
     for_you: "For You",
     trending: "Trending",
-    anime: "Anime",
+    bangumi: "Anime",
     film: "Film & TV",
     messages: "Messages",
     home: "Home",
+    categories: "Categories",
     following: "Following",
     me: "Me",
     downloads: "Downloads",
@@ -129,10 +132,11 @@ var Ce, ie = O(() => {
     live: "\u30E9\u30A4\u30D6",
     for_you: "\u304A\u3059\u3059\u3081",
     trending: "\u6025\u4E0A\u6607",
-    anime: "\u30A2\u30CB\u30E1",
+    bangumi: "\u30A2\u30CB\u30E1",
     film: "\u6620\u753B\u30FB\u30C9\u30E9\u30DE",
     messages: "\u30E1\u30C3\u30BB\u30FC\u30B8",
     home: "\u30DB\u30FC\u30E0",
+    categories: "\u30AB\u30C6\u30B4\u30EA",
     following: "\u30D5\u30A9\u30ED\u30FC",
     me: "\u30DE\u30A4\u30DA\u30FC\u30B8",
     downloads: "\u30AA\u30D5\u30E9\u30A4\u30F3\u4FDD\u5B58",
@@ -649,7 +653,7 @@ var ae = t => ({
     }, {
       pos: 4,
       id: 3502,
-      name: t.anime,
+      name: t.bangumi,
       tab_id: "bangumi",
       uri: "bilibili://pgc/bangumi_v2"
     }, {
@@ -716,7 +720,7 @@ var ae = t => ({
     }, {
       pos: 4,
       id: 4178,
-      name: "\u756A\u5267",
+      name: t.bangumi,
       tab_id: "bangumi",
       uri: "bilibili://pgc/home"
     }, {
@@ -737,7 +741,7 @@ var ae = t => ({
     }, {
       pos: 2,
       id: 4181,
-      name: "\u5206\u533A",
+      name: t.categories,
       tab_id: "region",
       uri: "bilibili://pegasus/channel/",
       icon: "http://i0.hdslb.com/bfs/archive/b4f621f268c1f9eda501805135f132aa9498b0ba.png",
