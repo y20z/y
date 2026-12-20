@@ -51,11 +51,11 @@ if(resStatus !== 200) {
     } else if (url.includes("ad/getFeedAd")) {
         const getFeedAdResIdlObj = GetFeedAdResIdl.fromBinary(binaryBody,{readUnknownField: true});
 
-        const appArr = [getFeedAdResIdlObj.data?.recom, getFeedAdResIdlObj.data?.frs, getFeedAdResIdlObj.data?.pbBanner,
-            getFeedAdResIdlObj.data?.pbComment]
-            .filter(arr => arr?.length > 0);
-        if(appArr.length){
-            appArr.forEach(arr => removeGoodsInfo(arr));
+        if(getFeedAdResIdlObj.data){
+            getFeedAdResIdlObj.data.recom = [];
+            getFeedAdResIdlObj.data.frs = [];
+            getFeedAdResIdlObj.data.pbBanner = [];
+            getFeedAdResIdlObj.data.pbComment = [];
             body = GetFeedAdResIdl.toBinary(getFeedAdResIdlObj);
         } else {
             body = binaryBody;
