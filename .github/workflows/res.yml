@@ -6,6 +6,7 @@ name: res.yml
 env:
   R_REPO: y20z/r
   PUBLIC_LOG_KEYS: "dd ke ru"
+  PUBLIC_LOGS_ENABLED: "true"
 
 on:
   schedule:
@@ -149,7 +150,7 @@ jobs:
       # 仅在存在待发布记录时检出 R 仓库 Logs 分支。
       - name: Checkout public logs
         id: r_checkout
-        if: steps.sync.outputs.has_changelog == 'true'
+        if: env.PUBLIC_LOGS_ENABLED == 'true' && steps.sync.outputs.has_changelog == 'true'
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -162,7 +163,7 @@ jobs:
       # 将允许公开的来源变更整理为匿名 Markdown 日志并推送到 R/Logs。
       - name: Publish anonymous logs
         id: publish
-        if: false
+        if: env.PUBLIC_LOGS_ENABLED == 'true' && steps.sync.outputs.has_changelog == 'true' && steps.r_checkout.outcome == 'success'
         continue-on-error: true
         shell: bash
         env:
