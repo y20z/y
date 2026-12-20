@@ -1,17 +1,17 @@
 # 规则处理报告
 
-> 更新时间：2026-12-20 07:48:51（北京时间）
+> 更新时间：2026-12-20 12:21:14（北京时间）
 
 ## 数据源
 
 | <small>来源</small> | <small>类&#8288;型</small> | <small>状态</small> | <small>保留<br>规则</small> | <small>关注<br>项</small> |
 |:---:|:---:|:---:|:---:|:---:|
-| <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>118</small> | <small>0</small> |
+| <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>119</small> | <small>0</small> |
 | <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>87</small> | <small>0</small> |
 | <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35697</small> | <small>0</small> |
 | <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1373</small> | <small>279</small> |
 | <small>TELEGRAM</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>14</small> | <small>0</small> |
-| <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6313</small> | <small>43</small> |
+| <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6315</small> | <small>43</small> |
 | <small>ACL4SSR</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>173</small> | <small>0</small> |
 | <small>BLACKMATRIX7</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>400</small> | <small>0</small> |
 
@@ -309,7 +309,7 @@
 <ul>
 <li style="list-style:none"><details>
 <summary>展开更多</summary>
-<div>全量分类处理：状态：完成；成功 1562 个，失败 0 个；官方分类：1562 个</div>
+<div>全量分类处理：状态：完成；成功 1563 个，失败 0 个；官方分类：1563 个</div>
 <p>异常：CN 跳过 3 条无法安全转换的正则表达式规则。</p>
 <p>异常：ALPHABET 跳过 2 条无法安全转换的正则表达式规则。</p>
 <p>异常：AMAZON 跳过 3 条无法安全转换的正则表达式规则。</p>
