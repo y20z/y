@@ -570,7 +570,8 @@
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/yt-sub-clean.js": "js/yt-sub-clean.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/yt-zh-sub.js": "js/yt-zh-sub.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Reject-AD/main/rewrite.conf": "config/rewrite.conf",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Forward/main/forward_rank.js": "js/forward-rank.js"
+        "https://raw.githubusercontent.com/ZenmoFeiShi/Forward/main/forward_rank.js": "js/forward-rank.js",
+        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/pdddk.js": "js/pdddk.js"
       }
     },
     {
