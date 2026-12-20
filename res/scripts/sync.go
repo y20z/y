@@ -22,6 +22,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 // 单个远程资源允许的最大响应体积。
@@ -104,6 +105,7 @@ type dynamicPrefix struct {
 	Prefix string `json:"prefix"`
 }
 
+// syncer 保存同步过程的共享状态；trees 仅在主协程中访问，无需加锁。
 type syncer struct {
 	client        *http.Client
 	token         string
@@ -283,7 +285,7 @@ func run() error {
 	seenFiles := make(map[string]string, len(tasks))
 	filteredTasks := tasks[:0]
 	for _, task := range tasks {
-		if task.name == "" || task.name == "." || task.name == ".." || path.IsAbs(task.name) || path.Clean(task.name) != task.name || strings.HasPrefix(task.name, "../") || strings.Contains(task.name, "\\") {
+		if !validRelativePath(task.name) {
 			s.addFailure(task.src, task.name, fileType(task.name), "无效输出路径")
 			continue
 		}
@@ -398,6 +400,12 @@ func dynamicOutputPath(remote string) string {
 		dir = "js"
 	}
 	return path.Join(dir, path.Base(remote))
+}
+
+// validRelativePath 检查输出文件名是否为安全的相对路径，防止路径穿越与绝对路径写入。
+func validRelativePath(name string) bool {
+	return name != "" && name != "." && name != ".." && !path.IsAbs(name) &&
+		path.Clean(name) == name && !strings.HasPrefix(name, "../") && !strings.Contains(name, "\\")
 }
 
 // readPrefixes 解析动态文件配置中的文件名前缀。
@@ -655,7 +663,7 @@ func rawTreeURL(dirURL, remotePath string) (string, error) {
 
 // syncFile 下载资源、格式化 JavaScript，并分别写入原始目录和处理目录。
 func (s *syncer) syncFile(src source, groupID int, remoteURL, name string) bool {
-	if name == "" || name == "." || name == ".." || path.IsAbs(name) || path.Clean(name) != name || strings.HasPrefix(name, "../") || strings.Contains(name, "\\") {
+	if !validRelativePath(name) {
 		s.addFailure(src, name, fileType(name), "本地相对路径无效")
 		return false
 	}
@@ -666,9 +674,7 @@ func (s *syncer) syncFile(src source, groupID int, remoteURL, name string) bool 
 		if status == 0 {
 			httpCode = "-"
 		}
-		s.mu.Lock()
-		s.results = append(s.results, result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: "下载失败", HTTP: httpCode, Error: err.Error(), Format: "不适用"})
-		s.mu.Unlock()
+		s.addResult(result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: "下载失败", HTTP: httpCode, Error: err.Error(), Format: "不适用"})
 		fmt.Printf("::warning title=下载失败::%s/%s | %s | %v\n", src.Name, name, httpCode, err)
 		return false
 	}
@@ -676,9 +682,7 @@ func (s *syncer) syncFile(src source, groupID int, remoteURL, name string) bool 
 	// JavaScript 空响应视为上游异常，不能用空文件覆盖现有资源。
 	formatStatus := "不适用"
 	if strings.HasSuffix(strings.ToLower(name), ".js") && len(bytes.TrimSpace(body)) == 0 {
-		s.mu.Lock()
-		s.results = append(s.results, result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: "上游空文件", HTTP: strconv.Itoa(status), Error: "上游返回空内容，保留本地文件", Format: "上游空文件"})
-		s.mu.Unlock()
+		s.addResult(result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: "上游空文件", HTTP: strconv.Itoa(status), Error: "上游返回空内容，保留本地文件", Format: "上游空文件"})
 		fmt.Printf("::warning title=上游空文件::%s | 保留本地文件\n", name)
 		return false
 	}
@@ -708,16 +712,12 @@ func (s *syncer) syncFile(src source, groupID int, remoteURL, name string) bool 
 	rawTarget := filepath.Join(src.Target, filepath.FromSlash(name))
 	rawStatus, rawDiff, err := syncOne(rawTarget, body)
 	if err != nil {
-		s.mu.Lock()
-		s.results = append(s.results, result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: "写入失败", RawStatus: "写入失败", HTTP: strconv.Itoa(status), Error: "保存原始文件失败: " + err.Error(), Format: "不适用"})
-		s.mu.Unlock()
+		s.addResult(result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: "写入失败", RawStatus: "写入失败", HTTP: strconv.Itoa(status), Error: "保存原始文件失败: " + err.Error(), Format: "不适用"})
 		fmt.Printf("::error title=写入失败::%s/%s 原始文件 | %v\n", src.Name, name, err)
 		return false
 	}
 	if rawStatus != "无变化" {
-		s.mu.Lock()
-		s.changes = append(s.changes, change{Source: src.Name, Key: src.Key, Group: groupID, Name: name, Path: filepath.ToSlash(rawTarget), Status: rawStatus})
-		s.mu.Unlock()
+		s.addChange(change{Source: src.Name, Key: src.Key, Group: groupID, Name: name, Path: filepath.ToSlash(rawTarget), Status: rawStatus})
 	}
 
 	// 原始文件成功后再写处理目录；两个目录分别记录状态和差异。
@@ -725,20 +725,14 @@ func (s *syncer) syncFile(src source, groupID int, remoteURL, name string) bool 
 	parsedTarget := filepath.Join(parsedDir, filepath.FromSlash(name))
 	parsedStatus, parsedDiff, err := syncOne(parsedTarget, parsedBody)
 	if err != nil {
-		s.mu.Lock()
-		s.results = append(s.results, result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: "写入失败", RawStatus: rawStatus, RawDiff: rawDiff, HTTP: strconv.Itoa(status), Error: "保存处理文件失败: " + err.Error(), Format: formatStatus})
-		s.mu.Unlock()
+		s.addResult(result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: "写入失败", RawStatus: rawStatus, RawDiff: rawDiff, HTTP: strconv.Itoa(status), Error: "保存处理文件失败: " + err.Error(), Format: formatStatus})
 		fmt.Printf("::error title=写入失败::%s/%s 处理文件 | %v\n", src.Name, name, err)
 		return false
 	}
 	if parsedStatus != "无变化" {
-		s.mu.Lock()
-		s.changes = append(s.changes, change{Source: src.Name, Key: src.Key, Group: groupID, Name: name, Path: filepath.ToSlash(parsedTarget), Status: parsedStatus, Diff: parsedDiff, Parsed: true})
-		s.mu.Unlock()
+		s.addChange(change{Source: src.Name, Key: src.Key, Group: groupID, Name: name, Path: filepath.ToSlash(parsedTarget), Status: parsedStatus, Diff: parsedDiff, Parsed: true})
 	}
-	s.mu.Lock()
-	s.results = append(s.results, result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: parsedStatus, RawStatus: rawStatus, RawDiff: rawDiff, Diff: parsedDiff, HTTP: strconv.Itoa(status), Error: formatError, Format: formatStatus})
-	s.mu.Unlock()
+	s.addResult(result{Source: src.Name, Target: src.Target, Name: name, Type: fileType(name), Status: parsedStatus, RawStatus: rawStatus, RawDiff: rawDiff, Diff: parsedDiff, HTTP: strconv.Itoa(status), Error: formatError, Format: formatStatus})
 	if rawStatus != "无变化" || parsedStatus != "无变化" {
 		fmt.Printf("%s %s/%s\n", parsedStatus, src.Name, name)
 	}
@@ -858,18 +852,28 @@ func removeOne(file string) (bool, string, error) {
 
 // addWriteFailure 记录文件写入失败结果并输出警告。
 func (s *syncer) addWriteFailure(src source, name, kind, message string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.results = append(s.results, result{Source: src.Name, Target: src.Target, Name: name, Type: kind, Status: "写入失败", HTTP: "-", Error: message, Format: "不适用"})
+	s.addResult(result{Source: src.Name, Target: src.Target, Name: name, Type: kind, Status: "写入失败", HTTP: "-", Error: message, Format: "不适用"})
 	fmt.Printf("::error title=写入失败::%s/%s | %s\n", src.Name, name, message)
 }
 
 // addFailure 记录资源同步失败结果并输出警告。
 func (s *syncer) addFailure(src source, name, kind, message string) {
+	s.addResult(result{Source: src.Name, Target: src.Target, Name: name, Type: kind, Status: "下载失败", HTTP: "-", Error: message, Format: "不适用"})
+	fmt.Printf("::warning title=同步失败::%s/%s | %s\n", src.Name, name, message)
+}
+
+// addResult 线程安全地记录一条同步结果。
+func (s *syncer) addResult(r result) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.results = append(s.results, result{Source: src.Name, Target: src.Target, Name: name, Type: kind, Status: "下载失败", HTTP: "-", Error: message, Format: "不适用"})
-	fmt.Printf("::warning title=同步失败::%s/%s | %s\n", src.Name, name, message)
+	s.results = append(s.results, r)
+}
+
+// addChange 线程安全地记录一条文件变更。
+func (s *syncer) addChange(c change) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.changes = append(s.changes, c)
 }
 
 // fileType 根据文件扩展名识别资源类型。
@@ -899,13 +903,22 @@ func formatJS(body []byte) ([]byte, error) {
 	cmd.Stdout = &out
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
-		message := strings.TrimSpace(stderr.String())
-		if len(message) > 300 {
-			message = message[:300]
-		}
+		message := truncateUTF8(strings.TrimSpace(stderr.String()), 300)
 		return nil, fmt.Errorf("%v %s", err, message)
 	}
 	return out.Bytes(), nil
+}
+
+// truncateUTF8 将字符串截断到不超过 maxBytes 字节，且不切断多字节字符。
+func truncateUTF8(s string, maxBytes int) string {
+	if len(s) <= maxBytes {
+		return s
+	}
+	cut := maxBytes
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+	return s[:cut]
 }
 
 // atomicWrite 通过临时文件安全写入目标文件。
@@ -933,39 +946,39 @@ func atomicWrite(file string, data []byte) error {
 	return os.Rename(tmp.Name(), file)
 }
 
-// makeDiff 生成旧内容与新内容之间的差异文件。
+// writeTempFile 将数据写入系统临时目录中的新文件并返回路径；失败时删除残留文件。
+func writeTempFile(pattern string, data []byte) (string, error) {
+	f, err := os.CreateTemp("", pattern)
+	if err != nil {
+		return "", err
+	}
+	name := f.Name()
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		os.Remove(name)
+		return "", err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(name)
+		return "", err
+	}
+	return name, nil
+}
+
+// makeDiff 生成旧内容与新内容之间的差异文件，返回差异文件路径；无差异或失败时返回空字符串。
 func makeDiff(old, current []byte) string {
-	oldFile, err := os.CreateTemp("", "sync-old-*.tmp")
+	oldName, err := writeTempFile("sync-old-*.tmp", old)
 	if err != nil {
 		return ""
 	}
-	defer func() {
-		oldFile.Close()
-		os.Remove(oldFile.Name())
-	}()
-	if _, err := oldFile.Write(old); err != nil {
-		return ""
-	}
-	if err := oldFile.Close(); err != nil {
-		return ""
-	}
-
-	newFile, err := os.CreateTemp("", "sync-new-*.tmp")
+	defer os.Remove(oldName)
+	newName, err := writeTempFile("sync-new-*.tmp", current)
 	if err != nil {
 		return ""
 	}
-	defer func() {
-		newFile.Close()
-		os.Remove(newFile.Name())
-	}()
-	if _, err := newFile.Write(current); err != nil {
-		return ""
-	}
-	if err := newFile.Close(); err != nil {
-		return ""
-	}
+	defer os.Remove(newName)
 
-	cmd := exec.Command("diff", "-U3", "--label", "旧版", "--label", "新版", oldFile.Name(), newFile.Name())
+	cmd := exec.Command("diff", "-U3", "--label", "旧版", "--label", "新版", oldName, newName)
 	out, err := cmd.Output()
 	if err != nil {
 		var exitErr *exec.ExitError
@@ -976,21 +989,11 @@ func makeDiff(old, current []byte) string {
 	if len(out) == 0 {
 		return ""
 	}
-
-	diffFile, err := os.CreateTemp("", "sync-diff-*.patch")
+	diffName, err := writeTempFile("sync-diff-*.patch", out)
 	if err != nil {
 		return ""
 	}
-	if _, err := diffFile.Write(out); err != nil {
-		diffFile.Close()
-		os.Remove(diffFile.Name())
-		return ""
-	}
-	if err := diffFile.Close(); err != nil {
-		os.Remove(diffFile.Name())
-		return ""
-	}
-	return diffFile.Name()
+	return diffName
 }
 
 // writeJSON 将数据序列化为 JSON 并写入文件。
@@ -1024,16 +1027,44 @@ func writeChangelog(file string, changes []change) error {
 	return os.WriteFile(file, []byte(b.String()), 0600)
 }
 
+// resultKind 将单条结果归入统计类别；报告与终端摘要共用此规则。
+func resultKind(r result) string {
+	switch {
+	case r.Status == "下载失败":
+		return "下载失败"
+	case r.Status == "写入失败":
+		return "写入失败"
+	case r.RawStatus == "删除成功" || r.Status == "删除成功":
+		return "删除"
+	case r.RawStatus == "新增成功" || r.Status == "新增成功":
+		return "新增"
+	case r.RawStatus == "更新成功" || r.Status == "更新成功":
+		return "更新"
+	case r.Format == "上游空文件":
+		return "上游空文件"
+	default:
+		return "无变化"
+	}
+}
+
+// countResults 按 resultKind 统计各类别的结果数量。
+func countResults(results []result) map[string]int {
+	counts := make(map[string]int)
+	for _, r := range results {
+		counts[resultKind(r)]++
+	}
+	return counts
+}
+
 // writeReport 汇总同步结果并生成 Markdown 报告。
 func writeReport(results []result) error {
 	var b strings.Builder
 	beijing := time.FixedZone("UTC+8", 8*60*60)
 	fmt.Fprintf(&b, "生成时间：%s（北京时间 UTC+8）\n\n", time.Now().In(beijing).Format("2006-01-02 15:04:05"))
+	// 统计资源类型与目录；状态类别统计由 countResults 统一完成，与终端摘要口径一致。
 	total, plugins, scripts, other := 0, 0, 0, 0
-	added, updated, deleted, unchanged, failed, writeFailed, formatFailed, empty := 0, 0, 0, 0, 0, 0, 0, 0
 	dirs := make([]string, 0)
 	seen := map[string]bool{}
-	// 汇总资源类型、文件变更状态和异常类型，避免同一结果重复计数。
 	for _, r := range results {
 		total++
 		switch r.Type {
@@ -1048,21 +1079,13 @@ func writeReport(results []result) error {
 			seen[r.Target] = true
 			dirs = append(dirs, r.Target)
 		}
-		switch {
-		case r.Status == "下载失败":
-			failed++
-		case r.Status == "写入失败":
-			writeFailed++
-		case r.RawStatus == "删除成功" || r.Status == "删除成功":
-			deleted++
-		case r.RawStatus == "新增成功" || r.Status == "新增成功":
-			added++
-		case r.RawStatus == "更新成功" || r.Status == "更新成功":
-			updated++
-		case r.Format == "上游空文件":
-		default:
-			unchanged++
-		}
+	}
+	counts := countResults(results)
+	added, updated, deleted, unchanged := counts["新增"], counts["更新"], counts["删除"], counts["无变化"]
+	failed, writeFailed := counts["下载失败"], counts["写入失败"]
+	// 格式化与上游空文件按 Format 字段统计，覆盖所有结果，与原有报告口径一致。
+	formatFailed, empty := 0, 0
+	for _, r := range results {
 		switch r.Format {
 		case "失败":
 			formatFailed++
@@ -1183,30 +1206,13 @@ func writeDiff(b *strings.Builder, file string) {
 	b.Write(diff)
 	b.WriteString("\n" + fence + "\n</details>\n")
 }
+
 // printSummary 在终端输出本次同步的统计结果。
 func printSummary(results []result) {
-	added, updated, deleted, unchanged, failed, writeFailed, empty := 0, 0, 0, 0, 0, 0, 0
-	for _, r := range results {
-		switch {
-		case r.Status == "下载失败":
-			failed++
-		case r.Status == "写入失败":
-			writeFailed++
-		case r.RawStatus == "删除成功" || r.Status == "删除成功":
-			deleted++
-		case r.RawStatus == "新增成功" || r.Status == "新增成功":
-			added++
-		case r.RawStatus == "更新成功" || r.Status == "更新成功":
-			updated++
-		case r.Format == "上游空文件":
-			empty++
-		default:
-			unchanged++
-		}
-	}
+	counts := countResults(results)
 	fmt.Println("========== Resource Sync ==========")
 	fmt.Printf("资源：%d | 新增：%d | 更新：%d | 删除：%d | 无变化：%d | 下载失败：%d | 写入失败：%d | 上游空文件：%d\n",
-		len(results), added, updated, deleted, unchanged, failed, writeFailed, empty)
+		len(results), counts["新增"], counts["更新"], counts["删除"], counts["无变化"], counts["下载失败"], counts["写入失败"], counts["上游空文件"])
 	fmt.Println("报告：res/scripts/report.md")
 	fmt.Println("=====================================")
 }
