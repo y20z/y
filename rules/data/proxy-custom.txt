@@ -15,6 +15,7 @@ DOMAIN-SUFFIX,cdnjhd.com
 DOMAIN-SUFFIX,dler.io
 DOMAIN-SUFFIX,defensenews.com
 DOMAIN-SUFFIX,fifthdomain.com
+DOMAIN-SUFFIX,dickexplorer.com
 DOMAIN-SUFFIX,featureassets.org
 DOMAIN-SUFFIX,garena.com
 DOMAIN-SUFFIX,gameloft.com
