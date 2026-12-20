@@ -624,6 +624,12 @@
         },
         "https://github.com/Hey-sayiwanna/Surge-Modules/tree/main/Xianyu": {
           "prefix": "XianyuPure"
+        },
+        "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/8956d899481a48473f9912852430afd4be2ba7e3/ChinaMobile/ChinaMobilePure.plugin": "config/ChinaMobilePure.plugin",
+        "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/8956d899481a48473f9912852430afd4be2ba7e3/ChinaMobile/ChinaMobilePure.qx.conf": "config/ChinaMobilePure.qx.conf",
+        "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/8956d899481a48473f9912852430afd4be2ba7e3/ChinaMobile/ChinaMobilePure.sgmodule": "config/ChinaMobilePure.sgmodule",
+        "https://github.com/Hey-sayiwanna/Surge-Modules/tree/8956d899481a48473f9912852430afd4be2ba7e3/ChinaMobile": {
+          "prefix": "ChinaMobilePure"
         }
       }
     },
