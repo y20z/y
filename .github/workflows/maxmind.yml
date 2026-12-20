@@ -31,7 +31,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 最坏情况下 4 个文件 × 4 次尝试 × 每次 300 秒超时 + 重试等待，需要超过 45 分钟。
+    timeout-minutes: 90
     permissions:
       contents: write
 
@@ -271,19 +272,4 @@ jobs:
           fi
 
           # 推送遇到并发更新时先变基；冲突则终止，避免覆盖其他目录的提交。
-          for attempt in 1 2 3 4 5; do
-            if git_auth "$GH_TOKEN" push origin HEAD:main; then
-              exit 0
-            fi
-            [[ "$attempt" -lt 5 ]] || break
-            git_auth "$GH_TOKEN" fetch origin refs/heads/main
-            if ! git rebase FETCH_HEAD; then
-              git rebase --abort || true
-              echo "::error::Y/main 更新期间发生冲突，拒绝覆盖其他目录的提交。"
-              exit 1
-            fi
-            sleep "$attempt"
-          done
-
-          echo "::error::多次尝试后仍无法推送 Y/main。"
-          exit 1
+          push_with_rebase "$GH_TOKEN" main
