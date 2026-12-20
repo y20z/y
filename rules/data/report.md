@@ -1,15 +1,15 @@
 # 规则处理报告
 
-> 更新时间：2026-12-20 12:21:14（北京时间）
+> 更新时间：2026-12-21 02:07:30（北京时间）
 
 ## 数据源
 
 | <small>来源</small> | <small>类&#8288;型</small> | <small>状态</small> | <small>保留<br>规则</small> | <small>关注<br>项</small> |
 |:---:|:---:|:---:|:---:|:---:|
-| <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>119</small> | <small>0</small> |
+| <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>120</small> | <small>0</small> |
 | <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>87</small> | <small>0</small> |
-| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35697</small> | <small>0</small> |
-| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1373</small> | <small>279</small> |
+| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35721</small> | <small>0</small> |
+| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1371</small> | <small>279</small> |
 | <small>TELEGRAM</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>14</small> | <small>0</small> |
 | <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6315</small> | <small>43</small> |
 | <small>ACL4SSR</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>173</small> | <small>0</small> |
@@ -358,19 +358,19 @@
 
 ## 规则冲突
 
-共 **6788 项**
+共 **6791 项**
 
 ### proxy
 
 | 类型 | 数量 |
 |---|---:|
-| 远程规则覆盖 | 290 |
-| 远程规则重复 | 2624 |
+| 远程规则覆盖 | 291 |
+| 远程规则重复 | 2626 |
 | 白名单未生效 | 31 |
 
-**proxy · 明细（2945 项）**
+**proxy · 明细（2948 项）**
 
-**远程规则覆盖 · 290 项**
+**远程规则覆盖 · 291 项**
 
 <ul>
 <li style="list-style:none"><details>
@@ -537,6 +537,7 @@
 <p>DOMAIN-SUFFIX,zh.pokerstrategy.com → DOMAIN-SUFFIX,pokerstrategy.com（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,afa.gov.tw → DOMAIN-SUFFIX,gov.tw（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,about.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
+<p>DOMAIN-SUFFIX,aistudio.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,archives.gov.tw → DOMAIN-SUFFIX,gov.tw（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,bli.gov.tw → DOMAIN-SUFFIX,gov.tw（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,boca.gov.tw → DOMAIN-SUFFIX,gov.tw（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
@@ -668,7 +669,7 @@
 </details></li>
 </ul>
 
-**远程规则重复 · 2624 项**
+**远程规则重复 · 2626 项**
 
 <ul>
 <li style="list-style:none"><details>
@@ -681,6 +682,7 @@
 <p>DOMAIN-SUFFIX,9bis.com → DOMAIN-SUFFIX,9bis.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,9bis.net → DOMAIN-SUFFIX,9bis.net（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,9gag.com → DOMAIN-SUFFIX,9gag.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
+<p>DOMAIN-SUFFIX,18mh.net → DOMAIN-SUFFIX,18mh.net（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,123av.me → DOMAIN-SUFFIX,123av.me（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,1337x.to → DOMAIN-SUFFIX,1337x.to（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,2047.one → DOMAIN-SUFFIX,2047.one（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
@@ -1725,6 +1727,7 @@
 <p>DOMAIN-SUFFIX,gettyimages.hk → DOMAIN-SUFFIX,gettyimages.hk（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,gettyimages.in → DOMAIN-SUFFIX,gettyimages.in（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,gettyimages.it → DOMAIN-SUFFIX,gettyimages.it（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
+<p>DOMAIN-SUFFIX,greenbean.media → DOMAIN-SUFFIX,greenbean.media（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,garudalinux.org → DOMAIN-SUFFIX,garudalinux.org（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,globaljihad.net → DOMAIN-SUFFIX,globaljihad.net（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,golden-ages.org → DOMAIN-SUFFIX,golden-ages.org（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
