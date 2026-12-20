@@ -1155,6 +1155,28 @@
         "https://raw.githubusercontent.com/Biliverse/BoxJs/main/BiliBili.boxjs.json": "config/BiliBili.boxjs.json",
         "https://raw.githubusercontent.com/Biliverse/BoxJs/main/BiliIntl.boxjs.beta.json": "config/BiliIntl.boxjs.beta.json"
       }
+    },
+    {
+      "name": "nekosayax",
+      "type": "github",
+      "target": "res/source/nekosayax",
+      "enabled": true,
+      "key": "ne",
+      "ua": "",
+      "files": {
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/Tieba.Lite.sgmodule": "config/Tieba.Lite.sgmodule",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/Tieba.Lite.yaml": "config/Tieba.Lite.yaml",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/Tieba.Lite.lpx": "config/Tieba.Lite.lpx",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/Tieba.Lite.qxrewrite": "config/Tieba.Lite.qxrewrite",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/surge/settings.js": "js/surge.settings.js",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/surge/proto.js": "js/surge.proto.js",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/egern/settings.js": "js/egern.settings.js",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/egern/proto.js": "js/egern.proto.js",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/loon/settings.js": "js/loon.settings.js",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/loon/proto.js": "js/loon.proto.js",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/settings.js": "js/qx.settings.js",
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/proto.js": "js/qx.proto.js"
+      }
     }
   ]
 }
