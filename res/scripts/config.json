@@ -615,7 +615,16 @@
         "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.plugin": "config/PDDPure.plugin",
         "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoAdBlock.plugin": "config/TencentVideoAdBlock.plugin",
         "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoHD-iPad.plugin": "config/TencentVideoHD-iPad.plugin",
-        "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.plugin": "config/WeiboPure.plugin"
+        "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.plugin": "config/WeiboPure.plugin",
+        "https://github.com/Hey-sayiwanna/Surge-Modules/tree/main/Amap": {
+          "prefix": "AmapPure"
+        },
+        "https://github.com/Hey-sayiwanna/Surge-Modules/tree/main/AppleNews": {
+          "prefix": "AppleNewsBilingual"
+        },
+        "https://github.com/Hey-sayiwanna/Surge-Modules/tree/main/Xianyu": {
+          "prefix": "XianyuPure"
+        }
       }
     },
     {
