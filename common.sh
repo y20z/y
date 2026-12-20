@@ -37,6 +37,31 @@ git_auth() {
   git "$@"
 }
 
+# 推送 HEAD 到远端分支；被拒绝时获取远端最新提交并变基后重试，最多 5 次。
+# 变基冲突时中止变基并返回失败，避免覆盖其他提交。调用方需先设置好工作目录。
+push_with_rebase() {
+  local token="$1"
+  local branch="$2"
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    if git_auth "$token" push origin "HEAD:refs/heads/$branch"; then
+      return 0
+    fi
+    if [[ "$attempt" -eq 5 ]]; then
+      break
+    fi
+    git_auth "$token" fetch origin "refs/heads/$branch"
+    if ! git rebase FETCH_HEAD; then
+      git rebase --abort || true
+      echo "::error::$branch 更新期间发生冲突，拒绝覆盖其他提交。" >&2
+      return 1
+    fi
+    sleep "$attempt"
+  done
+  echo "::error::多次尝试后仍无法推送 $branch。" >&2
+  return 1
+}
+
 # 按 config.json 中启用的输入源，将 MaxMind 私有数据暂存到 Go 构建目录。
 stage_maxmind() {
   local source_dir="${1:?MaxMind source directory is required}"
