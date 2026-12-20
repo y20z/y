@@ -123,22 +123,7 @@ jobs:
             bash common.sh commit "Update Rules"
           fi
 
-          for attempt in 1 2 3 4 5; do
-            if git_auth "$GH_TOKEN" push origin HEAD:main; then
-              exit 0
-            fi
-            [[ "$attempt" -lt 5 ]] || break
-            git_auth "$GH_TOKEN" fetch origin refs/heads/main
-            if ! git rebase FETCH_HEAD; then
-              git rebase --abort || true
-              echo "::error::Y/main 更新期间发生冲突，拒绝覆盖其他目录的提交。"
-              exit 1
-            fi
-            sleep "$attempt"
-          done
-
-          echo "::error::多次尝试后仍无法推送 Y/main。"
-          exit 1
+          push_with_rebase "$GH_TOKEN" main
 
       # 检出 R/main，作为公开规则文件的同步目标。
       - name: Checkout R main
@@ -192,25 +177,7 @@ jobs:
           echo "committed=true" >> "$GITHUB_OUTPUT"
 
           # 普通推送失败时先获取远端提交并变基，避免覆盖目标分支历史。
-          for attempt in 1 2 3 4 5; do
-            if git_auth "$TOKEN" -C r-repo push origin HEAD:main; then
-              exit 0
-            fi
-            echo "推送 R/main 失败，第 $attempt 次尝试。"
-            if [ "$attempt" -eq 5 ]; then
-              break
-            fi
-            git_auth "$TOKEN" -C r-repo fetch origin refs/heads/main
-            if ! git -C r-repo rebase FETCH_HEAD; then
-              git -C r-repo rebase --abort || true
-              echo "::error::R/main 存在无法自动变基的冲突。"
-              exit 1
-            fi
-            sleep "$attempt"
-          done
-
-          echo "::error::多次尝试后仍无法推送 R/main。"
-          exit 1
+          (cd r-repo && push_with_rebase "$TOKEN" main)
 
       # 汇总 Y/main 与 R/main 的同步结果。
       - name: Sync Summary
