@@ -19,6 +19,7 @@ DOMAIN-SUFFIX,featureassets.org
 DOMAIN-SUFFIX,garena.com
 DOMAIN-SUFFIX,gameloft.com
 DOMAIN-SUFFIX,geekflare.com
+DOMAIN-SUFFIX,gynodiversity.com
 DOMAIN-SUFFIX,hoyolab.com
 DOMAIN-SUFFIX,ish.app
 DOMAIN-SUFFIX,ip138.com
