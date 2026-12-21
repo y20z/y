@@ -147,19 +147,19 @@ jobs:
 
           push_with_rebase "$GIT_TOKEN" main
 
-      # 仅在存在待发布记录时检出 R 仓库 Logs 分支。
+      # 仅在存在待发布记录时检出 R 仓库 res-logs 分支。
       - name: Checkout public logs
         id: r_checkout
         if: env.PUBLIC_LOGS_ENABLED == 'true' && steps.sync.outputs.has_changelog == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ env.R_REPO }}
-          ref: Logs
+          ref: res-logs
           token: ${{ secrets.TOKEN }}
           persist-credentials: false
           path: R-public
 
-      # 将允许公开的来源变更整理为匿名 Markdown 日志并推送到 R/Logs。
+      # 将允许公开的来源变更整理为匿名 Markdown 日志并推送到 R/res-logs。
       - name: Publish anonymous logs
         id: publish
         if: env.PUBLIC_LOGS_ENABLED == 'true' && steps.sync.outputs.has_changelog == 'true' && steps.r_checkout.outcome == 'success'
@@ -290,7 +290,7 @@ jobs:
           done
 
           # 推送失败时重新获取远端并变基，避免覆盖并发写入。
-          push_with_rebase "$TOKEN" Logs
+          push_with_rebase "$TOKEN" res-logs
 
       # 只有公开日志发布成功后才清除 Y/main 中对应的待发布记录。
       - name: Clear published logs
@@ -309,12 +309,12 @@ jobs:
             push_with_rebase "$GH_TOKEN" main
           fi
 
-      # 将 Logs 分支整理为逐文件提交历史，便于追踪单个日志文件。
+      # 将 res-logs 分支整理为逐文件提交历史，便于追踪单个日志文件。
       - name: Ensure per-file R Logs history
         if: steps.r_checkout.outcome == 'success' && steps.publish.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.TOKEN }}
-        run: bash common.sh snapshot --repo "$R_REPO" --branch Logs
+        run: bash common.sh snapshot --repo "$R_REPO" --branch res-logs
 
       # 发布失败时在资源报告中记录错误，保留待发布记录供下次重试。
       - name: Record public logs failure
