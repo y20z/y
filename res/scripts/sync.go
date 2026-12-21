@@ -729,6 +729,7 @@ func (s *syncer) syncFile(src source, groupID int, remoteURL, name string) bool 
 		fmt.Printf("::error title=写入失败::%s/%s 处理文件 | %v\n", src.Name, name, err)
 		return false
 	}
+	// 公开更新记录以 res/parsed 的变化为准；仅原始文件变化不会生成公开日志。
 	if parsedStatus != "无变化" {
 		s.addChange(change{Source: src.Name, Key: src.Key, Group: groupID, Name: name, Path: filepath.ToSlash(parsedTarget), Status: parsedStatus, Diff: parsedDiff, Parsed: true})
 	}
