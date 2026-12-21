@@ -263,11 +263,9 @@
       "ua": "",
       "files": {
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/weibo/weibo_ads.js": "js/weibo.js",
-        "https://raw.githubusercontent.com/fmz200/wool_scripts/main/QuantumultX/rewrite/weibo.snippet": "config/weibo.snippet",
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/blockAds.plugin": "config/blockAds.plugin",
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/cookies.plugin": "config/cookies.plugin",
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/QuantumultX/rewrite/cookies.snippet": "config/cookies.snippet",
-        "https://raw.githubusercontent.com/fmz200/wool_scripts/main/QuantumultX/rewrite/XWebAds.snippet": "config/XWebAds.snippet",
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/rule/rejectAd.list": "config/rejectAd.list",
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/rule/AI.list": "config/AI.list",
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/rule/apple_update.list": "config/apple_update.list",
@@ -275,7 +273,9 @@
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/QuantumultX/rewrite/cleanup.snippet": "config/cleanup.snippet",
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/Auto_Join_TF.plugin": "config/Auto_Join_TF.plugin",
         "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/Block_HTTPDNS.plugin": "config/Block_HTTPDNS.plugin",
-        "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/WeChatMiniAds.plugin": "config/WeChatMiniAds.plugin"
+        "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/WeChatMiniAds.plugin": "config/WeChatMiniAds.plugin",
+        "https://raw.githubusercontent.com/fmz200/wool_scripts/main/QuantumultX/rewrite/split/partW/WeiBo.snippet": "config/weibo.snippet",
+        "https://raw.githubusercontent.com/fmz200/wool_scripts/main/QuantumultX/rewrite/split/partX/XWebAds.snippet": "config/XWebAds.snippet"
       }
     },
     {
@@ -513,7 +513,6 @@
       "ua": "",
       "files": {
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/Youtube.snippet": "config/Youtube.snippet",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/youtube.response.js": "js/youtube.response.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/BPZJ.js": "js/bpzj.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/CalShot.js": "js/calshot.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/Cwkj.snippet": "config/Cwkj.snippet",
@@ -529,8 +528,6 @@
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/Nodeseek_NsCheckin.js": "js/nodeseek-nscheckin.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/Pinduoduo.js": "js/pinduoduo.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/Pinduoduo.snippet": "config/Pinduoduo.snippet",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/PingMe.js": "js/pingme.js",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/QQMusic.js": "js/qqmusic.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/SF.snippet": "config/SF.snippet",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/SLY.js": "js/sly.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/Smzdm.snippet": "config/Smzdm.snippet",
@@ -544,9 +541,7 @@
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/TxvideoAD.snippet": "config/TxvideoAD.snippet",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/Txvideoad.js": "js/txvideoad.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/WB.snippet": "config/WB.snippet",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/WeTalk.js": "js/wetalk.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/WxPureDominion.snippet": "config/WxPureDominion.snippet",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/Yt-zh.snippet": "config/Yt-zh.snippet",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/bili_view_ad.js": "js/bili-view-ad.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/bili_view_ad_rewrite.snippet": "config/bili_view_ad_rewrite.snippet",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/easybike-ad.js": "js/easybike-ad.js",
@@ -567,11 +562,13 @@
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/xhey-ad-clean.snippet": "config/xhey-ad-clean.snippet",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/xzimu-unlock.js": "js/xzimu-unlock.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/xzimu-unlock.snippet": "config/xzimu-unlock.snippet",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/yt-sub-clean.js": "js/yt-sub-clean.js",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/yt-zh-sub.js": "js/yt-zh-sub.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Reject-AD/main/rewrite.conf": "config/rewrite.conf",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Forward/main/forward_rank.js": "js/forward-rank.js",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/pdddk.js": "js/pdddk.js"
+        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/pdddk.js": "js/pdddk.js",
+        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/yt-auto-response.js": "js/youtube.response.js",
+        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/pingme.js": "js/pingme.js",
+        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/qqmusic.js": "js/qqmusic.js",
+        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/wetalk.js": "js/wetalk.js"
       }
     },
     {
