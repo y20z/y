@@ -151,7 +151,6 @@ jobs:
       - name: Checkout public logs
         id: r_checkout
         if: env.PUBLIC_LOGS_ENABLED == 'true' && steps.sync.outputs.has_changelog == 'true'
-        continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ env.R_REPO }}
@@ -164,7 +163,6 @@ jobs:
       - name: Publish anonymous logs
         id: publish
         if: env.PUBLIC_LOGS_ENABLED == 'true' && steps.sync.outputs.has_changelog == 'true' && steps.r_checkout.outcome == 'success'
-        continue-on-error: true
         shell: bash
         env:
           TOKEN: ${{ secrets.TOKEN }}
@@ -320,7 +318,7 @@ jobs:
 
       # 发布失败时在资源报告中记录错误，保留待发布记录供下次重试。
       - name: Record public logs failure
-        if: steps.r_checkout.outcome == 'failure' || steps.publish.outcome == 'failure'
+        if: always() && (steps.r_checkout.outcome == 'failure' || steps.publish.outcome == 'failure')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
