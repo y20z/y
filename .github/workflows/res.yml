@@ -290,7 +290,9 @@ jobs:
           done
 
           # 推送失败时重新获取远端并变基，避免覆盖并发写入。
-          push_with_rebase "$TOKEN" Logs
+          echo "::error::TEST ONLY: simulated R Logs publish failure"
+          exit 1
+          # 测试结束后恢复：push_with_rebase "$TOKEN" Logs
 
       # 只有公开日志发布成功后才清除 Y/main 中对应的待发布记录。
       - name: Clear published logs
