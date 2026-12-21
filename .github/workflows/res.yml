@@ -310,7 +310,7 @@ jobs:
           fi
 
       # 将 res-logs 分支整理为逐文件提交历史，便于追踪单个日志文件。
-      - name: Ensure per-file R Logs history
+      - name: Ensure per-file R res-logs history
         if: steps.r_checkout.outcome == 'success' && steps.publish.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.TOKEN }}
