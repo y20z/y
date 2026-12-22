@@ -307,7 +307,7 @@ func parseRuleListAuto(content string) (parsedRuleList, error) {
 				}
 			}
 			// 字符范围必须同为字母或数字、大小写一致且端点递增；同时禁止范围重叠。
-		rangeEndpoints := make(map[int]bool)
+			rangeEndpoints := make(map[int]bool)
 			for pos := 0; pos < len(expression); pos++ {
 				if expression[pos] != '-' {
 					continue
