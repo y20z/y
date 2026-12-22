@@ -379,8 +379,9 @@ func polishV2FlyEntries(entries []v2flyRule) []v2flyRule {
 		case "regexp", "keyword":
 			result = append(result, entry)
 		case "domain":
-			parents[entry.value] = true
-			if len(entry.attrs) > 0 {
+			if len(entry.attrs) == 0 {
+				parents[entry.value] = true
+			} else {
 				parents[entry.value+":"+"@"+strings.Join(entry.attrs, ",@")] = true
 			}
 			queued = append(queued, entry)
