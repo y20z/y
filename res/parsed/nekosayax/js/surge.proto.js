@@ -3139,9 +3139,17 @@ class FeedKV$Type extends MessageType {
 let FeedKV = new FeedKV$Type;
 
 const utf8Decoder = new TextDecoder();
-let tiebaArgs = {};
+let tiebaArgs = {
+  hideRecForum: 1,
+  hideHotTopic: 1,
+  hideHotDiscuss: 1,
+  hideVideoPost: 1,
+  hideDailyTopic: 1
+};
 try {
-  tiebaArgs = JSON.parse($argument);
+  const parsedArgs = JSON.parse($argument);
+  for (const k of Object.keys(tiebaArgs))
+    if (parsedArgs[k] !== undefined) tiebaArgs[k] = parsedArgs[k] ? 1 : 0;
 } catch (e) {}
 try {
   const savedCfg = JSON.parse($persistentStore.read("TiebaConfig") || "{}");
@@ -3174,6 +3182,14 @@ if (resStatus !== 200) {
     if (frsPageResIdlObj.data.activityhead?.isAd) {
       frsPageResIdlObj.data.activityhead = null;
     }
+
+    const unknownFields = Symbol.for('protobuf-ts/unknown');
+    if (frsPageResIdlObj.data[unknownFields]) frsPageResIdlObj.data[
+      unknownFields] = frsPageResIdlObj.data[unknownFields].filter(f => f
+      .no !== 99 && f.no !== 100);
+    if (frsPageResIdlObj.data.forum?.[unknownFields]) frsPageResIdlObj.data
+      .forum[unknownFields] = frsPageResIdlObj.data.forum[unknownFields].filter(
+        f => f.no !== 32);
 
     if (frsPageResIdlObj.data.pageData?.feedList?.length) {
       frsPageResIdlObj.data.pageData.feedList = frsPageResIdlObj.data.pageData
