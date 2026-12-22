@@ -67,7 +67,6 @@ DOMAIN-KEYWORD,kapa
 DOMAIN-KEYWORD,scripting
 IP-CIDR,204.141.218.0/24
 
-
 # Apple
 DOMAIN-SUFFIX,apple.co
 DOMAIN-SUFFIX,apple.com
