@@ -86,6 +86,7 @@ func parseGFWList(content string) ([]string, []string, []string) {
 		if line == "" || strings.HasPrefix(line, "!") || strings.HasPrefix(line, "[") {
 			continue
 		}
+		// uBlock Origin 的 Firefox 扩展自身下载规则不是网站规则，静默跳过，避免产生无关警告。
 		if line == "||addons.mozilla.org/*-*/firefox/addon/ublock-origin/*" ||
 			line == "||addons.mozilla.org/firefox/downloads/file/*/ublock_origin-*.xpi" {
 			continue
@@ -138,13 +139,13 @@ func ParseGFWList(content string) ([]string, []string) {
 }
 
 // ------ GFWList 规则转换模块 ------
-// 将通配域名保留为 DOMAIN-WILDCARD，避免扩大到整个域名后缀。
 // ParseGFWListRules 将 GFWList 转换为规则，并在解析器内完成白名单过滤。
 func ParseGFWListRules(content string) RuleResult {
 	domainBlack, domainWhite, warnings := parseGFWList(content)
 	rules := make(map[string]struct{})
 	for _, original := range domainBlack {
 		domain := strings.TrimSpace(original)
+		// 将通配域名保留为 DOMAIN-WILDCARD，避免扩大到整个域名后缀。
 		if strings.Contains(domain, "*") {
 			parsed, err := ParseRuleListAuto("DOMAIN-WILDCARD," + domain)
 			if err != nil || len(parsed) != 1 {
@@ -152,9 +153,6 @@ func ParseGFWListRules(content string) RuleResult {
 				continue
 			}
 			rules[parsed[0]] = struct{}{}
-			continue
-		}
-		if _, err := netip.ParseAddr(domain); err == nil {
 			continue
 		}
 		normalized, ok := NormalizeDomain(domain)
