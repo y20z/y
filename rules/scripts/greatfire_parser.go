@@ -440,9 +440,7 @@ func writeGreatFireOutputs(base, tempDir string, rules []string) error {
 			return fmt.Errorf("GreatFire output path is not a directory: %s", dir)
 		}
 	}
-	if err := writeAtomicFile(filepath.Join(parsedDir, "greatfire.txt"), []byte(strings.Join(rules, "
-")+"
-")); err != nil {
+	if err := writeAtomicFile(filepath.Join(parsedDir, "greatfire.txt"), []byte(strings.Join(rules, "\n")+"\n")); err != nil {
 		return err
 	}
 	return swapSourceDir(tempDir, sourceDir, filepath.Join(base, ".source-backup"))
