@@ -61,6 +61,13 @@ DOMAIN-KEYWORD,xiageba
 DOMAIN-KEYWORD,zztfly
 IP-CIDR,204.141.218.0/24
 
+DOMAIN-SUFFIX,appsflyersdk.com
+DOMAIN-SUFFIX,deepl.com
+DOMAIN-SUFFIX,imarkr.com
+DOMAIN-KEYWORD,frankfurter
+DOMAIN-KEYWORD,kapa
+DOMAIN-KEYWORD,scripting
+
 # Apple
 DOMAIN-SUFFIX,apple.co
 DOMAIN-SUFFIX,apple.com
@@ -96,9 +103,3 @@ DOMAIN-SUFFIX,in-addr.arpa
 DOMAIN-SUFFIX,ip6.arpa
 DOMAIN-SUFFIX,p.to
 DOMAIN-KEYWORD,local
-DOMAIN-SUFFIX,appsflyersdk.com
-DOMAIN-SUFFIX,deepl.com
-DOMAIN-SUFFIX,imarkr.com
-DOMAIN-KEYWORD,frankfurter
-DOMAIN-KEYWORD,kapa
-DOMAIN-KEYWORD,scripting
