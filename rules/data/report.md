@@ -1,13 +1,13 @@
 # 规则处理报告
 
-> 更新时间：2026-12-22 21:02:10（北京时间）
+> 更新时间：2026-12-23 01:07:45（北京时间）
 
 ## 数据源
 
 | <small>来源</small> | <small>类&#8288;型</small> | <small>状态</small> | <small>保留<br>规则</small> | <small>关注<br>项</small> |
 |:---:|:---:|:---:|:---:|:---:|
-| <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>122</small> | <small>0</small> |
-| <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>87</small> | <small>0</small> |
+| <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>124</small> | <small>0</small> |
+| <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>95</small> | <small>0</small> |
 | <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35765</small> | <small>0</small> |
 | <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1369</small> | <small>279</small> |
 | <small>TELEGRAM</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>14</small> | <small>0</small> |
