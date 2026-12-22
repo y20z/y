@@ -105,6 +105,7 @@ DOMAIN,redirector.snap.gvt1.com
 DOMAIN,redirector.xn--ngstr-lra8j.com
 DOMAIN,safebrowsing-cache.google.com
 DOMAIN,safebrowsing.googleapis.com
+DOMAIN,scholar.google.cn
 DOMAIN,service.urchin.com
 DOMAIN,ssl-google-analytics.l.google.com
 DOMAIN,ssl.gstatic.com
