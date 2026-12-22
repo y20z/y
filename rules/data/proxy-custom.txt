@@ -96,6 +96,7 @@ DOMAIN-KEYWORD,whatsapp
 DOMAIN-KEYWORD,webmaster
 DOMAIN-KEYWORD,youtube
 DOMAIN-WILDCARD,aperture.tail*.ts.net
+
 # Proxy tools
 DOMAIN-KEYWORD,clash
 DOMAIN-KEYWORD,egernapp
