@@ -6,6 +6,7 @@ DOMAIN-SUFFIX,appraven.net
 DOMAIN-SUFFIX,alpinelinux.org
 DOMAIN-SUFFIX,azure-apihub.net
 DOMAIN-SUFFIX,app-measurement.com
+DOMAIN-SUFFIX,abetterinternet.org
 DOMAIN-SUFFIX,bitwarden.com
 DOMAIN-SUFFIX,ctfassets.net
 DOMAIN-SUFFIX,cloud.microsoft
@@ -24,6 +25,7 @@ DOMAIN-SUFFIX,gizmochina.com
 DOMAIN-SUFFIX,hsforms.com
 DOMAIN-SUFFIX,iconfinder.com
 DOMAIN-SUFFIX,immersivetranslate.com
+DOMAIN-SUFFIX,letsencrypt.org
 DOMAIN-SUFFIX,maxmind.com
 DOMAIN-SUFFIX,mmapiws.com
 DOMAIN-SUFFIX,pages.dev
