@@ -38,7 +38,8 @@ const greatFireMaxPageBytes int64 = 16 << 20
 func ParseGreatFire(apiURL string, validSourceURL func(string) bool) (map[string]struct{}, error) {
 	return parseGreatFire(apiURL, validSourceURL, nil)
 }
-// 分页请求 GreatFire API，校验响应并收集标准化域名。
+
+// parseGreatFire 分页请求 GreatFire API，校验响应并收集标准化域名。
 func parseGreatFire(apiURL string, validSourceURL func(string) bool, capture func(int) io.WriteCloser) (map[string]struct{}, error) {
 	const greatFirePageSize = 200
 	const greatFireMaxRetryDelay = 30 * time.Second
@@ -124,7 +125,69 @@ func parseGreatFire(apiURL string, validSourceURL func(string) bool, capture fun
 			return ctx.Err()
 		}
 	}
-	// 请求指定分页，校验响应并提取该页域名。
+	// 解码 HTTP 200 响应：通过受限读取器防止异常响应耗尽内存，并可选地保存原始快照。解码失败可重试。
+	decodePage := func(resp *http.Response, offset int) (greatFirePage, error) {
+		var data greatFirePage
+		limited := &io.LimitedReader{R: resp.Body, N: greatFireMaxPageBytes + 1}
+		var reader io.Reader = limited
+		var snapshot io.WriteCloser
+		if capture != nil {
+			snapshot = capture(offset)
+			if snapshot != nil {
+				reader = io.TeeReader(limited, snapshot)
+			}
+		}
+		decoder := json.NewDecoder(reader)
+		err := decoder.Decode(&data)
+		if err == nil {
+			var extra any
+			if decodeErr := decoder.Decode(&extra); decodeErr != io.EOF {
+				if decodeErr == nil {
+					err = fmt.Errorf("unexpected data after JSON response")
+				} else {
+					err = decodeErr
+				}
+			}
+		}
+		if err == nil && limited.N == 0 {
+			err = fmt.Errorf("GreatFire API page exceeds 16 MiB limit")
+		}
+		if snapshot != nil {
+			if closeErr := snapshot.Close(); err == nil && closeErr != nil {
+				err = closeErr
+			}
+		}
+		if closeErr := resp.Body.Close(); err == nil && closeErr != nil {
+			err = closeErr
+		}
+		return data, err
+	}
+
+	// 校验已解码的分页数据并标准化域名。校验失败属于响应内容错误，不重试。
+	validatePage := func(data greatFirePage, offset int) (int, []string, error) {
+		if data.Total < 0 || data.Items == nil {
+			return 0, nil, fmt.Errorf("invalid API response at offset %d: total=%d", offset, data.Total)
+		}
+		if offset > 0 && offset >= data.Total {
+			return 0, nil, fmt.Errorf("offset %d is outside total %d", offset, data.Total)
+		}
+		expected := data.Total - offset
+		if expected > greatFirePageSize {
+			expected = greatFirePageSize
+		}
+		if len(data.Items) != expected {
+			return 0, nil, fmt.Errorf("incomplete API page at offset %d: got %d, expected %d", offset, len(data.Items), expected)
+		}
+		domains := make([]string, 0, len(data.Items))
+		for _, item := range data.Items {
+			if domain := normalizeGreatFireDomain(item.Registrable); domain != "" {
+				domains = append(domains, domain)
+			}
+		}
+		return data.Total, domains, nil
+	}
+
+	// 请求指定分页，校验响应并提取该页域名。对临时网络错误、HTTP 429、5xx 与解码失败重试。
 	fetchGreatFirePage := func(ctx context.Context, apiURL string, offset int, client *http.Client) (int, []string, error) {
 		u, err := url.Parse(apiURL)
 		if err != nil {
@@ -136,7 +199,6 @@ func parseGreatFire(apiURL string, validSourceURL func(string) bool, capture fun
 		q.Set("offset", strconv.Itoa(offset))
 		u.RawQuery = q.Encode()
 		var lastErr error
-		// 对临时网络错误、HTTP 429 和服务端错误重试；无效请求及超限响应立即失败。
 		for attempt := 0; attempt <= 3; attempt++ {
 			delay := time.Second << attempt
 			req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
@@ -146,83 +208,26 @@ func parseGreatFire(apiURL string, validSourceURL func(string) bool, capture fun
 			req.Header.Set("Accept", "application/json")
 			req.Header.Set("User-Agent", "Mozilla/5.0")
 			resp, err := client.Do(req)
-			if err != nil {
+			switch {
+			case err != nil:
 				lastErr = err
-			} else {
-				var data greatFirePage
-				if resp.StatusCode == http.StatusOK {
-					if resp.ContentLength > greatFireMaxPageBytes {
-						resp.Body.Close()
-						return 0, nil, fmt.Errorf("GreatFire API page exceeds 16 MiB limit")
-					}
-					// 使用受限读取器防止异常响应耗尽内存，并可选地保存原始分页快照。
-					limited := &io.LimitedReader{R: resp.Body, N: greatFireMaxPageBytes + 1}
-					var reader io.Reader = limited
-					var snapshot io.WriteCloser
-					if capture != nil {
-						snapshot = capture(offset)
-						if snapshot != nil {
-							reader = io.TeeReader(limited, snapshot)
-						}
-					}
-					decoder := json.NewDecoder(reader)
-					err = decoder.Decode(&data)
-					if err == nil {
-						var extra any
-						if decodeErr := decoder.Decode(&extra); decodeErr != io.EOF {
-							if decodeErr == nil {
-								err = fmt.Errorf("unexpected data after JSON response")
-							} else {
-								err = decodeErr
-							}
-						}
-					}
-					if err == nil && limited.N == 0 {
-						err = fmt.Errorf("GreatFire API page exceeds 16 MiB limit")
-					}
-					if snapshot != nil {
-						if closeErr := snapshot.Close(); err == nil && closeErr != nil {
-							err = closeErr
-						}
-					}
-					closeErr := resp.Body.Close()
-					if err == nil && closeErr != nil {
-						err = closeErr
-					}
-					if err == nil {
-						if data.Total < 0 || data.Items == nil {
-							return 0, nil, fmt.Errorf("invalid API response at offset %d: total=%d", offset, data.Total)
-						}
-						if offset > 0 && offset >= data.Total {
-							return 0, nil, fmt.Errorf("offset %d is outside total %d", offset, data.Total)
-						}
-						expected := data.Total - offset
-						if expected > greatFirePageSize {
-							expected = greatFirePageSize
-						}
-						if len(data.Items) != expected {
-							return 0, nil, fmt.Errorf("incomplete API page at offset %d: got %d, expected %d", offset, len(data.Items), expected)
-						}
-						domains := make([]string, 0, len(data.Items))
-						for _, item := range data.Items {
-							domain := normalizeGreatFireDomain(item.Registrable)
-							if domain != "" {
-								domains = append(domains, domain)
-							}
-						}
-						return data.Total, domains, nil
-					}
-					lastErr = err
-				} else {
-					lastErr = fmt.Errorf("HTTP %d", resp.StatusCode)
-					retryable := resp.StatusCode == http.StatusTooManyRequests ||
-						resp.StatusCode >= http.StatusInternalServerError
+			case resp.StatusCode == http.StatusOK:
+				if resp.ContentLength > greatFireMaxPageBytes {
 					resp.Body.Close()
-					if !retryable {
-						return 0, nil, lastErr
-					}
-					delay = greatFireRetryDelay(resp, attempt)
+					return 0, nil, fmt.Errorf("GreatFire API page exceeds 16 MiB limit")
 				}
+				data, err := decodePage(resp, offset)
+				if err == nil {
+					return validatePage(data, offset)
+				}
+				lastErr = err
+			default:
+				resp.Body.Close()
+				lastErr = fmt.Errorf("HTTP %d", resp.StatusCode)
+				if resp.StatusCode != http.StatusTooManyRequests && resp.StatusCode < http.StatusInternalServerError {
+					return 0, nil, lastErr
+				}
+				delay = greatFireRetryDelay(resp, attempt)
 			}
 			if attempt < 3 {
 				if err := waitGreatFire(ctx, delay); err != nil {
@@ -410,76 +415,71 @@ func parseGreatFireSource(source sourceData, root string, validSourceURL func(st
 		writeLog(fmt.Sprintf("GreatFire 原始数据独立输出失败：%v；规则处理继续。", snapshotErr))
 		return parsedSource{Rules: rules}, nil
 	}
-
-	sourceDir := filepath.Join(base, "source")
-	parsedDir := filepath.Join(base, "parsed")
-	writeErr := os.MkdirAll(parsedDir, 0755)
-	for _, dir := range []string{sourceDir, parsedDir} {
-		if writeErr != nil {
-			break
-		}
-		info, err := os.Lstat(dir)
-		if err == nil && (!info.IsDir() || info.Mode()&os.ModeSymlink != 0) {
-			writeErr = fmt.Errorf("GreatFire output path is not a directory: %s", dir)
-		} else if err != nil && !os.IsNotExist(err) {
-			writeErr = err
-		}
-	}
-
-	if writeErr == nil {
-		parsedTemp, err := os.CreateTemp(parsedDir, ".greatfire-*.tmp")
-		if err != nil {
-			writeErr = err
-		} else {
-			parsedTempName := parsedTemp.Name()
-			defer os.Remove(parsedTempName)
-			if _, err = parsedTemp.WriteString(strings.Join(rules, "\n") + "\n"); err == nil {
-				err = parsedTemp.Close()
-			} else {
-				parsedTemp.Close()
-			}
-			if err == nil {
-				err = os.Rename(parsedTempName, filepath.Join(parsedDir, "greatfire.txt"))
-			}
-			writeErr = err
-		}
-	}
-
-	if writeErr == nil {
-		backupDir := filepath.Join(base, ".source-backup")
-		if info, err := os.Lstat(backupDir); err == nil {
-			if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-				writeErr = fmt.Errorf("GreatFire backup path is not a directory: %s", backupDir)
-			} else {
-				writeErr = os.RemoveAll(backupDir)
-			}
-		} else if !os.IsNotExist(err) {
-			writeErr = err
-		}
-		if writeErr == nil {
-			hadSource := false
-			if _, err := os.Lstat(sourceDir); err == nil {
-				writeErr = os.Rename(sourceDir, backupDir)
-				hadSource = writeErr == nil
-			} else if !os.IsNotExist(err) {
-				writeErr = err
-			}
-			if writeErr == nil {
-				if err := os.Rename(tempDir, sourceDir); err != nil {
-					writeErr = err
-					if hadSource {
-						_ = os.Rename(backupDir, sourceDir)
-					}
-				} else if hadSource {
-					writeErr = os.RemoveAll(backupDir)
-				}
-			}
-		}
-	}
-	if writeErr != nil {
-		writeLog(fmt.Sprintf("GreatFire 原始数据独立输出失败：%v；规则处理继续。", writeErr))
+	if err := writeGreatFireOutputs(base, tempDir, rules); err != nil {
+		writeLog(fmt.Sprintf("GreatFire 原始数据独立输出失败：%v；规则处理继续。", err))
 	}
 	return parsedSource{Rules: rules}, nil
+}
+
+// writeGreatFireOutputs 检查输出路径，写入解析结果，并用新快照替换 source 目录。任一步失败即返回错误。
+func writeGreatFireOutputs(base, tempDir string, rules []string) error {
+	sourceDir := filepath.Join(base, "source")
+	parsedDir := filepath.Join(base, "parsed")
+	if err := os.MkdirAll(parsedDir, 0755); err != nil {
+		return err
+	}
+	for _, dir := range []string{sourceDir, parsedDir} {
+		info, err := os.Lstat(dir)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("GreatFire output path is not a directory: %s", dir)
+		}
+	}
+	if err := writeAtomicFile(filepath.Join(parsedDir, "greatfire.txt"), []byte(strings.Join(rules, "
+")+"
+")); err != nil {
+		return err
+	}
+	return swapSourceDir(tempDir, sourceDir, filepath.Join(base, ".source-backup"))
+}
+
+// swapSourceDir 用新的快照目录替换 source；若替换失败，恢复原有目录。
+func swapSourceDir(tempDir, sourceDir, backupDir string) error {
+	info, err := os.Lstat(backupDir)
+	if err == nil {
+		if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("GreatFire backup path is not a directory: %s", backupDir)
+		}
+		if err := os.RemoveAll(backupDir); err != nil {
+			return err
+		}
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	hadSource := false
+	if _, err := os.Lstat(sourceDir); err == nil {
+		if err := os.Rename(sourceDir, backupDir); err != nil {
+			return err
+		}
+		hadSource = true
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	if err := os.Rename(tempDir, sourceDir); err != nil {
+		if hadSource {
+			_ = os.Rename(backupDir, sourceDir)
+		}
+		return err
+	}
+	if hadSource {
+		return os.RemoveAll(backupDir)
+	}
+	return nil
 }
 
 // 快照写入失败时记录错误，但不影响 JSON 解析。
@@ -489,7 +489,7 @@ type greatFireCaptureWriter struct {
 	failed  bool
 }
 
-// 接收分页响应数据并写入捕获缓冲区，同时执行大小限制检查。
+// 将分页响应写入快照文件；写入失败只记录错误，不中断 JSON 解析。
 func (w *greatFireCaptureWriter) Write(data []byte) (int, error) {
 	if w.failed {
 		return len(data), nil
@@ -506,7 +506,7 @@ func (w *greatFireCaptureWriter) Write(data []byte) (int, error) {
 	return n, nil
 }
 
-// 结束捕获写入并将完整响应交给后续 JSON 解析。
+// 关闭快照文件；关闭失败只记录错误，不影响 JSON 解析结果。
 func (w *greatFireCaptureWriter) Close() error {
 	if err := w.file.Close(); err != nil {
 		w.onError(err)
