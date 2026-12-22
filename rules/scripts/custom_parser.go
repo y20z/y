@@ -87,7 +87,7 @@ func NormalizeDomain(value string) (string, bool) {
 	if _, err := netip.ParseAddr(encoded); err == nil {
 		return "", false
 	}
-	return strings.ToLower(encoded), true
+	return encoded, true
 }
 
 // ------ 规则列表解析模块 ------
@@ -130,7 +130,6 @@ func cleanCustomDomainInvisible(value string) (string, []string) {
 	return value, found
 }
 
-// ParseRuleListAuto 逐行识别规则类型并解析混合规则列表。
 // 按统一规则支持的换行符拆分文本。
 func splitRuleLines(content string) []string {
 	if content == "" {
@@ -272,8 +271,7 @@ func parseRuleListAuto(content string) (parsedRuleList, error) {
 		if pattern == "" || len(pattern) > 253 {
 			return "", false
 		}
-		allowed := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_*?[]"
-		allowed += "!^"
+		allowed := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_*?[]!^"
 		for _, r := range pattern {
 			if !strings.ContainsRune(allowed, r) {
 				return "", false
@@ -354,9 +352,6 @@ func parseRuleListAuto(content string) (parsedRuleList, error) {
 			if asn == "" {
 				asn = "0"
 			}
-			if len(asn) > 10 {
-				return "", false
-			}
 			number, err := strconv.ParseUint(asn, 10, 32)
 			if err != nil || number < 1 || number > 4294967295 {
 				return "", false
@@ -412,14 +407,7 @@ func parseRuleListAuto(content string) (parsedRuleList, error) {
 			return ruleType + "," + pattern, nil
 		case "DOMAIN-KEYWORD":
 			keyword := pythonTrimSpace(value)
-			hasWhitespace := false
-			for _, r := range keyword {
-				if isPythonSpace(r) {
-					hasWhitespace = true
-					break
-				}
-			}
-			if keyword == "" || strings.ContainsAny(keyword, ",\\") || hasWhitespace || containsControl(keyword) {
+			if keyword == "" || strings.ContainsAny(keyword, ",\\") || strings.IndexFunc(keyword, isPythonSpace) >= 0 || containsControl(keyword) {
 				return "", fmt.Errorf("invalid domain keyword at line %d: %s", line, value)
 			}
 			return ruleType + "," + strings.ToLower(keyword), nil
