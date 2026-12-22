@@ -3178,6 +3178,14 @@ if (resStatus !== 200) {
       frsPageResIdlObj.data.activityhead = null;
     }
 
+    const unknownFields = Symbol.for('protobuf-ts/unknown');
+    if (frsPageResIdlObj.data[unknownFields]) frsPageResIdlObj.data[
+      unknownFields] = frsPageResIdlObj.data[unknownFields].filter(f => f
+      .no !== 99 && f.no !== 100);
+    if (frsPageResIdlObj.data.forum?.[unknownFields]) frsPageResIdlObj.data
+      .forum[unknownFields] = frsPageResIdlObj.data.forum[unknownFields].filter(
+        f => f.no !== 32);
+
     if (frsPageResIdlObj.data.pageData?.feedList?.length) {
       frsPageResIdlObj.data.pageData.feedList = frsPageResIdlObj.data.pageData
         .feedList.filter(item => {
