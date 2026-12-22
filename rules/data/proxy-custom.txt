@@ -39,6 +39,7 @@ DOMAIN-SUFFIX,skladchik.com
 DOMAIN-SUFFIX,statsigapi.net
 DOMAIN-SUFFIX,smsreceivefree.com
 DOMAIN-SUFFIX,scrubbingcenter.com
+DOMAIN-SUFFIX,tailscale.com
 DOMAIN-SUFFIX,usnews.com
 DOMAIN-SUFFIX,unsplash.com
 DOMAIN-SUFFIX,wallstreetcn.com
@@ -92,6 +93,7 @@ DOMAIN-KEYWORD,v2core
 DOMAIN-KEYWORD,whatsapp
 DOMAIN-KEYWORD,webmaster
 DOMAIN-KEYWORD,youtube
+DOMAIN-WILDCARD,aperture.tail*.ts.net
 
 # Proxy tools
 DOMAIN-KEYWORD,clash
