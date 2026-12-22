@@ -147,3 +147,29 @@ func TestPolishV2FlyEntries(t *testing.T) {
 		}
 	}
 }
+
+// 验证 V2Fly 域名去重不会跨属性删除规则。
+func TestPolishV2FlyEntriesKeepsDifferentAttrs(t *testing.T) {
+	entries := []v2flyRule{
+		{kind: "domain", value: "example.com", attrs: []string{"cn"}},
+		{kind: "domain", value: "sub.example.com"},
+		{kind: "domain", value: "cn.example.com", attrs: []string{"cn"}},
+		{kind: "domain", value: "ads.example.com", attrs: []string{"ads"}},
+	}
+	got := polishV2FlyEntries(entries)
+	if len(got) != 3 {
+		t.Fatalf("entries = %#v, want parent plus two differently attributed children", got)
+	}
+	kept := make(map[string]bool, len(got))
+	for _, item := range got {
+		kept[item.value+":"+strings.Join(item.attrs, ",")] = true
+	}
+	for _, key := range []string{"example.com:cn", "sub.example.com:", "ads.example.com:ads"} {
+		if !kept[key] {
+			t.Errorf("expected rule to be retained: %s", key)
+		}
+	}
+	if kept["cn.example.com:cn"] {
+		t.Fatal("same-attribute child domain should be removed")
+	}
+}
