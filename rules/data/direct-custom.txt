@@ -38,6 +38,9 @@ DOMAIN-SUFFIX,semianalysis.com
 DOMAIN-SUFFIX,theiphonewiki.com
 DOMAIN-SUFFIX,volcvideos.com
 DOMAIN-SUFFIX,wasabisys.com
+DOMAIN-SUFFIX,appsflyersdk.com
+DOMAIN-SUFFIX,deepl.com
+DOMAIN-SUFFIX,imarkr.com
 DOMAIN-KEYWORD,ckllk
 DOMAIN-KEYWORD,cupfox
 DOMAIN-KEYWORD,deepseek
@@ -59,14 +62,11 @@ DOMAIN-KEYWORD,stgowan
 DOMAIN-KEYWORD,wasu
 DOMAIN-KEYWORD,xiageba
 DOMAIN-KEYWORD,zztfly
-IP-CIDR,204.141.218.0/24
-
-DOMAIN-SUFFIX,appsflyersdk.com
-DOMAIN-SUFFIX,deepl.com
-DOMAIN-SUFFIX,imarkr.com
 DOMAIN-KEYWORD,frankfurter
 DOMAIN-KEYWORD,kapa
 DOMAIN-KEYWORD,scripting
+IP-CIDR,204.141.218.0/24
+
 
 # Apple
 DOMAIN-SUFFIX,apple.co
