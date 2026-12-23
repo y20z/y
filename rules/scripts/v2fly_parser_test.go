@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -156,21 +157,59 @@ func TestPolishV2FlyEntriesKeepsDifferentAttrs(t *testing.T) {
 		{kind: "domain", value: "sub.example.com"},
 		{kind: "domain", value: "cn.example.com", attrs: []string{"cn"}},
 		{kind: "domain", value: "ads.example.com", attrs: []string{"ads"}},
+		{kind: "full", value: "mail.example.com", attrs: []string{"ads"}},
+		{kind: "full", value: "www.example.com", attrs: []string{"cn"}},
+		{kind: "domain", value: "plain.example.net"},
+		{kind: "full", value: "mail.example.net", attrs: []string{"cn"}},
+		{kind: "full", value: "www.example.net"},
 	}
 	got := polishV2FlyEntries(entries)
-	if len(got) != 3 {
-		t.Fatalf("entries = %#v, want parent plus two differently attributed children", got)
+	if len(got) != 6 {
+		t.Fatalf("entries = %#v, want six rules retained", got)
 	}
 	kept := make(map[string]bool, len(got))
 	for _, item := range got {
-		kept[item.value+":"+strings.Join(item.attrs, ",")] = true
+		kept[v2flyRuleKey(item)] = true
 	}
-	for _, key := range []string{"example.com:cn", "sub.example.com:", "ads.example.com:ads"} {
+	for _, key := range []string{
+		"domain\x00example.com\x00cn",
+		"domain\x00sub.example.com\x00",
+		"domain\x00ads.example.com\x00ads",
+		"full\x00mail.example.com\x00ads",
+		"domain\x00plain.example.net\x00",
+		"full\x00mail.example.net\x00cn",
+	} {
 		if !kept[key] {
-			t.Errorf("expected rule to be retained: %s", key)
+			t.Errorf("expected rule to be retained: %q", key)
 		}
 	}
-	if kept["cn.example.com:cn"] {
-		t.Fatal("same-attribute child domain should be removed")
+	for _, key := range []string{
+		"domain\x00cn.example.com\x00cn",
+		"full\x00www.example.com\x00cn",
+		"full\x00www.example.net\x00",
+	} {
+		if kept[key] {
+			t.Errorf("same-attribute or unqualified child should be removed: %q", key)
+		}
+	}
+}
+
+// 验证 Reader 入口与文件入口解析结果一致。
+func TestParseV2FlyListFromMatchesFileParser(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "TEST")
+	content := []byte("domain:example.com @cn @cn\nfull:www.other.com &COMMON\ninclude:COMMON @cn @-ads\n")
+	if err := os.WriteFile(path, content, 0600); err != nil {
+		t.Fatal(err)
+	}
+	want, err := parseV2FlyList(path)
+	if err != nil {
+		t.Fatalf("parseV2FlyList() error = %v", err)
+	}
+	got, err := parseV2FlyListFrom(path, bytes.NewReader(content))
+	if err != nil {
+		t.Fatalf("parseV2FlyListFrom() error = %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("Reader parser = %#v, file parser = %#v", got, want)
 	}
 }
