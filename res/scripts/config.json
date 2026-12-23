@@ -591,7 +591,8 @@
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/docs/qx/t3cx.snippet": "config/t3cx.snippet",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/cmcc_sign.js": "js/cmcc-sign.js",
         "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/docs/qx/cmcc-sign.snippet": "config/cmcc-sign.snippet",
-        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/docs/qx/pdddk.snippet": "config/pdddk.snippet"
+        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/docs/qx/pdddk.snippet": "config/pdddk.snippet",
+        "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/docs/qx/hongze.snippet": "config/hongze.snippet"
       }
     },
     {
