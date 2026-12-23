@@ -1,6 +1,6 @@
 # 规则处理报告
 
-> 更新时间：2026-12-23 09:11:36（北京时间）
+> 更新时间：2026-12-23 20:03:29（北京时间）
 
 ## 数据源
 
@@ -8,8 +8,8 @@
 |:---:|:---:|:---:|:---:|:---:|
 | <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>124</small> | <small>0</small> |
 | <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>95</small> | <small>0</small> |
-| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35765</small> | <small>0</small> |
-| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1369</small> | <small>279</small> |
+| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35806</small> | <small>0</small> |
+| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1370</small> | <small>279</small> |
 | <small>TELEGRAM</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>14</small> | <small>0</small> |
 | <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6315</small> | <small>43</small> |
 | <small>ACL4SSR</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>173</small> | <small>0</small> |
@@ -358,19 +358,19 @@
 
 ## 规则冲突
 
-共 **6794 项**
+共 **6792 项**
 
 ### proxy
 
 | 类型 | 数量 |
 |---|---:|
-| 远程规则覆盖 | 292 |
-| 远程规则重复 | 2628 |
+| 远程规则覆盖 | 291 |
+| 远程规则重复 | 2627 |
 | 白名单未生效 | 31 |
 
-**proxy · 明细（2951 项）**
+**proxy · 明细（2949 项）**
 
-**远程规则覆盖 · 292 项**
+**远程规则覆盖 · 291 项**
 
 <ul>
 <li style="list-style:none"><details>
@@ -652,7 +652,6 @@
 <p>DOMAIN-SUFFIX,penghu.gov.tw → DOMAIN-SUFFIX,gov.tw（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,president.gov.tw → DOMAIN-SUFFIX,gov.tw（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,registry.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
-<p>DOMAIN-SUFFIX,research.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,safety.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,service.gov.tw → DOMAIN-SUFFIX,gov.tw（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,th.gov.tw → DOMAIN-SUFFIX,gov.tw（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
@@ -670,7 +669,7 @@
 </details></li>
 </ul>
 
-**远程规则重复 · 2628 项**
+**远程规则重复 · 2627 项**
 
 <ul>
 <li style="list-style:none"><details>
@@ -1298,7 +1297,6 @@
 <p>DOMAIN-SUFFIX,economist.com → DOMAIN-SUFFIX,economist.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,edubridge.com → DOMAIN-SUFFIX,edubridge.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,enewstree.com → DOMAIN-SUFFIX,enewstree.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
-<p>DOMAIN-SUFFIX,epochweek.com → DOMAIN-SUFFIX,epochweek.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,ethermine.org → DOMAIN-SUFFIX,ethermine.org（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,etherscan.com → DOMAIN-SUFFIX,etherscan.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,expecthim.com → DOMAIN-SUFFIX,expecthim.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
