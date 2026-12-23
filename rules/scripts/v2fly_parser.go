@@ -23,6 +23,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/url"
 	"os"
 	"os/exec"
@@ -77,49 +78,32 @@ type v2flyManifest struct {
 }
 
 // ------ V2Fly 共享工具 ------
-// 校验 V2Fly 分类名称及属性字符。
-func validV2FlyName(value string) bool {
+// validV2FlyChars 检查 value 非空，且每个字节都满足 allowed。
+func validV2FlyChars(value string, allowed func(c byte) bool) bool {
 	if value == "" {
 		return false
 	}
 	for i := range value {
-		c := value[i]
-		if (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '!' || c == '-' {
-			continue
+		if !allowed(value[i]) {
+			return false
 		}
-		return false
 	}
 	return true
+}
+
+// 校验 V2Fly 分类名称及属性字符。
+func validV2FlyName(value string) bool {
+	return validV2FlyChars(value, func(c byte) bool { return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '!' || c == '-' })
 }
 
 // 校验 V2Fly 属性字符。
 func validV2FlyAttr(value string) bool {
-	if value == "" {
-		return false
-	}
-	for i := range value {
-		c := value[i]
-		if (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '!' {
-			continue
-		}
-		return false
-	}
-	return true
+	return validV2FlyChars(value, func(c byte) bool { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '!' })
 }
 
 // 校验 V2Fly 域名及 keyword 字符。
 func validV2FlyDomainChars(value string) bool {
-	if value == "" {
-		return false
-	}
-	for i := range value {
-		c := value[i]
-		if (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '-' {
-			continue
-		}
-		return false
-	}
-	return true
+	return validV2FlyChars(value, func(c byte) bool { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '-' })
 }
 
 // 校验完整域名，拒绝空标签、首尾连字符及超长标签。
@@ -167,6 +151,16 @@ func v2flyMatchesInclude(entry v2flyRule, include v2flyInclude) bool {
 // ------ V2Fly 列表解析模块 ------
 // 读取单个列表文件，解析规则行和 include 声明。
 func parseV2FlyList(path string) (*v2flyList, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	return parseV2FlyListFrom(path, file)
+}
+
+// parseV2FlyListFrom 从已打开或已读取的内容解析 V2Fly 列表；path 仅用于推导列表名称与错误信息。
+func parseV2FlyListFrom(path string, r io.Reader) (*v2flyList, error) {
 	// 解析 V2Fly 规则类型、规则值、属性和归属列表。
 	parseV2FlyRule := func(line string) (v2flyRule, error) {
 		fields := strings.Fields(line)
@@ -265,17 +259,12 @@ func parseV2FlyList(path string) (*v2flyList, error) {
 		include.banAttrs = compactV2FlyStrings(include.banAttrs)
 		return include, nil
 	}
-	file, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer file.Close()
 	name := strings.ToUpper(filepath.Base(path))
 	if !validV2FlyName(name) {
 		return nil, fmt.Errorf("invalid V2Fly list name: %q", name)
 	}
 	list := &v2flyList{name: name}
-	scanner := bufio.NewScanner(file)
+	scanner := bufio.NewScanner(r)
 	scanner.Buffer(make([]byte, 4096), 4<<20)
 	for lineNumber := 1; scanner.Scan(); lineNumber++ {
 		line := strings.TrimSpace(scanner.Text())
@@ -347,7 +336,7 @@ func resolveV2FlyList(name string, lists map[string]*v2flyList, states map[strin
 		}
 	}
 	list.resolved = make([]v2flyRule, 0, len(entries))
-	// 读取并校验官方分类文件，记录源文件摘要；单个分类解析错误单独保存。
+	// 将合并后的条目保存为已解析结果，供后续格式化使用。
 	for _, entry := range entries {
 		list.resolved = append(list.resolved, entry)
 	}
@@ -379,10 +368,11 @@ func polishV2FlyEntries(entries []v2flyRule) []v2flyRule {
 		case "regexp", "keyword":
 			result = append(result, entry)
 		case "domain":
-			if len(entry.attrs) == 0 {
-				parents[entry.value] = true
-			} else {
+			// 带属性的父级只与相同属性的子域名匹配，不能覆盖无属性的子域名。
+			if len(entry.attrs) > 0 {
 				parents[entry.value+":"+"@"+strings.Join(entry.attrs, ",@")] = true
+			} else {
+				parents[entry.value] = true
 			}
 			queued = append(queued, entry)
 		case "full":
@@ -457,10 +447,6 @@ func formatV2FlyRulesWithExcludedAttrs(listName string, entries []v2flyRule, exc
 			}
 			kind, value = "DOMAIN-SUFFIX", domain
 		case "keyword":
-			value = strings.ToLower(value)
-			if value == "" || strings.ContainsAny(value, ",\\") || strings.ContainsAny(value, " \t\r\n") {
-				return nil, skippedRegexp, fmt.Errorf("invalid V2Fly keyword: %s", value)
-			}
 			kind = "DOMAIN-KEYWORD"
 		case "regexp":
 			skippedRegexp++
@@ -581,11 +567,6 @@ func parseV2FlyCategories(sourceDir, parsedDir string, previous v2flyManifest) (
 			return previous, report
 		}
 		name := entry.Name()
-		if name == "" || filepath.Base(name) != name {
-			report.Failed = true
-			report.Error = "无效分类名称 " + entry.Name()
-			return previous, report
-		}
 		key := strings.ToUpper(name)
 		if categoryNames[key] {
 			report.Failed = true
@@ -595,15 +576,10 @@ func parseV2FlyCategories(sourceDir, parsedDir string, previous v2flyManifest) (
 		categoryNames[key] = true
 		manifest.SourceFiles[entry.Name()] = v2flySHA256(content)
 		names = append(names, name)
-		list, parseErr := parseV2FlyList(path)
+		list, parseErr := parseV2FlyListFrom(path, bytes.NewReader(content))
 		if parseErr != nil {
 			categoryErrors[key] = parseErr.Error()
 			continue
-		}
-		if _, exists := lists[key]; exists {
-			report.Failed = true
-			report.Error = "重复分类 " + name
-			return previous, report
 		}
 		lists[key] = list
 	}
@@ -668,7 +644,6 @@ func parseV2FlyCategories(sourceDir, parsedDir string, previous v2flyManifest) (
 		}
 		report.Issues = append(report.Issues, v2flyCategoryIssue{Name: name, Error: strings.Join(strings.Fields(err.Error()), " ")})
 	}
-	// 只清理上次 manifest 管理且已不属于官方目录的解析文件。
 	// 只清理旧 manifest 明确管理且已从上游目录移除的解析文件。
 	previousFiles := make([]string, 0, len(previous.ParsedFiles))
 	for outputName := range previous.ParsedFiles {
@@ -874,35 +849,12 @@ func ensureV2FlyDirectory(path string) error {
 // ------ V2Fly 公共文件写入工具 ------
 // 原子写入分类结果，避免中断时留下不完整文件。
 func writeV2FlyFile(path string, content []byte) error {
-	old, err := os.ReadFile(path)
-	if err == nil && bytes.Equal(old, content) {
+	if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, content) {
 		return nil
-	}
-	if err != nil && !os.IsNotExist(err) {
+	} else if err != nil && !os.IsNotExist(err) {
 		return err
 	}
-	temp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".tmp-*")
-	if err != nil {
-		return err
-	}
-	tempPath := temp.Name()
-	defer os.Remove(tempPath)
-	if err := temp.Chmod(0644); err != nil {
-		temp.Close()
-		return err
-	}
-	if _, err := temp.Write(content); err != nil {
-		temp.Close()
-		return err
-	}
-	if err := temp.Sync(); err != nil {
-		temp.Close()
-		return err
-	}
-	if err := temp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tempPath, path)
+	return writeAtomicFile(path, content)
 }
 
 // ------ V2Fly 独立原始数据输出模块 ------
