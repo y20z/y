@@ -1206,6 +1206,24 @@
         "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/settings.js": "js/qx.settings.js",
         "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/proto.js": "js/qx.proto.js"
       }
+    },
+    {
+      "name": "xingjiu29",
+      "type": "github",
+      "target": "res/source/xingjiu29",
+      "enabled": true,
+      "key": "xj",
+      "ua": "Loon/855 CFNetwork/3826.500.131 Darwin/24.5.0",
+      "files": {
+        "https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.plugin": "config/taobao.plugin",
+        "https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.js": "js/taobao.js",
+        "https://raw.githubusercontent.com/xingjiu29/Taobao/main/TaobaoBadge.js": "js/taobao-badge.js",
+        "https://raw.githubusercontent.com/xingjiu29/Taobao/main/TaobaoGlobal.js": "js/taobao-global.js",
+        "https://raw.githubusercontent.com/xingjiu29/Tmall/main/Tmall.plugin": "config/tmall.plugin",
+        "https://raw.githubusercontent.com/xingjiu29/Tmall/main/Tmall.js": "js/tmall.js",
+        "https://raw.githubusercontent.com/xingjiu29/Zhihu/main/Zhihu.plugin": "config/zhihu.plugin",
+        "https://raw.githubusercontent.com/xingjiu29/Zhihu/main/Zhihu.js": "js/zhihu.js"
+      }
     }
   ]
 }
