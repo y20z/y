@@ -160,8 +160,8 @@ func TestPolishV2FlyEntriesKeepsDifferentAttrs(t *testing.T) {
 		{kind: "full", value: "mail.example.com", attrs: []string{"ads"}},
 		{kind: "full", value: "www.example.com", attrs: []string{"cn"}},
 		{kind: "domain", value: "plain.example.net"},
-		{kind: "full", value: "mail.example.net", attrs: []string{"cn"}},
-		{kind: "full", value: "www.example.net"},
+		{kind: "full", value: "mail.plain.example.net", attrs: []string{"cn"}},
+		{kind: "full", value: "www.plain.example.net"},
 	}
 	got := polishV2FlyEntries(entries)
 	if len(got) != 6 {
@@ -177,7 +177,7 @@ func TestPolishV2FlyEntriesKeepsDifferentAttrs(t *testing.T) {
 		"domain\x00ads.example.com\x00ads",
 		"full\x00mail.example.com\x00ads",
 		"domain\x00plain.example.net\x00",
-		"full\x00mail.example.net\x00cn",
+		"full\x00mail.plain.example.net\x00cn",
 	} {
 		if !kept[key] {
 			t.Errorf("expected rule to be retained: %q", key)
@@ -186,7 +186,7 @@ func TestPolishV2FlyEntriesKeepsDifferentAttrs(t *testing.T) {
 	for _, key := range []string{
 		"domain\x00cn.example.com\x00cn",
 		"full\x00www.example.com\x00cn",
-		"full\x00www.example.net\x00",
+		"full\x00www.plain.example.net\x00",
 	} {
 		if kept[key] {
 			t.Errorf("same-attribute or unqualified child should be removed: %q", key)
