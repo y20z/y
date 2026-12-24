@@ -243,7 +243,7 @@ func TestCoveringNetwork(t *testing.T) {
 			name:   "IPv6 nearest parent",
 			prefix: "2001:db8:1::/64",
 			networks: map[string]string{
-				"2001:db8::/48": "IP-CIDR6,2001:db8::/48",
+				"2001:db8:1::/48": "IP-CIDR6,2001:db8:1::/48",
 				"2001:db8::/32": "IP-CIDR6,2001:db8::/32",
 				"::/0":          "IP-CIDR6,::/0",
 			},
