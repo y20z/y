@@ -296,6 +296,11 @@ func coveringNetwork(prefix netip.Prefix, networks map[string]string) string {
 	return ""
 }
 
+// buildData 保留默认 HTTP 配置的调用入口。
+func buildData(root string, output outputConfig, loaded map[string]sourceData) (*dataSet, error) {
+	return buildDataWithHTTP(root, output, loaded, buildHTTPHelpers())
+}
+
 // ------ 数据构建模块 ------
 // buildDataWithHTTP 加载指定输出的来源并构建规则数据集。
 func buildDataWithHTTP(root string, output outputConfig, loaded map[string]sourceData, http httpHelpers) (*dataSet, error) {
@@ -1536,6 +1541,11 @@ func validateConfig(root string, cfg configFile) ([]outputConfig, error) {
 		}
 	}
 	return outputs, nil
+}
+
+// loadConfig 保留默认 HTTP 配置的调用入口。
+func loadConfig(root string) (configFile, map[string]sourceData, []outputConfig, error) {
+	return loadConfigWithHTTP(root, buildHTTPHelpers())
 }
 
 // loadConfigWithHTTP 读取配置并校验输入、输出来源。
