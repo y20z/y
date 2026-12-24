@@ -211,7 +211,7 @@ jobs:
           set -euo pipefail
           source common.sh
           VERSION="$(TZ=Asia/Shanghai date +%Y.%m.%d-%H.%M.%S)"
-          TAG="$(release_tag Rules "$VERSION" "$Y_REPO" "$GH_TOKEN" "$R_REPO" "$R_TOKEN")"
+          TAG="$(release_tag rules "$VERSION" "$Y_REPO" "$GH_TOKEN" "$R_REPO" "$R_TOKEN")"
 
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "title=${TAG}" >> "$GITHUB_OUTPUT"
