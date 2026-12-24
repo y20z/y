@@ -96,6 +96,12 @@ release_tag() {
   [[ $# -eq 4 ]] || fail "release_tag requires two repositories and tokens."
 
   # 同时读取新旧大小写标签，延续原有序号，避免切换命名后重新编号。
+  local legacy_prefix
+  case "$prefix" in
+    rules) legacy_prefix=Rules ;;
+    geoip) legacy_prefix=GeoIP ;;
+  esac
+
   while [[ $# -gt 0 ]]; do
     repo="$1"
     token="$2"
@@ -103,12 +109,12 @@ release_tag() {
     shift 2
     count="$(
       {
-        for tag_prefix in "$prefix" "${prefix^}"; do
+        for tag_prefix in "$prefix" "$legacy_prefix"; do
           GH_TOKEN="$token" gh api --paginate "repos/$repo/git/matching-refs/tags/$tag_prefix-" --jq '.[].ref' ||
             exit 1
         done
       } |
-        awk -F '[-.]' -v lower="refs/tags/$prefix" -v upper="refs/tags/${prefix^}" '
+        awk -F '[-.]' -v lower="refs/tags/$prefix" -v upper="refs/tags/$legacy_prefix" '
           NF == 8 && ($1 == lower || $1 == upper) &&
           $2 ~ /^[0-9]{4}$/ && $3 ~ /^[0-9]{2}$/ &&
           $4 ~ /^[0-9]{2}$/ && $5 ~ /^[0-9]{2}$/ &&
