@@ -4,8 +4,8 @@ go 1.27.3
 
 require (
 	github.com/maxmind/mmdbwriter v1.2.0
-	github.com/oschwald/geoip2-golang/v2 v2.5.0
-	github.com/oschwald/maxminddb-golang/v2 v2.10.0
+	github.com/oschwald/geoip2-golang/v2 v2.6.1
+	github.com/oschwald/maxminddb-golang/v2 v2.10.1
 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb
 )
 
