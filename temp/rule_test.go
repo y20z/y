@@ -191,7 +191,7 @@ func TestValidRuleRequiresNormalizedFormat(t *testing.T) {
 }
 
 // 验证规则构造辅助函数。
-func TestBuildRuleHelpers(t *testing.T) {
+func TestRuleHelpers(t *testing.T) {
 	if got := domainOf("DOMAIN-SUFFIX,Sub.Example.com"); got != "sub.example.com" {
 		t.Fatalf("domainOf() = %q", got)
 	}
@@ -202,6 +202,82 @@ func TestBuildRuleHelpers(t *testing.T) {
 	want := []string{"a.b.example.com", "b.example.com", "example.com", "com"}
 	if got := ancestors("a.b.example.com"); !reflect.DeepEqual(got, want) {
 		t.Fatalf("ancestors() = %#v, want %#v", got, want)
+	}
+}
+
+// 验证 IPv4、IPv6 父网段覆盖及前缀边界。
+func TestCoveringNetwork(t *testing.T) {
+	tests := []struct {
+		name    string
+		prefix  string
+		networks map[string]string
+		want    string
+	}{
+		{
+			name:   "IPv4 nearest parent",
+			prefix: "192.0.2.0/24",
+			networks: map[string]string{
+				"192.0.0.0/16": "IP-CIDR,192.0.0.0/16",
+				"192.0.0.0/8":  "IP-CIDR,192.0.0.0/8",
+				"0.0.0.0/0":    "IP-CIDR,0.0.0.0/0",
+			},
+			want: "IP-CIDR,192.0.0.0/16",
+		},
+		{
+			name:   "IPv4 default route",
+			prefix: "192.0.2.0/24",
+			networks: map[string]string{
+				"0.0.0.0/0": "IP-CIDR,0.0.0.0/0",
+			},
+			want: "IP-CIDR,0.0.0.0/0",
+		},
+		{
+			name:   "IPv4 zero prefix has no parent",
+			prefix: "0.0.0.0/0",
+			networks: map[string]string{
+				"0.0.0.0/0": "IP-CIDR,0.0.0.0/0",
+			},
+		},
+		{
+			name:   "IPv6 nearest parent",
+			prefix: "2001:db8:1::/64",
+			networks: map[string]string{
+				"2001:db8::/48": "IP-CIDR6,2001:db8::/48",
+				"2001:db8::/32": "IP-CIDR6,2001:db8::/32",
+				"::/0":          "IP-CIDR6,::/0",
+			},
+			want: "IP-CIDR6,2001:db8::/48",
+		},
+		{
+			name:   "IPv6 default route",
+			prefix: "2001:db8:1::/64",
+			networks: map[string]string{
+				"::/0": "IP-CIDR6,::/0",
+			},
+			want: "IP-CIDR6,::/0",
+		},
+		{
+			name:   "IPv6 zero prefix has no parent",
+			prefix: "::/0",
+			networks: map[string]string{
+				"::/0": "IP-CIDR6,::/0",
+			},
+		},
+		{
+			name:   "no covering network",
+			prefix: "198.51.100.0/24",
+			networks: map[string]string{
+				"192.0.2.0/24": "IP-CIDR,192.0.2.0/24",
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			prefix := netip.MustParsePrefix(tt.prefix)
+			if got := coveringNetwork(prefix, tt.networks); got != tt.want {
+				t.Errorf("coveringNetwork(%s) = %q, want %q", prefix, got, tt.want)
+			}
+		})
 	}
 }
 
