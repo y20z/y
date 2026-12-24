@@ -1167,7 +1167,6 @@ type sourceData struct {
 	Error  string
 }
 
-// 读取文本文件，统一换行符并移除 UTF-8 BOM。
 // readLimitedFile 读取文件内容，最多读取 limit+1 字节，供调用方判断是否超出上限。
 func readLimitedFile(path string, limit int64) ([]byte, error) {
 	file, err := os.Open(path)
