@@ -324,7 +324,7 @@ jobs:
 
           # 两个仓库共用版本号，避免同一次发布出现不同 Tag。
           VERSION="$(TZ=Asia/Shanghai date +%Y.%m.%d-%H.%M.%S)"
-          TAG="$(release_tag GeoIP "$VERSION" "$Y_REPO" "$GH_TOKEN" "$R_REPO" "$R_TOKEN")"
+          TAG="$(release_tag geoip "$VERSION" "$Y_REPO" "$GH_TOKEN" "$R_REPO" "$R_TOKEN")"
 
           NOTES="Build time: $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S CST')"
           for name in cn.mmdb asn.mmdb; do
