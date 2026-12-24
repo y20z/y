@@ -92,19 +92,25 @@ release_tag() {
   local prefix="$1" version="$2" repo token count max=0
   shift 2
 
-  [[ "$prefix" == Rules || "$prefix" == GeoIP ]] || fail "Unknown Release prefix: $prefix"
+  [[ "$prefix" == rules || "$prefix" == geoip ]] || fail "Unknown Release prefix: $prefix"
   [[ $# -eq 4 ]] || fail "release_tag requires two repositories and tokens."
 
-  # 分别读取两个仓库的现有序号，取较大值后递增，避免标签重复。
+  # 同时读取新旧大小写标签，延续原有序号，避免切换命名后重新编号。
   while [[ $# -gt 0 ]]; do
     repo="$1"
     token="$2"
     : "${token:?GitHub token is required}"
     shift 2
     count="$(
-      GH_TOKEN="$token" gh api --paginate "repos/$repo/git/matching-refs/tags/$prefix-" --jq '.[].ref' |
-        awk -F '[-.]' -v prefix="refs/tags/$prefix" '
-          NF == 8 && $1 == prefix && $2 ~ /^[0-9]{4}$/ && $3 ~ /^[0-9]{2}$/ &&
+      {
+        for tag_prefix in "$prefix" "${prefix^}"; do
+          GH_TOKEN="$token" gh api --paginate "repos/$repo/git/matching-refs/tags/$tag_prefix-" --jq '.[].ref' ||
+            exit 1
+        done
+      } |
+        awk -F '[-.]' -v lower="refs/tags/$prefix" -v upper="refs/tags/${prefix^}" '
+          NF == 8 && ($1 == lower || $1 == upper) &&
+          $2 ~ /^[0-9]{4}$/ && $3 ~ /^[0-9]{2}$/ &&
           $4 ~ /^[0-9]{2}$/ && $5 ~ /^[0-9]{2}$/ &&
           $6 ~ /^[0-9]{2}$/ && $7 ~ /^[0-9]{2}$/ &&
           $8 ~ /^[0-9]+$/ && $8 + 0 > max { max = $8 + 0 }
@@ -254,13 +260,13 @@ release_filter() {
     rules)
       jq '[.[] | select(
         .draft == false and .prerelease == false and
-        (.tag_name | test("^Rules-[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}-[0-9]{2}\\.[0-9]{2}\\.[0-9]{2}-[0-9]+$"))
+        (.tag_name | test("^(Rules|rules)-[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}-[0-9]{2}\\.[0-9]{2}\\.[0-9]{2}-[0-9]+$"))
       )]'
       ;;
     geoip)
       jq '[.[] | select(
         .draft == false and .prerelease == false and
-        (.tag_name | test("^GeoIP-[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}-[0-9]{2}\\.[0-9]{2}\\.[0-9]{2}-[0-9]+$"))
+        (.tag_name | test("^(GeoIP|geoip)-[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}-[0-9]{2}\\.[0-9]{2}\\.[0-9]{2}-[0-9]+$"))
       )]'
       ;;
     *) fail "Unknown Release project: $1" ;;
