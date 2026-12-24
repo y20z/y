@@ -18,10 +18,12 @@ jobs:
     steps:
       - name: Mirror repository
         env:
-          TOKEN: ${{ secrets.TOKEN }}
+          SOURCE_TOKEN: ${{ github.token }}
+          TOKEN: ${{ secrets.BACKUP_TOKEN }}
         run: |
           set -e
-          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
-          git -c "http.extraHeader=Authorization: Basic $AUTH" clone --bare https://github.com/y20z/y.git mirror.git
+          SOURCE_AUTH=$(printf 'x-access-token:%s' "$SOURCE_TOKEN" | base64 | tr -d '\n')
+          BACKUP_AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" clone --bare https://github.com/y20z/y.git mirror.git
           cd mirror.git
-          git -c "http.extraHeader=Authorization: Basic $AUTH" push https://github.com/y02z/y.git 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" push https://github.com/y02z/y.git 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
