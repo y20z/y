@@ -247,7 +247,7 @@ func TestCoveringNetwork(t *testing.T) {
 				"2001:db8::/32": "IP-CIDR6,2001:db8::/32",
 				"::/0":          "IP-CIDR6,::/0",
 			},
-			want: "IP-CIDR6,2001:db8::/48",
+			want: "IP-CIDR6,2001:db8:1::/48",
 		},
 		{
 			name:   "IPv6 default route",
