@@ -3,8 +3,8 @@ package main
 import (
 	"bytes"
 	"net/http"
-	"net/netip"
 	"net/http/httptest"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -209,10 +209,10 @@ func TestRuleHelpers(t *testing.T) {
 // 验证 IPv4、IPv6 父网段覆盖及前缀边界。
 func TestCoveringNetwork(t *testing.T) {
 	tests := []struct {
-		name    string
-		prefix  string
+		name     string
+		prefix   string
 		networks map[string]string
-		want    string
+		want     string
 	}{
 		{
 			name:   "IPv4 nearest parent",
@@ -244,8 +244,8 @@ func TestCoveringNetwork(t *testing.T) {
 			prefix: "2001:db8:1::/64",
 			networks: map[string]string{
 				"2001:db8:1::/48": "IP-CIDR6,2001:db8:1::/48",
-				"2001:db8::/32": "IP-CIDR6,2001:db8::/32",
-				"::/0":          "IP-CIDR6,::/0",
+				"2001:db8::/32":   "IP-CIDR6,2001:db8::/32",
+				"::/0":            "IP-CIDR6,::/0",
 			},
 			want: "IP-CIDR6,2001:db8:1::/48",
 		},
@@ -836,9 +836,9 @@ func TestCalculateOutputStatisticsAndHeader(t *testing.T) {
 			{Rule: "DOMAIN,keep.example"},
 			{Rule: "DOMAIN,removed.example"},
 		},
-		Removed: map[int]bool{1: true},
+		Removed:  map[int]bool{1: true},
 		Upstream: []string{"GEOIP,CN"},
-		Old: []string{"DOMAIN,keep.example", "DOMAIN,old.example"},
+		Old:      []string{"DOMAIN,keep.example", "DOMAIN,old.example"},
 		SourceReports: []sourceReport{
 			{Type: "custom_a", Kind: "本地", Count: 2, Status: "成功"},
 			{Type: "custom_b", Kind: "本地", Count: 3, Status: "成功"},
@@ -874,7 +874,7 @@ func TestWriteOutputFileWritesHeaderAndRules(t *testing.T) {
 	silenceRuleProcLog(t)
 	path := filepath.Join(t.TempDir(), "direct.txt")
 	stats := outputStatistics{
-		NewRules: map[string]bool{"DOMAIN,example.com": true, "GEOIP,CN": true},
+		NewRules:   map[string]bool{"DOMAIN,example.com": true, "GEOIP,CN": true},
 		TypeCounts: map[string]int{"DOMAIN": 1, "GEOIP": 1},
 	}
 	body := []string{"DOMAIN,example.com", "GEOIP,CN"}
@@ -1057,7 +1057,7 @@ func TestWriteOutputFileSkipsUnchangedAndHonorsForce(t *testing.T) {
 	silenceRuleProcLog(t)
 	path := filepath.Join(t.TempDir(), "direct.txt")
 	stats := outputStatistics{
-		NewRules: map[string]bool{"DOMAIN,example.com": true},
+		NewRules:   map[string]bool{"DOMAIN,example.com": true},
 		TypeCounts: map[string]int{"DOMAIN": 1},
 	}
 	body := []string{"DOMAIN,example.com"}
@@ -1243,4 +1243,3 @@ func TestBuildDataWithHTTPMarksLocalSourcePartiallySuccessful(t *testing.T) {
 		t.Fatalf("unexpected partial-success report: %#v", report)
 	}
 }
-
