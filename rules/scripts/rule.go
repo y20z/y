@@ -107,8 +107,20 @@ func updateSourceReportCounts(data *dataSet, remoteEntries []entry, removed map[
 
 // ------ 公共定义 ------
 // 一、公共规则常量与匹配器
+// 规则类型的固定顺序；规则排序与报告头部共用此顺序。
+var ruleTypeOrder = []string{"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD", "USER-AGENT", "IP-CIDR", "IP-CIDR6", "IP-ASN", "GEOIP"}
+
+// 规则类型到顺序编号的映射，用于排序时比较类型优先级。
+var ruleTypeIndex = func() map[string]int {
+	index := make(map[string]int, len(ruleTypeOrder))
+	for i, kind := range ruleTypeOrder {
+		index[kind] = i
+	}
+	return index
+}()
+
 // 支持写入最终规则文件的规则类型集合。
-var knownTypes = ruleTypeSet("DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD", "USER-AGENT", "IP-CIDR", "IP-CIDR6", "IP-ASN", "GEOIP")
+var knownTypes = ruleTypeSet(ruleTypeOrder...)
 
 // 提取 IP-ASN 规则中的 ASN 编号。
 var asnPattern = regexp.MustCompile(`(?i)^AS\s*([0-9]+)\s*(.*)$`)
@@ -199,79 +211,99 @@ type ipInfo struct {
 }
 
 // ------ 规则解析模块 ------
-// buildRuleHelpers 构建各功能模块共同使用的规则解析能力。
-func buildRuleHelpers() (
-	splitRule func(string) (string, string, bool),
-	domainOf func(string) string,
-	ipOf func(string) (ipInfo, bool),
-	ancestors func(string) []string,
-) {
-	// 模块一：拆分规则类型和值。
-	splitRule = func(rule string) (string, string, bool) {
-		index := strings.IndexByte(rule, ',')
-		if index < 0 {
-			return "", "", false
-		}
-		return strings.TrimSpace(rule[:index]), strings.TrimSpace(rule[index+1:]), true
+// splitRule 拆分规则类型与规则值；缺少逗号分隔符时返回 false。
+func splitRule(rule string) (string, string, bool) {
+	index := strings.IndexByte(rule, ',')
+	if index < 0 {
+		return "", "", false
 	}
-	// 模块二：提取并标准化域名规则。
-	domainOf = func(rule string) string {
-		kind, value, ok := splitRule(rule)
-		if !ok || kind != "DOMAIN" && kind != "DOMAIN-SUFFIX" {
-			return ""
-		}
-		value = strings.ToLower(strings.TrimSuffix(value, "."))
-		if value == "" || strings.ContainsAny(value, "*_") {
-			return ""
-		}
-		domain, ok := NormalizeDomain(value)
-		if !ok {
-			return ""
-		}
-		return strings.ToLower(domain)
-	}
-	// 模块三：解析并标准化 IP 网段规则。
-	ipOf = func(rule string) (ipInfo, bool) {
-		kind, value, ok := splitRule(rule)
-		if !ok || kind != "IP-CIDR" && kind != "IP-CIDR6" {
-			return ipInfo{}, false
-		}
-		prefix, err := netip.ParsePrefix(value)
-		if err != nil {
-			address, addressErr := netip.ParseAddr(value)
-			if addressErr != nil {
-				return ipInfo{}, false
-			}
-			prefix = netip.PrefixFrom(address, address.BitLen())
-		}
-		prefix = prefix.Masked()
-		if kind == "IP-CIDR" && !prefix.Addr().Is4() ||
-			kind == "IP-CIDR6" && !prefix.Addr().Is6() {
-			return ipInfo{}, false
-		}
-		return ipInfo{Prefix: prefix}, true
-	}
-	// 模块四：生成域名自身及其父级域名。
-	ancestors = func(domain string) []string {
-		parts := strings.Split(domain, ".")
-		result := make([]string, 0, len(parts))
-		for index := range parts {
-			result = append(result, strings.Join(parts[index:], "."))
-		}
-		return result
-	}
-	return splitRule, domainOf, ipOf, ancestors
+	return strings.TrimSpace(rule[:index]), strings.TrimSpace(rule[index+1:]), true
 }
 
-// ------ 数据构建模块 ------
-// buildData 保留独立调用入口；主流程通过 buildDataWithHTTP 复用 HTTP 能力。
+// domainOf 提取并标准化 DOMAIN 与 DOMAIN-SUFFIX 规则的域名；其他规则或无效域名返回空字符串。
+func domainOf(rule string) string {
+	kind, value, ok := splitRule(rule)
+	if !ok || kind != "DOMAIN" && kind != "DOMAIN-SUFFIX" {
+		return ""
+	}
+	value = strings.TrimSuffix(value, ".")
+	if value == "" || strings.ContainsAny(value, "*_") {
+		return ""
+	}
+	domain, ok := NormalizeDomain(value)
+	if !ok {
+		return ""
+	}
+	return domain
+}
+
+// ipOf 解析 IP-CIDR 与 IP-CIDR6 规则，返回已去除主机位的标准化网段。
+func ipOf(rule string) (ipInfo, bool) {
+	kind, value, ok := splitRule(rule)
+	if !ok || kind != "IP-CIDR" && kind != "IP-CIDR6" {
+		return ipInfo{}, false
+	}
+	prefix, err := netip.ParsePrefix(value)
+	if err != nil {
+		address, addressErr := netip.ParseAddr(value)
+		if addressErr != nil {
+			return ipInfo{}, false
+		}
+		prefix = netip.PrefixFrom(address, address.BitLen())
+	}
+	prefix = prefix.Masked()
+	if kind == "IP-CIDR" && !prefix.Addr().Is4() ||
+		kind == "IP-CIDR6" && !prefix.Addr().Is6() {
+		return ipInfo{}, false
+	}
+	return ipInfo{Prefix: prefix}, true
+}
+
+// ancestors 返回域名自身及其所有父级域名，按从长到短排列。
+func ancestors(domain string) []string {
+	parts := strings.Split(domain, ".")
+	result := make([]string, 0, len(parts))
+	for index := range parts {
+		result = append(result, strings.Join(parts[index:], "."))
+	}
+	return result
+}
+
+// indexDomainCover 记录 DOMAIN-SUFFIX 规则的域名，供子域名覆盖查询使用。
+func indexDomainCover(rule string, domainFn func(string) string, suffixes map[string]string) {
+	if kind, _, _ := splitRule(rule); kind == "DOMAIN-SUFFIX" {
+		if domain := domainFn(rule); domain != "" {
+			suffixes[domain] = rule
+		}
+	}
+}
+
+// indexNetworkCover 记录 IP 规则的网段，供父网段覆盖查询使用。
+func indexNetworkCover(rule string, ipFn func(string) (ipInfo, bool), networks map[string]string) {
+	if network, ok := ipFn(rule); ok {
+		networks[network.Prefix.String()] = rule
+	}
+}
+
+// coveringNetwork 从父网段开始向上查找第一条覆盖该网段的规则，未找到时返回空字符串。
+func coveringNetwork(prefix netip.Prefix, networks map[string]string) string {
+	for bits := prefix.Bits() - 1; bits >= 0; bits-- {
+		parent := netip.PrefixFrom(prefix.Addr(), bits).Masked()
+		if cover := networks[parent.String()]; cover != "" {
+			return cover
+		}
+	}
+	return ""
+}
+
+// buildData 保留默认 HTTP 配置的调用入口。
 func buildData(root string, output outputConfig, loaded map[string]sourceData) (*dataSet, error) {
 	return buildDataWithHTTP(root, output, loaded, buildHTTPHelpers())
 }
 
+// ------ 数据构建模块 ------
 // buildDataWithHTTP 加载指定输出的来源并构建规则数据集。
 func buildDataWithHTTP(root string, output outputConfig, loaded map[string]sourceData, http httpHelpers) (*dataSet, error) {
-	splitRule, _, _, _ := buildRuleHelpers()
 	dedicatedRuleTypes := ruleTypeSet("DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD", "USER-AGENT")
 	commentedRule := regexp.MustCompile(`^#\s*([A-Z-]+)\s*,`)
 	path, err := safePath(root, output.Args.Path)
@@ -384,8 +416,7 @@ func buildDataWithHTTP(root string, output outputConfig, loaded map[string]sourc
 		data.SourceTypes[source.Config.Name] = sourceType
 		if source.Error != "" {
 			kind := "远程"
-			// 本地来源保留分组和注释结构，并逐条标准化规则；无有效规则时跳过该来源。
-		if source.Config.Args.Path != "" {
+			if source.Config.Args.Path != "" {
 				kind = "本地"
 			}
 			sourceReport := newSourceReport(sourceType, kind)
@@ -395,6 +426,7 @@ func buildDataWithHTTP(root string, output outputConfig, loaded map[string]sourc
 			writeGitHubWarning("数据源读取失败", fmt.Sprintf("%s 读取失败，已跳过该来源并继续处理其他来源：%s", sourceType, source.Error))
 			continue
 		}
+		// 本地来源保留分组和注释结构，并逐条标准化规则；无有效规则时跳过该来源。
 		if source.Config.Args.Path != "" {
 			sections := parseSections(source.Lines)
 			warnings := []string{}
@@ -530,7 +562,6 @@ func buildDataWithHTTP(root string, output outputConfig, loaded map[string]sourc
 // ------ 规则去重模块 ------
 // deduplicate 处理重复规则、覆盖规则并记录冲突。
 func deduplicate(d *dataSet) {
-	splitRule, domainOf, ipOf, ancestors := buildRuleHelpers()
 	canonical := func(r string) string {
 		k, v, ok := splitRule(r)
 		if !ok {
@@ -538,8 +569,8 @@ func deduplicate(d *dataSet) {
 		}
 		switch k {
 		case "DOMAIN", "DOMAIN-SUFFIX":
-			if d := domainOf(r); d != "" {
-				return k + "|" + d
+			if dom := domainOf(r); dom != "" {
+				return k + "|" + dom
 			}
 		case "DOMAIN-KEYWORD", "DOMAIN-WILDCARD", "GEOIP":
 			return k + "|" + strings.ToLower(v)
@@ -568,7 +599,7 @@ func deduplicate(d *dataSet) {
 	suffixCoverRule := func(rule string, suffixes map[string]string) string {
 		kind, _, _ := splitRule(rule)
 		domain := domainOf(rule)
-		if domain == "" || kind != "DOMAIN" && kind != "DOMAIN-SUFFIX" {
+		if domain == "" {
 			return ""
 		}
 		parents := ancestors(domain)
@@ -603,11 +634,7 @@ func deduplicate(d *dataSet) {
 		}
 		suffixes := make(map[string]string)
 		for _, rule := range uniq {
-			if kind, _, _ := splitRule(rule); kind == "DOMAIN-SUFFIX" {
-				if domain := domainOf(rule); domain != "" {
-					suffixes[domain] = rule
-				}
-			}
+			indexDomainCover(rule, domainOf, suffixes)
 		}
 		kept := make([]string, 0, len(uniq))
 		for _, rule := range uniq {
@@ -631,13 +658,9 @@ func deduplicate(d *dataSet) {
 		}
 		rm := make(map[string]bool)
 		for _, child := range networks {
-			for bits := child.info.Prefix.Bits() - 1; bits >= 0; bits-- {
-				parent := netip.PrefixFrom(child.info.Prefix.Addr(), bits).Masked()
-				if cover := networkRules[parent.String()]; cover != "" {
-					rm[child.rule] = true
-					*events = append(*events, event{"UPSTREAM_COVERED", child.rule, cover, "上游", "上游", "被上游 IP 网段覆盖，已移除"})
-					break
-				}
+			if cover := coveringNetwork(child.info.Prefix, networkRules); cover != "" {
+				rm[child.rule] = true
+				*events = append(*events, event{"UPSTREAM_COVERED", child.rule, cover, "上游", "上游", "被上游 IP 网段覆盖，已移除"})
 			}
 		}
 		out := []string{}
@@ -691,15 +714,7 @@ func deduplicate(d *dataSet) {
 				continue
 			}
 			if network, ok := ipOf(rule); ok {
-				cover := ""
-				for bits := network.Prefix.Bits() - 1; bits >= 0; bits-- {
-					parent := netip.PrefixFrom(network.Prefix.Addr(), bits).Masked()
-					if remoteNetworks[parent.String()] != "" {
-						cover = remoteNetworks[parent.String()]
-						break
-					}
-				}
-				if cover != "" {
+				if cover := coveringNetwork(network.Prefix, remoteNetworks); cover != "" {
 					d.Events = append(d.Events, event{"UPSTREAM_COVERED", rule, cover, group.name, remoteSources[cover], "被较早远程来源的 IP 网段覆盖，已移除"})
 					continue
 				}
@@ -708,14 +723,8 @@ func deduplicate(d *dataSet) {
 			remoteEntries = append(remoteEntries, item)
 			remoteKeys[canonical(rule)] = item
 			remoteSources[rule] = group.name
-			if kind, _, _ := splitRule(rule); kind == "DOMAIN-SUFFIX" {
-				if domain := domainOf(rule); domain != "" {
-					remoteSuffixes[domain] = rule
-				}
-			}
-			if network, ok := ipOf(rule); ok {
-				remoteNetworks[network.Prefix.String()] = rule
-			}
+			indexDomainCover(rule, domainOf, remoteSuffixes)
+			indexNetworkCover(rule, ipOf, remoteNetworks)
 		}
 	}
 
@@ -723,14 +732,8 @@ func deduplicate(d *dataSet) {
 	allSuffixes := make(map[string]string)
 	allNetworks := make(map[string]string)
 	for _, item := range remoteEntries {
-		if kind, _, _ := splitRule(item.Rule); kind == "DOMAIN-SUFFIX" {
-			if domain := domainOf(item.Rule); domain != "" {
-				allSuffixes[domain] = item.Rule
-			}
-		}
-		if network, ok := ipOf(item.Rule); ok {
-			allNetworks[network.Prefix.String()] = item.Rule
-		}
+		indexDomainCover(item.Rule, domainOf, allSuffixes)
+		indexNetworkCover(item.Rule, ipOf, allNetworks)
 	}
 	keptRemote := remoteEntries[:0]
 	for _, item := range remoteEntries {
@@ -739,14 +742,7 @@ func deduplicate(d *dataSet) {
 			continue
 		}
 		if network, ok := ipOf(item.Rule); ok {
-			cover := ""
-			for bits := network.Prefix.Bits() - 1; bits >= 0; bits-- {
-				parent := netip.PrefixFrom(network.Prefix.Addr(), bits).Masked()
-				if cover = allNetworks[parent.String()]; cover != "" {
-					break
-				}
-			}
-			if cover != "" {
+			if cover := coveringNetwork(network.Prefix, allNetworks); cover != "" {
 				d.Events = append(d.Events, event{"UPSTREAM_COVERED", item.Rule, cover, item.Source, remoteSources[cover], "被其他远程来源的 IP 网段覆盖，已移除"})
 				continue
 			}
@@ -763,14 +759,8 @@ func deduplicate(d *dataSet) {
 	for _, item := range remoteEntries {
 		remoteKeys[canonical(item.Rule)] = item
 		remoteSources[item.Rule] = item.Source
-		if kind, _, _ := splitRule(item.Rule); kind == "DOMAIN-SUFFIX" {
-			if domain := domainOf(item.Rule); domain != "" {
-				remoteSuffixes[domain] = item.Rule
-			}
-		}
-		if network, ok := ipOf(item.Rule); ok {
-			remoteNetworks[network.Prefix.String()] = item.Rule
-		}
+		indexDomainCover(item.Rule, domainOf, remoteSuffixes)
+		indexNetworkCover(item.Rule, ipOf, remoteNetworks)
 	}
 
 	// 模块二：整理远程规则并保留系统规则
@@ -801,18 +791,15 @@ func deduplicate(d *dataSet) {
 			continue
 		}
 		if network, ok := ipOf(item.Rule); ok {
-			for bits := network.Prefix.Bits() - 1; bits >= 0; bits-- {
-				parent := netip.PrefixFrom(network.Prefix.Addr(), bits).Masked()
-				if cover := remoteNetworks[parent.String()]; cover != "" {
-					source := remoteSources[cover]
-					logRemoved(item.Rule, item.Source, "COVERED", cover, source)
-					d.Events = append(d.Events, event{"COVERED", item.Rule, cover, item.Source, source, "被远程 IP 网段覆盖，已移除本地规则；请检查并清理本地输入"})
-					rm[i] = true
-					break
-				}
+			if cover := coveringNetwork(network.Prefix, remoteNetworks); cover != "" {
+				source := remoteSources[cover]
+				logRemoved(item.Rule, item.Source, "COVERED", cover, source)
+				d.Events = append(d.Events, event{"COVERED", item.Rule, cover, item.Source, source, "被远程 IP 网段覆盖，已移除本地规则；请检查并清理本地输入"})
+				rm[i] = true
 			}
 		}
 	}
+
 	// 对剩余本地规则检查域名父后缀和 IP 父网段覆盖关系。
 	// 模块四：处理本地规则之间的域名和 IP 覆盖
 	suffixEntries := make(map[string]entry)
@@ -875,6 +862,7 @@ func deduplicate(d *dataSet) {
 			}
 		}
 	}
+
 	// 最后按规范化键分组，仅保留每组首次出现的本地规则。
 	// 模块五：移除本地规则之间的所有完全重复项
 	duplicates := map[string][]int{}
@@ -910,8 +898,7 @@ func deduplicate(d *dataSet) {
 // ------ 规则排序模块 ------
 // sortRules 按规则类型和规则内容进行自然数值稳定排序。
 func sortRules(rules []string) {
-	splitRule, _, ipOf, _ := buildRuleHelpers()
-	typeOrder := map[string]int{"DOMAIN": 0, "DOMAIN-SUFFIX": 1, "DOMAIN-KEYWORD": 2, "DOMAIN-WILDCARD": 3, "USER-AGENT": 4, "IP-CIDR": 5, "IP-CIDR6": 6, "IP-ASN": 7, "GEOIP": 8}
+	typeOrder := ruleTypeIndex
 	digitPrefix := func(value string) string {
 		index := 0
 		for index < len(value) && value[index] >= '0' && value[index] <= '9' {
@@ -1130,7 +1117,6 @@ func sortRules(rules []string) {
 
 // convertLoonRules 将通用域名规则转换为 Loon 简写格式。
 func convertLoonRules(rules []string) []string {
-	splitRule, _, _, _ := buildRuleHelpers()
 	result := make([]string, len(rules))
 	for i, rule := range rules {
 		kind, value, ok := splitRule(rule)
@@ -1145,7 +1131,6 @@ func convertLoonRules(rules []string) []string {
 	return result
 }
 
-
 // 配置结构
 // 保存数据源的远程地址或本地文件路径。
 type inputConfigArgs struct {
@@ -1159,16 +1144,16 @@ type outputConfigArgs struct {
 
 // 定义一个输入源及其类型、目标和读取参数。
 type inputConfig struct {
-	Name    string     `json:"name"`
-	Type    string     `json:"type"`
-	Target  string     `json:"target"`
-	Enabled *bool      `json:"enabled"`
+	Name    string          `json:"name"`
+	Type    string          `json:"type"`
+	Target  string          `json:"target"`
+	Enabled *bool           `json:"enabled"`
 	Args    inputConfigArgs `json:"args"`
 }
 
 // 定义一个输出目标及其生成路径。
 type outputConfig struct {
-	Target string     `json:"target"`
+	Target string           `json:"target"`
 	Args   outputConfigArgs `json:"args"`
 }
 
@@ -1187,19 +1172,27 @@ type sourceData struct {
 	Error  string
 }
 
-// 读取文本文件，统一换行符并移除 UTF-8 BOM。
-func linesFromFile(path string) ([]string, error) {
+// readLimitedFile 读取文件内容，最多读取 limit+1 字节，供调用方判断是否超出上限。
+func readLimitedFile(path string, limit int64) ([]byte, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
-	content, readErr := io.ReadAll(io.LimitReader(file, (64<<20)+1))
+	content, readErr := io.ReadAll(io.LimitReader(file, limit+1))
 	closeErr := file.Close()
 	if readErr != nil {
 		return nil, readErr
 	}
 	if closeErr != nil {
 		return nil, closeErr
+	}
+	return content, nil
+}
+
+func linesFromFile(path string) ([]string, error) {
+	content, err := readLimitedFile(path, 64<<20)
+	if err != nil {
+		return nil, err
 	}
 	if len(content) > 64<<20 {
 		return nil, fmt.Errorf("file exceeds %d-byte limit: %s", 64<<20, path)
@@ -1422,11 +1415,6 @@ func buildHTTPHelpers() httpHelpers {
 }
 
 // ------ 配置加载模块 ------
-// loadConfig 保留独立调用入口；主流程通过 loadConfigWithHTTP 复用 HTTP 能力。
-func loadConfig(root string) (configFile, map[string]sourceData, []outputConfig, error) {
-	return loadConfigWithHTTP(root, buildHTTPHelpers())
-}
-
 // parseConfig 严格解析 JSON 并检查基本结构。
 func parseConfig(data []byte) (configFile, error) {
 	var cfg configFile
@@ -1555,6 +1543,11 @@ func validateConfig(root string, cfg configFile) ([]outputConfig, error) {
 	return outputs, nil
 }
 
+// loadConfig 保留默认 HTTP 配置的调用入口。
+func loadConfig(root string) (configFile, map[string]sourceData, []outputConfig, error) {
+	return loadConfigWithHTTP(root, buildHTTPHelpers())
+}
+
 // loadConfigWithHTTP 读取配置并校验输入、输出来源。
 func loadConfigWithHTTP(root string, http httpHelpers) (configFile, map[string]sourceData, []outputConfig, error) {
 	// 读取配置文件。
@@ -1562,17 +1555,9 @@ func loadConfigWithHTTP(root string, http httpHelpers) (configFile, map[string]s
 	if err != nil {
 		return configFile{}, nil, nil, err
 	}
-	file, err := os.Open(configPath)
+	data, err := readLimitedFile(configPath, 1<<20)
 	if err != nil {
 		return configFile{}, nil, nil, err
-	}
-	data, readErr := io.ReadAll(io.LimitReader(file, (1<<20)+1))
-	closeErr := file.Close()
-	if readErr != nil {
-		return configFile{}, nil, nil, readErr
-	}
-	if closeErr != nil {
-		return configFile{}, nil, nil, closeErr
 	}
 	cfg, err := parseConfig(data)
 	if err != nil {
@@ -1589,9 +1574,10 @@ func loadConfigWithHTTP(root string, http httpHelpers) (configFile, map[string]s
 			continue
 		}
 		source := sourceData{Config: in, Order: index}
-		if in.Type == "geoip" {
+		switch {
+		case in.Type == "geoip":
 			// 内置 GeoIP 来源无需读取外部数据。
-		} else if in.Args.Path != "" {
+		case in.Args.Path != "":
 			path, err := safePath(root, in.Args.Path)
 			if err != nil {
 				return cfg, nil, nil, err
@@ -1600,7 +1586,7 @@ func loadConfigWithHTTP(root string, http httpHelpers) (configFile, map[string]s
 			if err != nil {
 				source.Error = fmt.Sprintf("failed to read required input file: %s: %v", path, err)
 			}
-		} else {
+		default:
 			uri := strings.TrimSpace(in.Args.URI)
 			if !http.validSourceURL(uri) {
 				source.Error = fmt.Sprintf("input %s requires HTTPS or a loopback test URI: %q", in.Name, uri)
@@ -1639,7 +1625,6 @@ type outputStatistics struct {
 
 // 统计最终规则集合中各规则类型的数量，用于输出头部和报告。
 func calculateOutputStatistics(d *dataSet) outputStatistics {
-	splitRule, _, _, _ := buildRuleHelpers()
 	stats := outputStatistics{
 		NewRules:   map[string]bool{},
 		TypeCounts: map[string]int{},
@@ -1705,7 +1690,7 @@ func calculateOutputStatistics(d *dataSet) outputStatistics {
 func buildOutputHeader(name string, stats outputStatistics, updated string) []string {
 	typeCounts := stats.TypeCounts
 	header := []string{"# NAME: " + name, "# UPDATED: " + updated, "# REPO: https://github.com/y20z/y"}
-	order := []string{"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD", "USER-AGENT", "IP-CIDR", "IP-CIDR6", "IP-ASN", "GEOIP"}
+	order := append([]string{}, ruleTypeOrder...)
 	extra := []string{}
 	for kind := range typeCounts {
 		found := false
@@ -1810,42 +1795,44 @@ func writeLoonOutput(root string, d *dataSet, updated string) error {
 }
 
 // ------ 主流程模块 ------
+// findRepositoryRoot 从当前目录向上查找包含 rules/scripts/config.json 的仓库根目录。
+func findRepositoryRoot() (string, error) {
+	d, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	for {
+		if _, e := os.Stat(filepath.Join(d, "rules", "scripts", "config.json")); e == nil {
+			return d, nil
+		}
+		p := filepath.Dir(d)
+		if p == d {
+			break
+		}
+		d = p
+	}
+	return "", fmt.Errorf("cannot find repository root")
+}
+
+// selectCompleteDataSets 选择没有整源失败的输出；存在整源失败时返回 incomplete 标记，调用方应保留已有文件。
+func selectCompleteDataSets(dataSets []*dataSet) ([]*dataSet, bool) {
+	successful := []*dataSet{}
+	incomplete := false
+	for _, data := range dataSets {
+		if data.Incomplete {
+			incomplete = true
+		} else if len(data.Active) > 0 {
+			successful = append(successful, data)
+		}
+	}
+	return successful, incomplete
+}
+
 // main 调度配置加载、规则处理、报告生成和文件输出。
 func main() {
-	// 从当前目录向上查找仓库根目录。
-	rootDir := func() (string, error) {
-		d, err := os.Getwd()
-		if err != nil {
-			return "", err
-		}
-		for {
-			if _, e := os.Stat(filepath.Join(d, "rules", "scripts", "config.json")); e == nil {
-				return d, nil
-			}
-			p := filepath.Dir(d)
-			if p == d {
-				break
-			}
-			d = p
-		}
-		return "", fmt.Errorf("cannot find repository root")
-	}
-	// 选择没有整源失败的输出；存在整源失败时保留已有文件。
-	selectCompleteDataSets := func(dataSets []*dataSet) ([]*dataSet, bool) {
-		successful := []*dataSet{}
-		incomplete := false
-		for _, data := range dataSets {
-			if data.Incomplete {
-				incomplete = true
-			} else if len(data.Active) > 0 {
-				successful = append(successful, data)
-			}
-		}
-		return successful, incomplete
-	}
 	// 输出错误信息并以失败状态终止程序。
 	fatal := func(e error) { writeLog(e.Error()); os.Exit(1) }
-	root, e := rootDir()
+	root, e := findRepositoryRoot()
 	if e != nil {
 		fatal(e)
 	}
@@ -1885,7 +1872,7 @@ func main() {
 		writeLog("At least one input source failed; affected outputs and the conflict report are preserved.")
 	}
 	if len(successful) > 0 {
-		updated := time.Now().In(time.FixedZone("CST", 8*3600)).Format("2006-01-02 15:04:05")
+		updated := time.Now().In(beijingZone).Format("2006-01-02 15:04:05")
 		for _, d := range successful {
 			if e := writeOutput(d, updated); e != nil {
 				fatal(e)
@@ -1950,6 +1937,19 @@ func appendReportList(lines *[]string, items []string) {
 	*lines = append(*lines, "</details></li>", "</ul>")
 }
 
+// conflictHeadingIndex 返回报告中规则冲突章节标题所在的行号，不存在时返回 -1。
+func conflictHeadingIndex(lines []string) int {
+	for index, line := range lines {
+		if line == "## 规则冲突" || line == "## 规则冲突与白名单问题" {
+			return index
+		}
+	}
+	return -1
+}
+
+// beijingZone 是报告与规则头部使用的北京时区。
+var beijingZone = time.FixedZone("CST", 8*3600)
+
 // ------ 来源执行报告 ------
 // 将所有来源的状态和异常集中写入一个 Markdown 文件。
 func writeSourceReports(root string, ds []*dataSet) error {
@@ -1980,14 +1980,11 @@ func writeSourceReports(root string, ds []*dataSet) error {
 	previous := strings.Join(previousLines, "\n")
 	// 更新来源报告时保留已有的规则冲突区段，避免两个报告模块互相覆盖。
 	conflictSection := ""
-	for index, line := range previousLines {
-		if line == "## 规则冲突" || line == "## 规则冲突与白名单问题" {
-			conflictSection = strings.TrimSpace(strings.Join(previousLines[index:], "\n"))
-			break
-		}
+	if index := conflictHeadingIndex(previousLines); index >= 0 {
+		conflictSection = strings.TrimSpace(strings.Join(previousLines[index:], "\n"))
 	}
 
-	timestamp := time.Now().In(time.FixedZone("CST", 8*3600)).Format("2006-01-02 15:04:05")
+	timestamp := time.Now().In(beijingZone).Format("2006-01-02 15:04:05")
 	lines := []string{
 		"# 规则处理报告",
 		"",
@@ -2056,9 +2053,8 @@ func writeSourceReports(root string, ds []*dataSet) error {
 	return nil
 }
 
-// 汇总各输出文件的冲突和白名单处理结果，生成 Markdown 报告。
-
 // ------ 规则冲突报告 ------
+// 汇总各输出文件的冲突和白名单处理结果，生成 Markdown 报告。
 func writeReport(root string, ds []*dataSet) error {
 	type item struct {
 		name string
@@ -2178,11 +2174,8 @@ func writeReport(root string, ds []*dataSet) error {
 	previous := strings.Join(previousLines, "\n")
 	// 保留报告中冲突章节之前的数据源报告，仅替换冲突章节本身。
 	sourceSection := previous
-	for index, line := range previousLines {
-		if line == "## 规则冲突" || line == "## 规则冲突与白名单问题" {
-			sourceSection = strings.TrimRight(strings.Join(previousLines[:index], "\n"), "\n")
-			break
-		}
+	if index := conflictHeadingIndex(previousLines); index >= 0 {
+		sourceSection = strings.TrimRight(strings.Join(previousLines[:index], "\n"), "\n")
 	}
 	if strings.TrimSpace(sourceSection) == "" {
 		content = strings.TrimRight(content, "\n") + "\n"

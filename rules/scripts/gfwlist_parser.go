@@ -173,7 +173,6 @@ func ParseGFWListRules(content string) RuleResult {
 
 // 在 GFWList 解析器内部标准化白名单并过滤本来源规则。
 func gfwFilterWhitelist(rules, whitelist []string, warnings []string) ([]string, []pair, []pair, []string) {
-	_, domainOf, _, ancestors := buildRuleHelpers()
 	// 白名单只接受完整域名或单个前缀通配符，其他通配形式视为无效。
 	domains := map[string]bool{}
 	for _, raw := range whitelist {
