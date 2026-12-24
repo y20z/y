@@ -3302,6 +3302,11 @@ if (resStatus !== 200) {
           if (post.novelRecomCard) {
             post.novelRecomCard = null;
           }
+          const unknownFields = post[Symbol.for('protobuf-ts/unknown')];
+          if (unknownFields?.length) {
+            post[Symbol.for('protobuf-ts/unknown')] = unknownFields.filter(f =>
+              f.no !== 55);
+          }
         }
       }
       body = PbPageResIdl.toBinary(pbPageResIdlObj);
