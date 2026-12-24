@@ -4,7 +4,7 @@
       "name": "geoip",
       "type": "geoip",
       "target": "direct",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "custom_direct",
@@ -37,7 +37,7 @@
       "name": "blackmatrix7",
       "type": "custom_parser.go",
       "target": "direct",
-      "enabled": true,
+      "enabled": false,
       "args": {
         "uri": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Loon/China/China_Domain.list"
       }
