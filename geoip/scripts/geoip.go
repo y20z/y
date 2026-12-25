@@ -53,6 +53,7 @@ const (
 	maxPrivateSourceBytes = 256 * 1024 * 1024
 	maxArchiveEntryBytes  = 256 * 1024 * 1024
 	maxArchiveBytes       = 512 * 1024 * 1024
+	maxConfigBytes        = 1 << 20
 	maxDatabaseBytes      = 70 * 1024 * 1024
 	maxHTTPAttempts       = 3
 	minCNSourceCount      = 2
@@ -62,6 +63,8 @@ const (
 var (
 	client            = &http.Client{Timeout: 45 * time.Second}
 	errUnsafeRedirect = errors.New("unsafe HTTP redirect")
+	inputNamePattern  = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+	databaseFiles     = []string{"cn.mmdb", "asn.mmdb"}
 )
 
 // --- 程序入口与整体流程调度 ---
@@ -166,7 +169,7 @@ type geoIPOutputArgs struct {
 // parseConfig 严格解析 JSON 并检查基本结构。
 func parseConfig(data []byte) (geoIPConfig, error) {
 	var config geoIPConfig
-	if len(data) > 1<<20 {
+	if len(data) > maxConfigBytes {
 		return config, errors.New("config.json exceeds 1 MiB")
 	}
 	if !utf8.Valid(data) {
@@ -203,7 +206,6 @@ func validGeoIPPath(path string) bool {
 
 // validateConfig 校验输入、输出字段及业务关联。
 func validateConfig(config geoIPConfig) error {
-	namePattern := regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 	outputs := make(map[string]bool, len(config.Output))
 	for _, output := range config.Output {
 		if output.Target != "cn" && output.Target != "asn" {
@@ -220,7 +222,7 @@ func validateConfig(config geoIPConfig) error {
 
 	inputNames := make(map[string]bool, len(config.Input))
 	for _, input := range config.Input {
-		if !namePattern.MatchString(input.Name) {
+		if !inputNamePattern.MatchString(input.Name) {
 			return fmt.Errorf("config.json: invalid input name %q", input.Name)
 		}
 		if inputNames[input.Name] {
@@ -295,7 +297,7 @@ func loadConfig() (geoIPConfig, error) {
 	if err != nil {
 		return geoIPConfig{}, err
 	}
-	data, readErr := io.ReadAll(io.LimitReader(file, (1<<20)+1))
+	data, readErr := io.ReadAll(io.LimitReader(file, maxConfigBytes+1))
 	closeErr := file.Close()
 	if readErr != nil {
 		return geoIPConfig{}, readErr
@@ -410,7 +412,7 @@ func cnBuild(config geoIPConfig) databaseResult {
 	if err != nil {
 		return fail(err)
 	}
-	if !sources.hasCountryDB || sources.countryDB == "" {
+	if !sources.hasCountryDB {
 		return fail(errors.New("MaxMind template Country.mmdb is required for the CN build"))
 	}
 	if err := validateStagedFile(sources.countryDB, validateCountryMMDB); err != nil {
@@ -444,17 +446,20 @@ func cnBuild(config geoIPConfig) databaseResult {
 func collectCNPrefixes(paths [3]string, hasCSV bool, texts []geoIPInput, cnDB string) (*netipx.IPSetBuilder, error) {
 	bld, textBuilder := new(netipx.IPSetBuilder), new(netipx.IPSetBuilder)
 	sourceCount4, sourceCount6 := 0, 0
+	record := func(count4, count6 int) {
+		if count4 > 0 {
+			sourceCount4++
+		}
+		if count6 > 0 {
+			sourceCount6++
+		}
+	}
 	if hasCSV {
 		count4, count6, err := parseMaxMindCountryCSV(paths, bld)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "CN CSV source skipped: %v\n", err)
 		} else {
-			if count4 > 0 {
-				sourceCount4++
-			}
-			if count6 > 0 {
-				sourceCount6++
-			}
+			record(count4, count6)
 		}
 	}
 	for i, entry := range texts {
@@ -480,12 +485,7 @@ func collectCNPrefixes(paths [3]string, hasCSV bool, texts []geoIPInput, cnDB st
 			count6 = count
 		}
 		fmt.Printf("CN source %s: IPv4=%d, IPv6=%d\n", name, count4, count6)
-		if count4 > 0 {
-			sourceCount4++
-		}
-		if count6 > 0 {
-			sourceCount6++
-		}
+		record(count4, count6)
 	}
 	if sourceCount4 < minCNSourceCount || sourceCount6 < minCNSourceCount {
 		return nil, fmt.Errorf("insufficient CN source coverage: IPv4 sources=%d, IPv6 sources=%d, minimum=%d", sourceCount4, sourceCount6, minCNSourceCount)
@@ -851,9 +851,10 @@ func cnTemplateData(sourcePath string) (mmdbtype.Map, int64) {
 	closeErr := source.Close()
 	if recordErr != nil {
 		fmt.Fprintf(os.Stderr, "MaxMind template CN record ignored: %v\n", recordErr)
-	} else if closeErr != nil {
-		fmt.Fprintf(os.Stderr, "MaxMind template Country.mmdb close warning: %v\n", closeErr)
 	} else {
+		if closeErr != nil {
+			fmt.Fprintf(os.Stderr, "MaxMind template Country.mmdb close warning: %v\n", closeErr)
+		}
 		record, epoch = sourceRecord, int64(source.Metadata.BuildEpoch)
 	}
 	return record, epoch
@@ -910,24 +911,10 @@ func writeCNDatabase(out string, prefixes []netip.Prefix, record mmdbtype.Map, e
 			}
 		}
 	}
-	if err := os.MkdirAll(filepath.Dir(out), 0755); err != nil {
+	return replaceFileAtomically(out, func(file *os.File) error {
+		_, err := writer.WriteTo(file)
 		return err
-	}
-	file, err := os.CreateTemp(filepath.Dir(out), "."+filepath.Base(out)+"-*.tmp")
-	if err != nil {
-		return err
-	}
-	temp := file.Name()
-	defer os.Remove(temp)
-	_, writeErr := writer.WriteTo(file)
-	closeErr := file.Close()
-	if writeErr != nil {
-		return writeErr
-	}
-	if closeErr != nil {
-		return closeErr
-	}
-	return os.Rename(temp, out)
+	})
 }
 
 // 组合国家、注册国家和洲级元数据，生成中国记录。
@@ -1114,7 +1101,8 @@ func inspectCNDatabase(path string) (cnDatabaseStats, error) {
 			return stats, err
 		}
 		code := strings.ToUpper(record.Country.ISOCode)
-		is4, is6 := network.Prefix().Addr().Is4(), network.Prefix().Addr().Is6()
+		prefix := network.Prefix()
+		is4, is6 := prefix.Addr().Is4(), prefix.Addr().Is6()
 		switch code {
 		case "CN":
 			stats.hasCN, stats.hasIPv4, stats.hasIPv6 = true, stats.hasIPv4 || is4, stats.hasIPv6 || is6
@@ -1423,9 +1411,14 @@ func requestHTTP(method, uri string, body []byte, headers http.Header, maxBytes 
 		if !retry || attempt == maxHTTPAttempts {
 			break
 		}
-		time.Sleep(time.Duration(attempt*2) * time.Second)
+		time.Sleep(defaultRetryDelay(attempt))
 	}
 	return nil, 0, lastErr
+}
+
+// defaultRetryDelay 返回第 attempt 次失败后的默认退避时间（2、4、6 秒……）。
+func defaultRetryDelay(attempt int) time.Duration {
+	return time.Duration(attempt*2) * time.Second
 }
 
 // 判断 HTTP 状态码是否属于可重试的临时错误。
@@ -1435,7 +1428,7 @@ func retryableHTTPStatus(status int) bool {
 
 // 根据 Retry-After 或退避策略计算下一次 HTTP 请求等待时间。
 func httpRetryDelay(resp *http.Response, attempt int) time.Duration {
-	delay := time.Duration(attempt*2) * time.Second
+	delay := defaultRetryDelay(attempt)
 	if value := resp.Header.Get("Retry-After"); value != "" {
 		if seconds, err := strconv.Atoi(value); err == nil {
 			switch {
@@ -1472,28 +1465,36 @@ func copyFile(source, target string) error {
 		return err
 	}
 	defer input.Close()
+	return replaceFileAtomically(target, func(file *os.File) error {
+		_, err := io.Copy(file, input)
+		return err
+	})
+}
+
+// replaceFileAtomically 在目标目录创建临时文件，由 write 写入内容后同步、设置 0644 权限，并原子替换目标文件。
+func replaceFileAtomically(target string, write func(*os.File) error) error {
 	if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
 		return err
 	}
-	output, err := os.CreateTemp(filepath.Dir(target), ".geoip-copy-*")
+	file, err := os.CreateTemp(filepath.Dir(target), "."+filepath.Base(target)+"-*.tmp")
 	if err != nil {
 		return err
 	}
-	temp := output.Name()
+	temp := file.Name()
 	defer os.Remove(temp)
-	if _, err := io.Copy(output, input); err != nil {
-		output.Close()
+	if err := write(file); err != nil {
+		file.Close()
 		return err
 	}
-	if err := output.Sync(); err != nil {
-		output.Close()
+	if err := file.Sync(); err != nil {
+		file.Close()
 		return err
 	}
-	if err := output.Chmod(0644); err != nil {
-		output.Close()
+	if err := file.Chmod(0644); err != nil {
+		file.Close()
 		return err
 	}
-	if err := output.Close(); err != nil {
+	if err := file.Close(); err != nil {
 		return err
 	}
 	return os.Rename(temp, target)
@@ -1624,7 +1625,7 @@ func readPreviousSnapshot(repo, branchSHA string, branchExists bool) (map[string
 	if !branchExists {
 		return hashes, databases, nil
 	}
-	for _, name := range []string{"cn.mmdb", "asn.mmdb"} {
+	for _, name := range databaseFiles {
 		data, found, err := downloadDatabase(repo, branchSHA, name)
 		if err != nil {
 			if strings.Contains(err.Error(), "previous "+name+" failed validation:") {
@@ -1648,7 +1649,7 @@ func prepareDatabasePublication(result buildResult, oldHashes map[string]string,
 	successful := make(map[string][]byte, 2)
 	rebuilt := make(map[string]bool, 2)
 	status := make(map[string]string, 2)
-	for _, name := range []string{"cn.mmdb", "asn.mmdb"} {
+	for _, name := range databaseFiles {
 		item := built[name]
 		if !item.Success {
 			status[name] = "disabled"
@@ -1842,24 +1843,37 @@ func githubAPIRequest(method, endpoint string, payload any) ([]byte, error) {
 		if strings.HasPrefix(err.Error(), "response exceeds ") {
 			return nil, fmt.Errorf("GitHub API %s", err)
 		}
-		return nil, fmt.Errorf("GitHub API %s %s failed after %d attempts: %w", method, endpoint, maxHTTPAttempts, err)
+		attempts := maxHTTPAttempts
+		if method == http.MethodPost {
+			attempts = 1
+		}
+		return nil, fmt.Errorf("GitHub API %s %s failed after %d attempts: %w", method, endpoint, attempts, err)
 	}
 	if status < 200 || status >= 300 {
 		message := fmt.Sprintf("GitHub API %s %s: HTTP %d: %s", method, endpoint, status, strings.TrimSpace(string(data)))
 		if method != http.MethodPost && retryableHTTPStatus(status) {
 			return nil, fmt.Errorf("GitHub API %s %s failed after %d attempts: %s", method, endpoint, maxHTTPAttempts, message)
 		}
-		return nil, errors.New(message)
+		return nil, &httpStatusError{status: status, msg: message}
 	}
 	return data, nil
 }
+
+// httpStatusError 表示 GitHub API 返回了非成功的 HTTP 状态码。
+type httpStatusError struct {
+	status int
+	msg    string
+}
+
+func (e *httpStatusError) Error() string { return e.msg }
 
 // --- main/GeoIP 数据读取 ---
 // branchSHA 返回仓库 main 分支的当前提交 SHA；分支不存在时 exists 为 false 且不报错。
 func branchSHA(repo string) (string, bool, error) {
 	output, err := githubAPIRequest(http.MethodGet, "repos/"+repo+"/git/ref/heads/main", nil)
 	if err != nil {
-		if strings.Contains(err.Error(), "HTTP 404") || strings.Contains(err.Error(), "Not Found") {
+		var statusErr *httpStatusError
+		if errors.As(err, &statusErr) && statusErr.status == http.StatusNotFound {
 			return "", false, nil
 		}
 		return "", false, err
