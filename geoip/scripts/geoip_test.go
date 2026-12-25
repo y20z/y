@@ -1013,10 +1013,10 @@ func TestReadPreviousSnapshot(t *testing.T) {
 func TestBranchSHARequiresHTTPNotFound(t *testing.T) {
 	t.Setenv("GH_TOKEN", "test-token")
 	for _, test := range []struct {
-		name   string
-		status int
-		body   string
-		exists bool
+		name    string
+		status  int
+		body    string
+		exists  bool
 		wantErr bool
 	}{
 		{"missing branch", http.StatusNotFound, `{"message":"Not Found"}`, false, false},
