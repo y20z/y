@@ -368,6 +368,18 @@ jobs:
               verify_release_assets "$R_REPO" "$R_TOKEN" "$TAG" "${RELEASE_ASSETS[@]}"
             fi
 
+            for path in "${RELEASE_ASSETS[@]}"; do
+              name="$(basename "$path")"
+              curl --fail --silent --show-error "https://purge.jsdelivr.net/gh/$R_REPO@main/$name" ||
+                echo "Warning: jsDelivr purge failed for $name"
+            done
+            {
+              echo "## GeoIP publication"
+              echo
+              printf -- '- Version: %s\\n' "$TAG"
+              echo "- Release assets: ${#RELEASE_ASSETS[@]}"
+              echo "- Recovery: missing or incomplete Release repaired and verified"
+            } >> "$GITHUB_STEP_SUMMARY"
             echo "Recovered and verified GeoIP Release: $TAG"
             exit 0
           fi
