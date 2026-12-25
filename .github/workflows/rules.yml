@@ -1,3 +1,4 @@
+# Temporary PR validation trigger; no workflow behavior change.
 # 工作流说明
 # 1. 功能目标
 #  根据配置的上游数据和本地自定义规则，生成代理规则、直连规则及各数据源解析报告。
