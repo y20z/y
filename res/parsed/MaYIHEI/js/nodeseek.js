@@ -6,7 +6,7 @@
  *
  * @Author: MaYIHEI <https://github.com/MaYIHEI/paperclip>
  * @Channel: Telegram 频道 https://t.me/mayihei
- * @Updated: 2026-12-11
+ * @Updated: 2026-12-25
  *
  * ===== Loon =====
  * [MITM]
@@ -112,7 +112,7 @@ if (CHECKIN_RUN) {
   });
 }
 
-const SCRIPT_VERSION = "2026-12-11.r2";
+const SCRIPT_VERSION = "2026-12-25.r1";
 $.log("[INFO] 脚本版本 " + SCRIPT_VERSION);
 
 const UA_FALLBACK =
@@ -140,6 +140,10 @@ if (!cookie.includes("pjwt=")) {
       "Sec-Fetch-Dest": "empty",
     },
     body: "",
+    // Loon 的 $httpClient 默认走 HTTP/1.1,浏览器是 HTTP/2;Loon Build 715+ 可指定 h2,其他客户端不传
+    ...($.isLoon() ? {
+      alpn: "h2"
+    } : {}),
   }, (err, resp, data) => {
     const status = resp && resp.status;
     const h = (resp && resp.headers) || {};
@@ -155,10 +159,10 @@ if (!cookie.includes("pjwt=")) {
       res = JSON.parse(data);
     } catch (_) {
       const cf = /Just a moment|challenge-platform/.test(data || "");
-      saveStatus(cf ? "cookie" : "fail", cf ? "被 Cloudflare 拦截" : "响应异常 " +
-        status);
-      $.msg("NodeSeek", cf ? "❌ 被 Cloudflare 拦截" : "❌ 响应异常", cf ?
-        "用浏览器打开 nodeseek.com 刷新 Cookie 后重试" : "status=" + status);
+      saveStatus("fail", cf ? "被 Cloudflare 验证拦截" : "响应异常 " + status);
+      $.msg("NodeSeek", cf ? "❌ 被 Cloudflare 验证拦截" : "❌ 响应异常", cf ?
+        "请求在到达 NodeSeek 之前被 Cloudflare 拦下,和 Cookie 无关,重新抓取没有用" :
+        "status=" + status);
       return $.done();
     }
     const msg = res.message || "";
