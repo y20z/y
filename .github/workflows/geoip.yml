@@ -1,6 +1,6 @@
 # 功能：构建、校验并发布中国 IP 与 ASN 数据库。
 # 输入：geoip/scripts/config.json 定义的数据源和输出；MaxMind 原始数据由 MaxMind 工作流准备。
-# 流程：PR 仅验证；MaxMind 工作流成功完成或手动触发后，执行构建、快照比较、Y/R 同步和 Release 发布。
+# 流程：手动触发或每日定时执行构建、快照比较、Y/R 同步和 Release 发布。
 # 约束：单个数据库构建失败不覆盖已有有效快照；推送前先变基，避免覆盖并发提交。
 
 name: geoip.yml
@@ -10,17 +10,9 @@ env:
   R_REPO: y20z/r
 
 on:
-  workflow_run:
-    workflows:
-      - maxmind.yml
-    types:
-      - completed
+  schedule:
+    - cron: "30 19 * * *"
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "geoip/**"
-      - ".github/workflows/geoip.yml"
-      - "common.sh"
 
 permissions:
   contents: write
