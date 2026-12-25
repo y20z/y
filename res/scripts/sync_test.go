@@ -71,7 +71,9 @@ func TestReadPrefixes(t *testing.T) {
 
 // 验证版本号比较。
 func TestCompareVersion(t *testing.T) {
-	if compareVersion("2.10", "2.9") <= 0 || compareVersion("1.2.0", "1.2") != 0 {
+	if compareVersion("2.10", "2.9") <= 0 || compareVersion("1.2.0", "1.2") != 0 ||
+		compareVersion("999999999999999999999999", "1000000000000000000000000") >= 0 ||
+		compareVersion("0002.0010", "2.9") <= 0 {
 		t.Fatal("numeric version comparison failed")
 	}
 }
