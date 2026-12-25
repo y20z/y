@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "0 21 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/backup.yml"
 
 permissions:
   contents: read
@@ -13,7 +16,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check backup shell syntax
+        run: |
+          set -euo pipefail
+          ruby -ryaml -e 'puts YAML.load_file(ARGV[0]).dig("jobs", "backup", "steps").first.fetch("run")' .github/workflows/backup.yml > "$RUNNER_TEMP/backup.sh"
+          bash -n "$RUNNER_TEMP/backup.sh"
+
   backup:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Mirror repository
