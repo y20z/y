@@ -1008,7 +1008,6 @@ func TestReadPreviousSnapshot(t *testing.T) {
 	}
 }
 
-
 // 验证 main 分支查询只将明确的 HTTP 404 识别为分支不存在。
 func TestBranchSHARequiresHTTPNotFound(t *testing.T) {
 	t.Setenv("GH_TOKEN", "test-token")
