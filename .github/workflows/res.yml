@@ -12,6 +12,11 @@ on:
   schedule:
     - cron: "0 21 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "res/**"
+      - ".github/workflows/res.yml"
+      - "common.sh"
 
 permissions:
   contents: write
@@ -22,7 +27,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.4'
+          cache: false
+
+      - name: Check formatting, config and tests
+        run: |
+          set -euo pipefail
+          test -z "$(gofmt -l res/scripts)"
+          jq -e '.input | type == "array" and length > 0' res/scripts/config.json >/dev/null
+          bash -n common.sh
+          GO111MODULE=off go test res/scripts/sync.go res/scripts/sync_test.go
+
   sync:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -80,7 +108,12 @@ jobs:
           BASE_SHA="$(git rev-parse HEAD)"
 
           # Go 程序读取配置、下载资源、校验内容并生成报告及变更清单。
-          GO111MODULE=off TOKEN="$SYNC_TOKEN" go run res/scripts/sync.go
+          if GO111MODULE=off TOKEN="$SYNC_TOKEN" go run res/scripts/sync.go; then
+            echo "sync_failed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "sync_failed=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::资源同步存在失败项，继续提交报告并处理其他可用资源。"
+          fi
           unset SYNC_TOKEN
 
           # 仅累计允许公开的来源记录；发布成功前保留这些记录以便失败后重试。
@@ -338,3 +371,10 @@ jobs:
           git_identity
           bash common.sh commit "Record public logs publication failure"
           push_with_rebase "$GH_TOKEN" main
+
+      # 完成报告提交和公开日志处理后，再将资源同步异常反映为工作流失败。
+      - name: Fail on resource sync errors
+        if: always() && steps.sync.outputs.sync_failed == 'true'
+        run: |
+          echo "::error::资源同步存在失败项，请检查 res/scripts/report.md。"
+          exit 1
