@@ -220,6 +220,7 @@ jobs:
       - name: Prepare Release Version
         id: release_version
         if: steps.sync_rules.outputs.committed == 'true' && steps.sync_rules.outcome == 'success'
+        continue-on-error: true
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -238,6 +239,7 @@ jobs:
       - name: Create Y Release
         id: release_y
         if: steps.sync_rules.outputs.committed == 'true' && steps.sync_rules.outcome == 'success'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release_version.outputs.tag }}
@@ -256,6 +258,7 @@ jobs:
       - name: Create R Release
         id: release_r
         if: steps.sync_rules.outputs.committed == 'true' && steps.sync_rules.outcome == 'success' && steps.release_y.outcome == 'success'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.TOKEN }}
           TAG: ${{ steps.release_version.outputs.tag }}
@@ -276,6 +279,7 @@ jobs:
       - name: Verify Release assets
         id: verify_assets
         if: steps.release_version.outcome == 'success' && steps.release_y.outcome == 'success' && steps.release_r.outcome == 'success'
+        continue-on-error: true
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -291,6 +295,68 @@ jobs:
           verify_release_assets "$Y_REPO" "$GH_TOKEN" "$TAG" "${RULE_ASSETS[@]}"
           verify_release_assets "$R_REPO" "$R_TOKEN" "$TAG" "${R_ASSETS[@]}"
           echo "Both Releases and all eight assets verified."
+
+      # 每次同步后检查最新 Release；缺失或不完整时补齐，确保 Y/R 两侧资产一致。
+      - name: Repair and verify Releases
+        id: repair_releases
+        if: always() && steps.sync_rules.outcome == 'success'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R_TOKEN: ${{ secrets.TOKEN }}
+        run: |
+          set -euo pipefail
+          source common.sh
+          read -r -a RULE_FILES <<< "$RULE_FILE_NAMES"
+          RULE_ASSETS=("${RULE_FILES[@]/#/rules/}")
+          R_ASSETS=("${RULE_FILES[@]/#/r-repo/}")
+
+          latest_tag() {
+            GH_TOKEN="$2" gh api --paginate "repos/$1/releases?per_page=100" |
+              jq -s 'add | [ .[] | select(.draft == false and .prerelease == false and (.tag_name | test("^(Rules|rules)-[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}-[0-9]{2}\\.[0-9]{2}\\.[0-9]{2}-[0-9]+$"))) ] | sort_by(.published_at) | last | .tag_name // empty'
+          }
+
+          Y_TAG="$(latest_tag "$Y_REPO" "$GH_TOKEN")"
+          R_TAG="$(latest_tag "$R_REPO" "$R_TOKEN")"
+          Y_OK=false
+          R_OK=false
+          if [[ -n "$Y_TAG" ]] && (verify_release_assets "$Y_REPO" "$GH_TOKEN" "$Y_TAG" "${RULE_ASSETS[@]}" >/dev/null 2>&1); then Y_OK=true; fi
+          if [[ -n "$R_TAG" ]] && (verify_release_assets "$R_REPO" "$R_TOKEN" "$R_TAG" "${R_ASSETS[@]}" >/dev/null 2>&1); then R_OK=true; fi
+
+          if [[ "$Y_OK" == true && "$R_OK" == true && "$Y_TAG" == "$R_TAG" ]]; then
+            TAG="$Y_TAG"
+          elif [[ "$Y_OK" == true && "$R_OK" != true ]]; then
+            TAG="$Y_TAG"
+          elif [[ "$R_OK" == true && "$Y_OK" != true ]]; then
+            TAG="$R_TAG"
+          else
+            VERSION="$(TZ=Asia/Shanghai date +%Y.%m.%d-%H.%M.%S)"
+            TAG="$(release_tag rules "$VERSION" "$Y_REPO" "$GH_TOKEN" "$R_REPO" "$R_TOKEN")"
+          fi
+
+          ensure_release() {
+            local repo="$1" token="$2" target="$3"
+            shift 3
+            if GH_TOKEN="$token" gh api "repos/$repo/releases/tags/$TAG" >/dev/null 2>&1; then
+              GH_TOKEN="$token" gh release upload "$TAG" "$@" --clobber --repo "$repo"
+            else
+              GH_TOKEN="$token" gh release create "$TAG" "$@" --repo "$repo" --target "$target" \
+                --title "$TAG" --notes "本次发布包含更新后的通用规则文件及 Loon 简写规则文件。"
+            fi
+            verify_release_assets "$repo" "$token" "$TAG" "$@"
+          }
+
+          if [[ "$Y_OK" != true || "$Y_TAG" != "$TAG" ]]; then
+            ensure_release "$Y_REPO" "$GH_TOKEN" "$(git rev-parse HEAD)" "${RULE_ASSETS[@]}"
+          else
+            verify_release_assets "$Y_REPO" "$GH_TOKEN" "$TAG" "${RULE_ASSETS[@]}"
+          fi
+          if [[ "$R_OK" != true || "$R_TAG" != "$TAG" ]]; then
+            ensure_release "$R_REPO" "$R_TOKEN" "$(git -C r-repo rev-parse HEAD)" "${R_ASSETS[@]}"
+          else
+            verify_release_assets "$R_REPO" "$R_TOKEN" "$TAG" "${R_ASSETS[@]}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       # 仅在双仓库 Release 资产验证成功后清理旧版本。
       - name: Keep only the latest Rules Release
@@ -316,26 +382,21 @@ jobs:
           echo "::error::部分规则来源处理失败，请检查规则报告。"
           exit 1
 
-      # 汇总发布与校验结果；任一关键步骤失败时使工作流失败。
+      # 汇总最终 Release 修复结果；修复或资产校验失败时使工作流失败。
       - name: Release Summary
-        if: always() && steps.release_version.outcome == 'success'
+        if: always() && steps.sync_rules.outcome == 'success'
         shell: bash
         env:
-          Y_RESULT: ${{ steps.release_y.outcome }}
-          R_RESULT: ${{ steps.release_r.outcome }}
-          VERIFY_RESULT: ${{ steps.verify_assets.outcome }}
-          TAG: ${{ steps.release_version.outputs.tag }}
+          RESULT: ${{ steps.repair_releases.outcome }}
+          TAG: ${{ steps.repair_releases.outputs.tag }}
         run: |
           {
             echo "## GitHub Release 发布"
             echo
-            printf -- '- 版本：%s\n' "$TAG"
-            echo "- Y 仓库：$Y_RESULT"
-            echo "- R 仓库：$R_RESULT"
-            echo "- 资产校验：$VERIFY_RESULT"
+            printf -- '- 版本：%s\\n' "${TAG:-未发布}"
+            echo "- 最终校验：$RESULT"
           } >> "$GITHUB_STEP_SUMMARY"
-
-          if [[ "$Y_RESULT" != "success" || "$R_RESULT" != "success" || "$VERIFY_RESULT" != "success" ]]; then
-            echo "::error::至少一个仓库的 Release 创建失败，请查看对应步骤日志。"
+          if [[ "$RESULT" != "success" ]]; then
+            echo "::error::Release 创建、补齐或资产校验失败。"
             exit 1
           fi
