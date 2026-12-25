@@ -1,3 +1,4 @@
+# Temporary PR validation trigger; no workflow behavior change.
 # 功能：读取 res/scripts/config.json，同步外部资源并发布匿名更新记录。
 # 新增资源只需修改 config.json；删除已配置来源中的资源会自动清理，未配置来源目录需确认归属后手动清理。
 
