@@ -1,3 +1,4 @@
+# Temporary PR validation trigger; no workflow behavior change.
 # 功能：构建、校验并发布中国 IP 与 ASN 数据库。
 # 输入：geoip/scripts/config.json 定义的数据源和输出；MaxMind 原始数据由 MaxMind 工作流准备。
 # 流程：PR 仅验证；MaxMind 工作流成功完成或手动触发后，执行构建、快照比较、Y/R 同步和 Release 发布。
