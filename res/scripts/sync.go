@@ -641,10 +641,23 @@ func compareVersion(a, b string) int {
 		if i < len(bb) {
 			y, _ = strconv.Atoi(bb[i])
 		}
-		if x < y {
+		xs, ys := "0", "0"
+		if i < len(aa) {
+			xs = strings.TrimLeft(aa[i], "0")
+			if xs == "" {
+				xs = "0"
+			}
+		}
+		if i < len(bb) {
+			ys = strings.TrimLeft(bb[i], "0")
+			if ys == "" {
+				ys = "0"
+			}
+		}
+		if len(xs) < len(ys) || len(xs) == len(ys) && xs < ys {
 			return -1
 		}
-		if x > y {
+		if len(xs) > len(ys) || len(xs) == len(ys) && xs > ys {
 			return 1
 		}
 	}
