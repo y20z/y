@@ -376,7 +376,7 @@ jobs:
             {
               echo "## GeoIP publication"
               echo
-              printf -- '- Version: %s\\n' "$TAG"
+              printf -- '- Version: %s\n' "$TAG"
               echo "- Release assets: ${#RELEASE_ASSETS[@]}"
               echo "- Recovery: missing or incomplete Release repaired and verified"
             } >> "$GITHUB_STEP_SUMMARY"
