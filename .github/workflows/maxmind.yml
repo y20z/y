@@ -1,3 +1,4 @@
+# Temporary PR validation trigger; no workflow behavior change.
 # 工作流说明
 # 1. 功能目标
 #  自动下载 MaxMind GeoLite2 数据，并更新仓库中保存的压缩包和 MMDB 数据库。
