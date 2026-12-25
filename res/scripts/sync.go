@@ -1170,7 +1170,7 @@ func resultKind(r result) string {
 // hasSyncFailures 判断本轮是否存在需要让工作流报错的同步异常。
 func hasSyncFailures(results []result) bool {
 	for _, r := range results {
-		if r.Status == "下载失败" || r.Status == "写入失败" || r.Format == "失败" || r.Format == "上游空文件" {
+		if r.Status == "下载失败" || r.Status == "写入失败" || r.Status == "上游空文件" || r.Format == "失败" || r.Format == "上游空文件" {
 			return true
 		}
 	}
