@@ -10,13 +10,8 @@ env:
 
 on:
   schedule:
-    - cron: "0 21 * * *"
+    - cron: "30 19 * * *"
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "res/**"
-      - ".github/workflows/res.yml"
-      - "common.sh"
 
 permissions:
   contents: write
