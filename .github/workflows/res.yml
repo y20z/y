@@ -44,7 +44,11 @@ jobs:
       - name: Check formatting, config and tests
         run: |
           set -euo pipefail
-          test -z "$(gofmt -l res/scripts)"
+          UNFORMATTED="$(gofmt -l res/scripts)"
+          if [[ -n "$UNFORMATTED" ]]; then
+            printf 'Go files need gofmt:\n%s\n' "$UNFORMATTED"
+            exit 1
+          fi
           jq -e '.input | type == "array" and length > 0' res/scripts/config.json >/dev/null
           bash -n common.sh
           ruby -rtmpdir -ryaml -e '
