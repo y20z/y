@@ -1006,3 +1006,65 @@ func TestReadPreviousSnapshot(t *testing.T) {
 		})
 	}
 }
+
+
+// 验证 main 分支查询只将明确的 HTTP 404 识别为分支不存在。
+func TestBranchSHARequiresHTTPNotFound(t *testing.T) {
+	t.Setenv("GH_TOKEN", "test-token")
+	for _, test := range []struct {
+		name   string
+		status int
+		body   string
+		exists bool
+		wantErr bool
+	}{
+		{"missing branch", http.StatusNotFound, `{"message":"Not Found"}`, false, false},
+		{"forbidden body contains not found", http.StatusForbidden, `{"message":"Not Found"}`, false, true},
+		{"server error", http.StatusInternalServerError, `{"message":"server error"}`, false, true},
+		{"existing branch", http.StatusOK, `{"object":{"sha":"commit-sha"}}`, true, false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			previousClient := client
+			client = &http.Client{Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+				return &http.Response{
+					StatusCode: test.status,
+					Header:     make(http.Header),
+					Body:       io.NopCloser(strings.NewReader(test.body)),
+					Request:    request,
+				}, nil
+			})}
+			defer func() { client = previousClient }()
+
+			sha, exists, err := branchSHA("owner/repo")
+			if (err != nil) != test.wantErr || exists != test.exists {
+				t.Fatalf("branchSHA() = (%q, %t, %v), want exists=%t error=%t", sha, exists, err, test.exists, test.wantErr)
+			}
+			if test.exists && sha != "commit-sha" {
+				t.Fatalf("branchSHA() SHA = %q, want commit-sha", sha)
+			}
+		})
+	}
+}
+
+// 验证 GitHub API 的 POST 网络错误只报告一次尝试。
+func TestGitHubAPIRequestPOSTReportsOneAttempt(t *testing.T) {
+	t.Setenv("GH_TOKEN", "test-token")
+	calls := 0
+	previousClient := client
+	client = &http.Client{Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		calls++
+		return nil, errors.New("connection failed")
+	})}
+	defer func() { client = previousClient }()
+
+	_, err := githubAPIRequest(http.MethodPost, "repos/owner/repo/releases", map[string]string{"tag_name": "test"})
+	if err == nil {
+		t.Fatal("githubAPIRequest() unexpectedly succeeded")
+	}
+	if calls != 1 {
+		t.Fatalf("POST calls = %d, want 1", calls)
+	}
+	if !strings.Contains(err.Error(), "failed after 1 attempts") {
+		t.Fatalf("POST error = %q, want one attempt", err)
+	}
+}
