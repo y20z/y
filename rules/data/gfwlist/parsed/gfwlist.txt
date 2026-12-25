@@ -3805,6 +3805,7 @@ DOMAIN-SUFFIX,wd.bible
 DOMAIN-SUFFIX,whyx.org
 DOMAIN-SUFFIX,wire.com
 DOMAIN-SUFFIX,wjbk.org
+DOMAIN-SUFFIX,welib.gl
 DOMAIN-SUFFIX,wikis.tw
 DOMAIN-SUFFIX,wombo.ai
 DOMAIN-SUFFIX,write.as
