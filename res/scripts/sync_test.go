@@ -337,3 +337,94 @@ func TestHasSyncFailures(t *testing.T) {
 		})
 	}
 }
+
+
+// 验证配置移除的资源会清理，禁用来源和同步失败来源会保留。
+func TestCleanupUnconfiguredFiles(t *testing.T) {
+	oldDir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := os.Chdir(root); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Chdir(oldDir); err != nil {
+			t.Error(err)
+		}
+	})
+
+	write := func(file string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte("content\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	src := source{Name: "test", Target: "res/source/test", Enabled: testBool(true), Key: "te"}
+	disabled := source{Name: "disabled", Target: "res/source/disabled", Enabled: testBool(false), Key: "di"}
+	files := []string{
+		"res/source/test/keep.js",
+		"res/parsed/test/keep.js",
+		"res/source/test/removed.js",
+		"res/parsed/test/removed.js",
+		"res/source/disabled/keep.js",
+		"res/parsed/disabled/keep.js",
+		"res/source/old/keep.js",
+		"res/parsed/old/keep.js",
+	}
+	for _, file := range files {
+		write(file)
+	}
+
+	s := &syncer{}
+	s.cleanupUnconfiguredFiles([]source{src, disabled}, []syncTask{{src: src, name: "keep.js"}}, []group{{Name: "test"}})
+
+	for _, file := range []string{"res/source/test/keep.js", "res/parsed/test/keep.js", "res/source/disabled/keep.js", "res/parsed/disabled/keep.js"} {
+		if _, err := os.Stat(file); err != nil {
+			t.Errorf("应保留文件 %s: %v", file, err)
+		}
+	}
+	for _, file := range []string{"res/source/test/removed.js", "res/parsed/test/removed.js", "res/source/old/keep.js", "res/parsed/old/keep.js"} {
+		if _, err := os.Stat(file); !os.IsNotExist(err) {
+			t.Errorf("未清理文件 %s: %v", file, err)
+		}
+	}
+}
+
+// 验证来源同步失败时不会清理该来源的旧资源。
+func TestCleanupKeepsFilesForFailedSource(t *testing.T) {
+	oldDir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := os.Chdir(root); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Chdir(oldDir); err != nil {
+			t.Error(err)
+		}
+	})
+
+	for _, file := range []string{"res/source/test/old.js", "res/parsed/test/old.js"} {
+		if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte("keep\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	src := source{Name: "test", Target: "res/source/test", Enabled: testBool(true), Key: "te"}
+	s := &syncer{results: []result{{Source: "test", Target: src.Target, Status: "下载失败"}}}
+	s.cleanupUnconfiguredFiles([]source{src}, nil, nil)
+	for _, file := range []string{"res/source/test/old.js", "res/parsed/test/old.js"} {
+		if _, err := os.Stat(file); err != nil {
+			t.Errorf("同步失败时应保留旧文件 %s: %v", file, err)
+		}
+	}
+}
