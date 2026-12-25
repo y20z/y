@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ruby -ryaml -e '
+          ruby -rtmpdir -ryaml -e '
             workflow = YAML.load_file(ARGV[0])
             workflow.fetch("jobs").fetch("update").fetch("steps").each_with_index do |step, index|
               next unless step["run"]
