@@ -386,8 +386,8 @@ jobs:
           push_with_rebase "$GH_TOKEN" main
 
       # 完成报告提交和公开日志处理后，再将资源同步异常反映为工作流失败。
-      - name: Fail on resource sync errors
-        if: always() && steps.sync.outputs.sync_failed == 'true'
+      - name: Fail on resource sync or public log errors
+        if: always() && (steps.sync.outputs.sync_failed == 'true' || steps.r_checkout.outcome == 'failure' || steps.publish.outcome == 'failure')
         run: |
-          echo "::error::资源同步存在失败项，请检查 res/scripts/report.md。"
+          echo "::error::资源同步或公开日志发布存在失败，请检查 res/scripts/report.md。"
           exit 1
