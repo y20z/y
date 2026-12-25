@@ -386,7 +386,7 @@ jobs:
           {
             echo "## GitHub Release 发布"
             echo
-            printf -- '- 版本：%s\\n' "${TAG:-未发布}"
+            printf -- '- 版本：%s\n' "${TAG:-未发布}"
             echo "- 最终校验：$RESULT"
           } >> "$GITHUB_STEP_SUMMARY"
           if [[ "$RESULT" != "success" ]]; then
