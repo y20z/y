@@ -1,3 +1,4 @@
+# Temporary PR validation trigger; no workflow behavior change.
 name: backup.yml
 
 on:
