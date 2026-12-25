@@ -1,4 +1,4 @@
-// 2026-12-03 20:41
+// 2026-12-26 02:09
 
 const url = $request.url;
 let optimizeCdn = false;
@@ -266,7 +266,15 @@ function optimizeMediaUri(uri, host) {
   const MIRROR_REGEX = /^https?:\/\/(?:upos-\w+-(?!302)[^/]+|(?:upos|proxy)-tf-[^/]+)\.(?:bilivideo|akamaized)\.(?:com|net)\/upgcxcode/;
   const MCDN_REGEX = /^https?:\/\/(?:(?:\d{1,3}\.){3}\d{1,3}|[^/]+\.mcdn\.bilivideo\.(?:cn|com|net))(?::\d{1,5})?\/v\d\/resource/;
   const MIRROR_HOST_TO_REWRITE_REGEX = /^upos-\w+-mirror(?!cos|ali)/;
-  const PRIORITY = { MIRROR: 1, PCDN: 2, OS: 3, MCDN: 4, UNKNOWN: 5 };
+  const KNOWN_MIRROR_HOSTS = [
+    "upos-sz-mirrorcos.bilivideo.com",
+    "upos-sz-mirrorcosb.bilivideo.com",
+    "upos-sz-mirrorcoso1.bilivideo.com",
+    "upos-sz-mirrorali.bilivideo.com",
+    "upos-sz-mirroralib.bilivideo.com",
+    "upos-sz-mirroralio1.bilivideo.com"
+  ];
+  const PRIORITY = { MIRROR: 1, PCDN: 2, OS: 3, MCDN: 4, MCDN_IMMUTABLE: 5, UNKNOWN: 6 };
   function classify(u) {
     if (u.pathname.startsWith("/upgcxcode/")) {
       const os = u.searchParams.get("os") || "";
@@ -275,7 +283,7 @@ function optimizeMediaUri(uri, host) {
       return "PCDN";
     }
     if (MCDN_REGEX.test(u.href)) return "MCDN";
-    if (P2P_HOST_SUFFIXES.some((suffix) => u.hostname.endsWith(suffix)) && u.pathname.startsWith("/v1/resource/")) return "MCDN";
+    if (P2P_HOST_SUFFIXES.some((suffix) => u.hostname.endsWith(suffix)) && u.pathname.startsWith("/v1/resource/")) return "MCDN_IMMUTABLE";
     return "UNKNOWN";
   }
   function rewrite(u, type) {
@@ -295,14 +303,35 @@ function optimizeMediaUri(uri, host) {
   function optimizeResource(resource) {
     const isSnake = "base_url" in resource;
     const urls = isSnake ? [resource.base_url, ...(resource.backup_url || [])] : [resource.baseUrl, ...(resource.backupUrl || [])];
+    const presentHosts = [target];
+    let reference = null;
+    let spareMirrorHosts = null;
     const sorted = urls
       .map((original) => {
         const u = new URL(original);
         const type = classify(u);
-        return { url: rewrite(u, type), priority: PRIORITY[type] };
+        if (type === "MIRROR" || type === "PCDN") {
+          presentHosts.push(u.hostname);
+          reference = u;
+        }
+        return { url: rewrite(u, type), type, priority: PRIORITY[type] };
       })
       .sort((a, b) => a.priority - b.priority)
-      .map(({ url }) => url);
+      .map(({ url, type }) => {
+        // mcdn 链接不可直接改 host, 用已知 mirror 域名套在参考链接上替换 (上游 357f381)
+        if (type === "MCDN_IMMUTABLE" && reference) {
+          spareMirrorHosts ??= KNOWN_MIRROR_HOSTS.filter((host) => !presentHosts.includes(host));
+          const host = spareMirrorHosts.pop();
+          if (host) {
+            const next = new URL(reference.href);
+            next.protocol = "http:";
+            next.port = "";
+            next.host = host;
+            return next.href;
+          }
+        }
+        return url;
+      });
     if (isSnake) {
       resource.base_url = sorted[0];
       resource.backup_url = sorted.slice(1);
