@@ -908,9 +908,6 @@ func (s *syncer) cleanupUnconfiguredFiles(sources []source, tasks []syncTask, gr
 
 			removed, diff, err := removeOne(filepath.FromSlash(file))
 			if err != nil {
-				if owner.Name == "" {
-					owner = source{Name: strings.TrimPrefix(strings.TrimPrefix(file, root+"/"), "/"), Target: "res/source"}
-				}
 				name := strings.TrimPrefix(file, sourceRoot+"/")
 				s.addWriteFailure(owner, name, fileType(name), "删除未配置资源失败: "+err.Error())
 				return nil
@@ -920,14 +917,6 @@ func (s *syncer) cleanupUnconfiguredFiles(sources []source, tasks []syncTask, gr
 			}
 
 			name := strings.TrimPrefix(file, sourceRoot+"/")
-			if sourceRoot == "" {
-				name = strings.TrimPrefix(file, root+"/")
-				parts := strings.SplitN(name, "/", 2)
-				owner = source{Name: parts[0], Target: filepath.ToSlash(filepath.Join("res/source", parts[0]))}
-				if len(parts) == 2 {
-					name = parts[1]
-				}
-			}
 			groupID, ok := groupIDs[owner.Name]
 			if !ok {
 				groupID = -1
