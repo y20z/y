@@ -939,14 +939,20 @@ func (s *syncer) cleanupUnconfiguredFiles(sources []source, tasks []syncTask, gr
 				groupID = -1
 			}
 			parsed := root == "res/parsed"
-			s.addChange(change{Source: owner.Name, Key: owner.Key, Group: groupID, Name: name, Path: file, Status: "删除成功", Diff: diff, Parsed: parsed})
+			diffPath, rawDiff := "", ""
+			if parsed {
+				diffPath = diff
+			} else {
+				rawDiff = diff
+			}
+			s.addChange(change{Source: owner.Name, Key: owner.Key, Group: groupID, Name: name, Path: file, Status: "删除成功", Diff: diffPath, Parsed: parsed})
 			rawStatus, parsedStatus := "无变化", "无变化"
 			if parsed {
 				parsedStatus = "删除成功"
 			} else {
 				rawStatus = "删除成功"
 			}
-			s.addResult(result{Source: owner.Name, Target: owner.Target, Name: name, Type: fileType(name), Status: parsedStatus, RawStatus: rawStatus, Diff: diff, HTTP: "-", Error: "-", Format: "不适用"})
+			s.addResult(result{Source: owner.Name, Target: owner.Target, Name: name, Type: fileType(name), Status: parsedStatus, RawStatus: rawStatus, RawDiff: rawDiff, Diff: diffPath, HTTP: "-", Error: "-", Format: "不适用"})
 			return nil
 		})
 		if walkErr != nil {
