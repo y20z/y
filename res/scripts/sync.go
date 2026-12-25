@@ -18,7 +18,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -634,13 +633,6 @@ func compareVersion(a, b string) int {
 		n = len(bb)
 	}
 	for i := 0; i < n; i++ {
-		x, y := 0, 0
-		if i < len(aa) {
-			x, _ = strconv.Atoi(aa[i])
-		}
-		if i < len(bb) {
-			y, _ = strconv.Atoi(bb[i])
-		}
 		xs, ys := "0", "0"
 		if i < len(aa) {
 			xs = strings.TrimLeft(aa[i], "0")
