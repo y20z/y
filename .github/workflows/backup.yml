@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "0 21 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/backup.yml"
 
 permissions:
   contents: read
@@ -13,7 +16,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check backup script syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -rtmpdir -ryaml -e '
+            workflow = YAML.load_file(ARGV[0])
+            step = workflow.fetch("jobs").fetch("backup").fetch("steps").first
+            File.write(File.join(Dir.tmpdir, "backup.sh"), step.fetch("run"))
+            abort "Invalid backup shell syntax" unless system("bash", "-n", File.join(Dir.tmpdir, "backup.sh"))
+          ' .github/workflows/backup.yml
+
   backup:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Mirror repository
