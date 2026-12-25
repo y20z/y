@@ -328,6 +328,9 @@ func run() error {
 		}
 	}
 
+	// config.json 是资源清单；仅清理已启用且本轮无失败来源中的未配置文件。
+	s.cleanupUnconfiguredFiles(cfg.Input, tasks, m.Groups)
+
 	// 按配置来源顺序和文件路径稳定排序结果，确保报告与提交清单可重复。
 	sourceOrder := make(map[string]int, len(cfg.Input))
 	for i, src := range cfg.Input {
@@ -848,6 +851,98 @@ func (s *syncer) removeOldVersions(src source, groupID int, prefix, current stri
 			}
 			s.results = append(s.results, result{Source: src.Name, Target: src.Target, Name: relativeName, Type: "脚本", Status: parsedStatus, RawStatus: rawStatus, RawDiff: rawDiff, Diff: parsedDiff, HTTP: "-", Error: "-", Format: "不适用"})
 		}
+	}
+}
+
+// cleanupUnconfiguredFiles 删除配置已移除的静态资源；禁用或同步失败的来源保留现有文件。
+func (s *syncer) cleanupUnconfiguredFiles(sources []source, tasks []syncTask, groups []group) {
+	expected := make(map[string]bool, len(tasks)*2)
+	preserve := make(map[string]bool)
+	owners := make(map[string]source, len(sources))
+	groupIDs := make(map[string]int, len(groups))
+	for i, group := range groups {
+		groupIDs[group.Name] = i
+	}
+	for _, src := range sources {
+		owners[filepath.ToSlash(src.Target)] = src
+		if src.Enabled == nil || !*src.Enabled {
+			preserve[filepath.ToSlash(src.Target)] = true
+		}
+	}
+	for _, result := range s.results {
+		if result.Status == "下载失败" || result.Status == "写入失败" || result.Format == "失败" || result.Format == "上游空文件" {
+			preserve[filepath.ToSlash(result.Target)] = true
+		}
+	}
+	for _, task := range tasks {
+		raw := filepath.ToSlash(filepath.Join(task.src.Target, filepath.FromSlash(task.name)))
+		parsed := strings.Replace(raw, "res/source/", "res/parsed/", 1)
+		expected[raw] = true
+		expected[parsed] = true
+	}
+
+	for _, root := range []string{"res/source", "res/parsed"} {
+		_ = filepath.WalkDir(root, func(file string, entry os.DirEntry, walkErr error) error {
+			if walkErr != nil {
+				return walkErr
+			}
+			if entry.IsDir() || !entry.Type().IsRegular() {
+				return nil
+			}
+			file = filepath.ToSlash(file)
+			if expected[file] || strings.HasSuffix(file, "/.gitkeep") {
+				return nil
+			}
+
+			var owner source
+			var sourceRoot string
+			for target, src := range owners {
+				base := target
+				if root == "res/parsed" {
+					base = strings.Replace(base, "res/source/", "res/parsed/", 1)
+				}
+				if strings.HasPrefix(file, base+"/") && len(base) > len(sourceRoot) {
+					owner, sourceRoot = src, base
+				}
+			}
+			if sourceRoot != "" && preserve[filepath.ToSlash(owner.Target)] {
+				return nil
+			}
+
+			removed, diff, err := removeOne(filepath.FromSlash(file))
+			if err != nil {
+				if owner.Name == "" {
+					owner = source{Name: strings.TrimPrefix(strings.TrimPrefix(file, root+"/"), "/"), Target: "res/source"}
+				}
+				name := strings.TrimPrefix(file, sourceRoot+"/")
+				s.addWriteFailure(owner, name, fileType(name), "删除未配置资源失败: "+err.Error())
+				return nil
+			}
+			if !removed {
+				return nil
+			}
+
+			name := strings.TrimPrefix(file, sourceRoot+"/")
+			if sourceRoot == "" {
+				name = strings.TrimPrefix(file, root+"/")
+				parts := strings.SplitN(name, "/", 2)
+				owner = source{Name: parts[0], Target: filepath.ToSlash(filepath.Join("res/source", parts[0]))}
+				if len(parts) == 2 {
+					name = parts[1]
+				}
+			}
+			groupID := groupIDs[owner.Name]
+			parsed := root == "res/parsed"
+			s.addChange(change{Source: owner.Name, Key: owner.Key, Group: groupID, Name: name, Path: file, Status: "删除成功", Diff: diff, Parsed: parsed})
+			rawStatus, parsedStatus := "无变化", "无变化"
+			if parsed {
+				parsedStatus = "删除成功"
+			} else {
+				rawStatus = "删除成功"
+			}
+			s.addResult(result{Source: owner.Name, Target: owner.Target, Name: name, Type: fileType(name), Status: parsedStatus, RawStatus: rawStatus, Diff: diff, HTTP: "-", Error: "-", Format: "不适用"})
+			return nil
+		})
 	}
 }
 
