@@ -313,3 +313,25 @@ func TestSyncFileContinuesAfterFormatFailure(t *testing.T) {
 		}
 	}
 }
+
+// 验证同步异常会使工作流返回失败状态。
+func TestHasSyncFailures(t *testing.T) {
+	tests := []struct {
+		name string
+		results []result
+		want bool
+	}{
+		{name: "download failure", results: []result{{Status: "下载失败"}}, want: true},
+		{name: "write failure", results: []result{{Status: "写入失败"}}, want: true},
+		{name: "format failure", results: []result{{Status: "更新成功", Format: "失败"}}, want: true},
+		{name: "empty upstream", results: []result{{Status: "上游空文件"}}, want: true},
+		{name: "successful sync", results: []result{{Status: "无变化", Format: "成功"}}, want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := hasSyncFailures(tt.results); got != tt.want {
+				t.Fatalf("hasSyncFailures() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
