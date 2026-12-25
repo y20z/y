@@ -338,17 +338,36 @@ jobs:
             fi
           done
 
-          # Y 与 R 均仅在各自分支发生变化或手动强制时发布 Release。
-          if [[ "$Y_UPDATED" == true || "$FORCE_UPDATE" == true ]]; then
-            gh_y release create "$TAG" "${RELEASE_ASSETS[@]}" \
-              --repo "$Y_REPO" --target "$Y_NEW_SHA" --title "$TAG" --notes "$NOTES"
-            verify_release_assets "$Y_REPO" "$GH_TOKEN" "$TAG" "${RELEASE_ASSETS[@]}"
-          fi
+          # 创建或补齐 Release；遇到短暂 API 错误时重试，避免重复创建同名 Tag。
+          publish_release() {
+            local repo="$1" token="$2" target="$3"
+            for attempt in 1 2 3; do
+              if GH_TOKEN="$token" gh api "repos/$repo/releases/tags/$TAG" >/dev/null 2>&1; then
+                GH_TOKEN="$token" gh release upload "$TAG" "${RELEASE_ASSETS[@]}" --clobber --repo "$repo" || true
+              else
+                GH_TOKEN="$token" gh release create "$TAG" "${RELEASE_ASSETS[@]}" \
+                  --repo "$repo" --target "$target" --title "$TAG" --notes "$NOTES" || true
+              fi
+              if verify_release_assets "$repo" "$token" "$TAG" "${RELEASE_ASSETS[@]}"; then
+                return 0
+              fi
+              echo "Release verification failed for $repo/$TAG (attempt $attempt/3)."
+              sleep "$attempt"
+            done
+            return 1
+          }
 
+          # 两侧独立尝试，避免 Y 发布失败时直接跳过 R。
+          RELEASE_FAILED=false
+          if [[ "$Y_UPDATED" == true || "$FORCE_UPDATE" == true ]]; then
+            publish_release "$Y_REPO" "$GH_TOKEN" "$Y_NEW_SHA" || RELEASE_FAILED=true
+          fi
           if [[ "$R_UPDATED" == true || "$FORCE_UPDATE" == true ]]; then
-            gh_r release create "$TAG" "${RELEASE_ASSETS[@]}" \
-              --repo "$R_REPO" --target "$R_NEW_SHA" --title "$TAG" --notes "$NOTES"
-            verify_release_assets "$R_REPO" "$R_TOKEN" "$TAG" "${RELEASE_ASSETS[@]}"
+            publish_release "$R_REPO" "$R_TOKEN" "$R_NEW_SHA" || RELEASE_FAILED=true
+          fi
+          if [[ "$RELEASE_FAILED" == true ]]; then
+            echo "::error::至少一个仓库的 GeoIP Release 创建或校验失败。"
+            exit 1
           fi
 
           for path in "${RELEASE_ASSETS[@]}"; do
