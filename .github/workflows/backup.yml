@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "0 21 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/backup.yml"
 
 permissions:
   contents: read
@@ -13,17 +16,59 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check backup script syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -rtmpdir -ryaml -e '
+            workflow = YAML.load_file(ARGV[0])
+            step = workflow.fetch("jobs").fetch("backup").fetch("steps").first
+            File.write(File.join(Dir.tmpdir, "backup.sh"), step.fetch("run"))
+            abort "Invalid backup shell syntax" unless system("bash", "-n", File.join(Dir.tmpdir, "backup.sh"))
+          ' .github/workflows/backup.yml
+
   backup:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Mirror repository
         env:
           SOURCE_TOKEN: ${{ github.token }}
-          TOKEN: ${{ secrets.BACKUP_TOKEN }}
+          BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+        shell: bash
         run: |
-          set -e
-          SOURCE_AUTH=$(printf 'x-access-token:%s' "$SOURCE_TOKEN" | base64 | tr -d '\n')
-          BACKUP_AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
-          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" clone --bare https://github.com/y20z/y.git mirror.git
+          set -euo pipefail
+          : "${SOURCE_TOKEN:?Missing source token}"
+          : "${BACKUP_TOKEN:?Missing BACKUP_TOKEN secret}"
+
+          SOURCE_AUTH="$(printf 'x-access-token:%s' "$SOURCE_TOKEN" | base64 | tr -d '\n')"
+          BACKUP_AUTH="$(printf 'x-access-token:%s' "$BACKUP_TOKEN" | base64 | tr -d '\n')"
+          SOURCE_URL="https://github.com/y20z/y.git"
+          BACKUP_URL="https://github.com/y02z/y.git"
+
+          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" clone --bare "$SOURCE_URL" mirror.git
           cd mirror.git
-          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" push https://github.com/y02z/y.git '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+
+          # 传播源仓库已删除的分支和标签，保持两仓库对应 refs 一致。
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" push --prune "$BACKUP_URL" \
+            '+refs/heads/*:refs/heads/*' \
+            '+refs/tags/*:refs/tags/*'
+
+          # 推送后分别读取源和备份 refs，逐项核对分支与标签。
+          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" ls-remote "$SOURCE_URL" 'refs/heads/*' 'refs/tags/*' |
+            awk '{print $1, $2}' | sort > ../source-refs.txt
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" ls-remote "$BACKUP_URL" 'refs/heads/*' 'refs/tags/*' |
+            awk '{print $1, $2}' | sort > ../backup-refs.txt
+
+          if ! diff -u ../source-refs.txt ../backup-refs.txt; then
+            echo "::error::Backup refs do not match the source repository."
+            exit 1
+          fi
+          echo "Source and backup branches/tags are identical."

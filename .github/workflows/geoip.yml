@@ -318,7 +318,69 @@ jobs:
           fi
 
           if [[ "$Y_UPDATED" != true && "$R_UPDATED" != true && "$FORCE_UPDATE" != true ]]; then
-            echo "Both repositories already contain the current snapshot; Release skipped."
+            # 无分支变化时检查最新 Release；上一轮只发布了一侧或资产不完整时在这里补齐。
+            latest_tag() {
+              GH_TOKEN="$2" gh api --paginate "repos/$1/releases?per_page=100" |
+                jq -s 'add' | release_filter geoip | jq -r 'sort_by(.published_at) | last | .tag_name // empty'
+            }
+
+            Y_TAG="$(latest_tag "$Y_REPO" "$GH_TOKEN")"
+            R_TAG="$(latest_tag "$R_REPO" "$R_TOKEN")"
+            Y_OK=false
+            R_OK=false
+            if [[ -n "$Y_TAG" ]] && (verify_release_assets "$Y_REPO" "$GH_TOKEN" "$Y_TAG" "${RELEASE_ASSETS[@]}" >/dev/null 2>&1); then Y_OK=true; fi
+            if [[ -n "$R_TAG" ]] && (verify_release_assets "$R_REPO" "$R_TOKEN" "$R_TAG" "${RELEASE_ASSETS[@]}" >/dev/null 2>&1); then R_OK=true; fi
+
+            if [[ "$Y_OK" == true && "$R_OK" == true && "$Y_TAG" == "$R_TAG" ]]; then
+              echo "Both repositories already have the current GeoIP Release and verified assets."
+              exit 0
+            fi
+
+            if [[ "$Y_OK" == true ]]; then
+              TAG="$Y_TAG"
+            elif [[ "$R_OK" == true ]]; then
+              TAG="$R_TAG"
+            else
+              VERSION="$(TZ=Asia/Shanghai date +%Y.%m.%d-%H.%M.%S)"
+              TAG="$(release_tag geoip "$VERSION" "$Y_REPO" "$GH_TOKEN" "$R_REPO" "$R_TOKEN")"
+            fi
+
+            ensure_release() {
+              local repo="$1" token="$2" target="$3"
+              shift 3
+              if GH_TOKEN="$token" gh api "repos/$repo/releases/tags/$TAG" >/dev/null 2>&1; then
+                GH_TOKEN="$token" gh release upload "$TAG" "$@" --clobber --repo "$repo"
+              else
+                GH_TOKEN="$token" gh release create "$TAG" "$@" --repo "$repo" --target "$target" \\
+                  --title "$TAG" --notes "GeoIP database snapshot; assets verified with SHA-256."
+              fi
+              verify_release_assets "$repo" "$token" "$TAG" "$@"
+            }
+
+            if [[ "$Y_OK" != true || "$Y_TAG" != "$TAG" ]]; then
+              ensure_release "$Y_REPO" "$GH_TOKEN" "$Y_NEW_SHA" "${RELEASE_ASSETS[@]}"
+            else
+              verify_release_assets "$Y_REPO" "$GH_TOKEN" "$TAG" "${RELEASE_ASSETS[@]}"
+            fi
+            if [[ "$R_OK" != true || "$R_TAG" != "$TAG" ]]; then
+              ensure_release "$R_REPO" "$R_TOKEN" "$R_NEW_SHA" "${RELEASE_ASSETS[@]}"
+            else
+              verify_release_assets "$R_REPO" "$R_TOKEN" "$TAG" "${RELEASE_ASSETS[@]}"
+            fi
+
+            for path in "${RELEASE_ASSETS[@]}"; do
+              name="$(basename "$path")"
+              curl --fail --silent --show-error "https://purge.jsdelivr.net/gh/$R_REPO@main/$name" ||
+                echo "Warning: jsDelivr purge failed for $name"
+            done
+            {
+              echo "## GeoIP publication"
+              echo
+              printf -- '- Version: %s\n' "$TAG"
+              echo "- Release assets: ${#RELEASE_ASSETS[@]}"
+              echo "- Recovery: missing or incomplete Release repaired and verified"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "Recovered and verified GeoIP Release: $TAG"
             exit 0
           fi
 

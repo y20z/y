@@ -22,14 +22,42 @@ on:
   schedule:
     - cron: "0 21 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/maxmind.yml"
+      - "common.sh"
 
 concurrency:
-  group: repository-main-writes
+  group: ${{ github.event_name == 'pull_request' && format('maxmind-pr-{0}', github.event.pull_request.number) || 'repository-main-writes' }}
   queue: max
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check workflow shell syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -rtmpdir -ryaml -e '
+            workflow = YAML.load_file(ARGV[0])
+            workflow.fetch("jobs").fetch("update").fetch("steps").each_with_index do |step, index|
+              next unless step["run"]
+              file = File.join(Dir.tmpdir, "maxmind-#{index}.sh")
+              File.write(file, step["run"])
+              abort "Invalid shell syntax in step #{index}" unless system("bash", "-n", file)
+            end
+          ' .github/workflows/maxmind.yml
+          bash -n common.sh
+
   update:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # 最坏情况下 4 个文件 × 4 次尝试 × 每次 300 秒超时 + 重试等待，需要超过 45 分钟。
     timeout-minutes: 90
