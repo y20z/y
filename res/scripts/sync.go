@@ -882,7 +882,10 @@ func (s *syncer) cleanupUnconfiguredFiles(sources []source, tasks []syncTask, gr
 	}
 
 	for _, root := range []string{"res/source", "res/parsed"} {
-		_ = filepath.WalkDir(root, func(file string, entry os.DirEntry, walkErr error) error {
+		if _, err := os.Stat(root); os.IsNotExist(err) {
+			continue
+		}
+		walkErr := filepath.WalkDir(root, func(file string, entry os.DirEntry, walkErr error) error {
 			if walkErr != nil {
 				return walkErr
 			}
@@ -931,7 +934,10 @@ func (s *syncer) cleanupUnconfiguredFiles(sources []source, tasks []syncTask, gr
 					name = parts[1]
 				}
 			}
-			groupID := groupIDs[owner.Name]
+			groupID, ok := groupIDs[owner.Name]
+			if !ok {
+				groupID = -1
+			}
 			parsed := root == "res/parsed"
 			s.addChange(change{Source: owner.Name, Key: owner.Key, Group: groupID, Name: name, Path: file, Status: "删除成功", Diff: diff, Parsed: parsed})
 			rawStatus, parsedStatus := "无变化", "无变化"
@@ -943,6 +949,9 @@ func (s *syncer) cleanupUnconfiguredFiles(sources []source, tasks []syncTask, gr
 			s.addResult(result{Source: owner.Name, Target: owner.Target, Name: name, Type: fileType(name), Status: parsedStatus, RawStatus: rawStatus, Diff: diff, HTTP: "-", Error: "-", Format: "不适用"})
 			return nil
 		})
+		if walkErr != nil {
+			s.addWriteFailure(source{Name: "cleanup", Target: root}, "-", "其他", "扫描资源目录失败: "+walkErr.Error())
+		}
 	}
 }
 
