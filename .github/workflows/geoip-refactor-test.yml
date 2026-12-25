@@ -22,7 +22,12 @@ jobs:
           cache-dependency-path: geoip/scripts/go.sum
           cache: true
       - name: Check formatting
-        run: test -z "$(gofmt -l geoip/scripts)"
+        run: |
+          files="$(gofmt -l geoip/scripts)"
+          if [[ -n "$files" ]]; then
+            printf 'Files need gofmt:\n%s\n' "$files"
+            exit 1
+          fi
       - name: Run tests
         working-directory: geoip/scripts
         run: go test ./...
