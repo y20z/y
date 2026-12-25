@@ -847,7 +847,7 @@ func (s *syncer) removeOldVersions(src source, groupID int, prefix, current stri
 	}
 }
 
-// cleanupUnconfiguredFiles 删除配置已移除的静态资源；禁用或同步失败的来源保留现有文件。
+// cleanupUnconfiguredFiles 清理已配置来源目录内未配置的资源；未配置来源、禁用或失败来源均保留。
 func (s *syncer) cleanupUnconfiguredFiles(sources []source, tasks []syncTask, groups []group) {
 	expected := make(map[string]bool, len(tasks)*2)
 	preserve := make(map[string]bool)
