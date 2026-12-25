@@ -338,7 +338,6 @@ func TestHasSyncFailures(t *testing.T) {
 	}
 }
 
-
 // 验证配置移除的资源会清理，禁用来源和同步失败来源会保留。
 func TestCleanupUnconfiguredFiles(t *testing.T) {
 	oldDir, err := os.Getwd()
