@@ -387,9 +387,14 @@ func TestCleanupUnconfiguredFiles(t *testing.T) {
 			t.Errorf("应保留文件 %s: %v", file, err)
 		}
 	}
-	for _, file := range []string{"res/source/test/removed.js", "res/parsed/test/removed.js", "res/source/old/keep.js", "res/parsed/old/keep.js"} {
+	for _, file := range []string{"res/source/test/removed.js", "res/parsed/test/removed.js"} {
 		if _, err := os.Stat(file); !os.IsNotExist(err) {
 			t.Errorf("未清理文件 %s: %v", file, err)
+		}
+	}
+	for _, file := range []string{"res/source/old/keep.js", "res/parsed/old/keep.js"} {
+		if _, err := os.Stat(file); err != nil {
+			t.Errorf("未配置来源目录应保留文件 %s: %v", file, err)
 		}
 	}
 }
