@@ -319,9 +319,9 @@ func TestSyncFileContinuesAfterFormatFailure(t *testing.T) {
 // 验证同步异常会使工作流返回失败状态。
 func TestHasSyncFailures(t *testing.T) {
 	tests := []struct {
-		name string
+		name    string
 		results []result
-		want bool
+		want    bool
 	}{
 		{name: "download failure", results: []result{{Status: "下载失败"}}, want: true},
 		{name: "write failure", results: []result{{Status: "写入失败"}}, want: true},
