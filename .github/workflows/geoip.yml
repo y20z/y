@@ -322,7 +322,11 @@ jobs:
 
             Y_RELEASE="$(latest_release "$Y_REPO" "$GH_TOKEN")"
             R_RELEASE="$(latest_release "$R_REPO" "$R_TOKEN")"
-            Y_TAG="${Y_RELEASE%%"$WORK_DIR/release-assets"
+            Y_TAG="$(printf '%s\n' "$Y_RELEASE" | cut -f1)"
+            Y_DATE="$(printf '%s\n' "$Y_RELEASE" | cut -f2)"
+            R_TAG="$(printf '%s\n' "$R_RELEASE" | cut -f1)"
+            R_DATE="$(printf '%s\n' "$R_RELEASE" | cut -f2)"
+            ASSET_DIR="$WORK_DIR/release-assets"
             mkdir -p "$ASSET_DIR"
             RELEASE_ASSETS=()
 
