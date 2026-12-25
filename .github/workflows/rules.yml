@@ -34,7 +34,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: repository-main-writes
+  group: ${{ github.event_name == 'pull_request' && format('rules-pr-{0}', github.event.pull_request.number) || 'repository-main-writes' }}
   queue: max
   cancel-in-progress: false
 
