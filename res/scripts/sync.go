@@ -901,7 +901,8 @@ func (s *syncer) cleanupUnconfiguredFiles(sources []source, tasks []syncTask, gr
 					owner, sourceRoot = src, base
 				}
 			}
-			if sourceRoot != "" && preserve[filepath.ToSlash(owner.Target)] {
+			// 未配置来源目录可能包含手动保留的资源；没有明确归属时不自动删除。
+			if sourceRoot == "" || preserve[filepath.ToSlash(owner.Target)] {
 				return nil
 			}
 
