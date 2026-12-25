@@ -9,7 +9,7 @@
 # 4. 输出结果
 #  生成通用规则文件及对应的 Loon 简写文件、V2Fly 全量分类数据和处理报告；内容变化时提交并推送到 Y/main，随后同步四个规则文件到 R/main 根目录。
 # 5. 触发方式
-#  每天北京时间 05:00 自动运行。
+#  每天北京时间 03:30 自动运行，也支持手动运行。
 #  手动运行无条件提交 Rules；定时运行仅在 Rules 内容变化时提交。
 #  解析失败的输入或分类保留原有文件。
 
@@ -22,13 +22,8 @@ env:
 
 on:
   schedule:
-    - cron: "0 21 * * *"
+    - cron: "30 19 * * *"
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "rules/**"
-      - ".github/workflows/rules.yml"
-      - "common.sh"
 
 permissions:
   contents: read
