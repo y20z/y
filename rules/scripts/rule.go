@@ -1889,6 +1889,9 @@ func main() {
 			writeLog("Conflict report unchanged because the current source set is incomplete.")
 		}
 	}
+	if incomplete {
+		fatal(fmt.Errorf("部分规则来源处理失败，受影响的旧输出已保留，请检查 rules/scripts/report.md"))
+	}
 }
 
 // ------ 报告生成模块 ------
