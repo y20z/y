@@ -51,7 +51,7 @@ jobs:
               next unless step["run"]
               file = File.join(Dir.tmpdir, "maxmind-#{index}.sh")
               File.write(file, step["run"])
-              abort "Invalid shell syntax in step #{step[\"name\"]}" unless system("bash", "-n", file)
+              abort "Invalid shell syntax in step #{index}" unless system("bash", "-n", file)
             end
           ' .github/workflows/maxmind.yml
           bash -n common.sh
