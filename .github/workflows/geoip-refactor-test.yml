@@ -1,0 +1,31 @@
+name: geoip-refactor-test.yml
+
+on:
+  push:
+    branches:
+      - test/geoip-refactor-20261225
+    paths:
+      - "geoip/scripts/**"
+      - ".github/workflows/geoip-refactor-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: geoip/scripts/go.mod
+          cache-dependency-path: geoip/scripts/go.sum
+          cache: true
+      - name: Check formatting
+        run: test -z "$(gofmt -l geoip/scripts)"
+      - name: Run tests
+        working-directory: geoip/scripts
+        run: go test ./...
+      - name: Run vet
+        working-directory: geoip/scripts
+        run: go vet ./...
