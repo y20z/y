@@ -24,6 +24,11 @@ on:
   schedule:
     - cron: "0 21 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "rules/**"
+      - ".github/workflows/rules.yml"
+      - "common.sh"
 
 permissions:
   contents: read
@@ -52,6 +57,10 @@ jobs:
           go-version-file: rules/scripts/go.mod
           cache-dependency-path: rules/scripts/go.sum
 
+      # 检查 Go 格式，避免未格式化代码进入正式分支。
+      - name: Check Go formatting
+        run: test -z "$(gofmt -l rules/scripts)"
+
       # 运行 rules/scripts 的全部测试；测试失败会阻止正式更新。
       - name: Test Go modules
         working-directory: rules/scripts
@@ -63,6 +72,7 @@ jobs:
         run: go vet ./...
 
   update:
+    if: github.event_name != 'pull_request'
     needs: test
     permissions:
       contents: write
@@ -97,9 +107,16 @@ jobs:
 
       # 按配置下载、解析、去重并生成代理和直连规则。
       - name: Generate rules
+        id: generate
+        shell: bash
         env:
           RULE_FORCE_UPDATE: ${{ github.event_name == 'workflow_dispatch' }}
-        run: /tmp/rule-generator
+        run: |
+          if /tmp/rule-generator; then
+            echo "incomplete=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "incomplete=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # 将生成结果提交到 Y/main；推送冲突时变基后重试。
       - name: Commit and push Rules to Y/main
@@ -291,6 +308,13 @@ jobs:
           set -euo pipefail
           bash common.sh releases --repo "$Y_REPO" --project rules
           GH_TOKEN="$R_TOKEN" bash common.sh releases --repo "$R_REPO" --project rules
+
+      # 来源不完整时仍保留已生成报告并完成可安全发布的步骤，最后将任务标记为失败。
+      - name: Fail on incomplete rule sources
+        if: always() && steps.generate.outputs.incomplete == 'true'
+        run: |
+          echo "::error::部分规则来源处理失败，请检查规则报告。"
+          exit 1
 
       # 汇总发布与校验结果；任一关键步骤失败时使工作流失败。
       - name: Release Summary
