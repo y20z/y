@@ -61,6 +61,20 @@ jobs:
       - name: Check Go formatting
         run: test -z "$(gofmt -l rules/scripts)"
 
+      - name: Check workflow shell syntax
+        run: |
+          set -euo pipefail
+          ruby -rtmpdir -ryaml -e '
+            workflow = YAML.load_file(ARGV[0])
+            workflow.fetch("jobs").fetch("update").fetch("steps").each_with_index do |step, index|
+              next unless step["run"]
+              file = File.join(Dir.tmpdir, "rules-#{index}.sh")
+              File.write(file, step["run"])
+              abort "Invalid shell syntax in step #{index}" unless system("bash", "-n", file)
+            end
+          ' .github/workflows/rules.yml
+          bash -n common.sh
+
       # 运行 rules/scripts 的全部测试；测试失败会阻止正式更新。
       - name: Test Go modules
         working-directory: rules/scripts
