@@ -47,6 +47,15 @@ jobs:
           test -z "$(gofmt -l res/scripts)"
           jq -e '.input | type == "array" and length > 0' res/scripts/config.json >/dev/null
           bash -n common.sh
+          ruby -rtmpdir -ryaml -e '
+            workflow = YAML.load_file(ARGV[0])
+            workflow.fetch("jobs").fetch("sync").fetch("steps").each_with_index do |step, index|
+              next unless step["run"]
+              file = File.join(Dir.tmpdir, "res-#{index}.sh")
+              File.write(file, step["run"])
+              abort "Invalid shell syntax in step #{index}" unless system("bash", "-n", file)
+            end
+          ' .github/workflows/res.yml
           GO111MODULE=off go test res/scripts/sync.go res/scripts/sync_test.go
 
   sync:
