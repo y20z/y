@@ -487,7 +487,6 @@ DOMAIN-SUFFIX,aizhan.com
 DOMAIN-SUFFIX,ajkimg.com
 DOMAIN-SUFFIX,aka815.net
 DOMAIN-SUFFIX,akadns.net
-DOMAIN-SUFFIX,akamai.net
 DOMAIN-SUFFIX,ali213.net
 DOMAIN-SUFFIX,aliapp.org
 DOMAIN-SUFFIX,alicdn.com
