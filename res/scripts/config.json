@@ -23,7 +23,10 @@
         "https://kelee.one/Resource/JavaScript/NeteaseCloudMusic/NeteaseCloudMusic_remove_ads.js": "js/NeteaseCloudMusic_remove_ads.js",
         "https://kelee.one/Resource/JavaScript/RedPaper/RedPaper_remove_ads.js": "js/RedPaper_remove_ads.js",
         "https://kelee.one/Resource/JavaScript/Zhihu/Zhihu_remove_ads.js": "js/Zhihu_remove_ads.js",
-        "https://kelee.one/Tool/Loon/Lpx/Amap_remove_ads.lpx": "config/Amap_remove_ads.lpx"
+        "https://kelee.one/Tool/Loon/Lpx/Amap_remove_ads.lpx": "config/Amap_remove_ads.lpx",
+        "https://hub.kelee.one/plugins/Block_HTTPDNS.lpx": "config/Block_HTTPDNS.lpx",
+        "https://hub.kelee.one/plugins/Weibo_remove_ads.lpx": "config/Weibo_remove_ads.lpx",
+        "https://hub.kelee.one/plugins/Amap_remove_ads.lpx": "config/plugins/Amap_remove_ads.lpx"
       }
     },
     {
