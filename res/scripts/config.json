@@ -399,15 +399,27 @@
       "files": {
         "https://github.com/Biliverse/ADBlock/releases/latest/download/BiliBili.ADBlock.plugin": "config/BiliBili.ADBlock.plugin",
         "https://github.com/Biliverse/ADBlock/releases/latest/download/BiliBili.ADBlock.snippet": "config/BiliBili.ADBlock.snippet",
+        "https://github.com/Biliverse/ADBlock/releases/latest/download/request.bundle.js": "js/github.com/Biliverse/ADBlock/releases/latest/download/request.bundle.js",
+        "https://github.com/Biliverse/Enhanced/releases/latest/download/request.bundle.js": "js/github.com/Biliverse/Enhanced/releases/latest/download/request.bundle.js",
+        "https://github.com/Biliverse/Global/releases/latest/download/request.bundle.js": "js/github.com/Biliverse/Global/releases/latest/download/request.bundle.js",
+        "https://github.com/Biliverse/Redirect/releases/latest/download/request.bundle.js": "js/github.com/Biliverse/Redirect/releases/latest/download/request.bundle.js",
+        "https://github.com/Biliverse/ADBlock/releases/latest/download/response.bundle.js": "js/github.com/Biliverse/ADBlock/releases/latest/download/response.bundle.js",
+        "https://github.com/Biliverse/Enhanced/releases/latest/download/response.bundle.js": "js/github.com/Biliverse/Enhanced/releases/latest/download/response.bundle.js",
+        "https://github.com/Biliverse/Global/releases/latest/download/response.bundle.js": "js/github.com/Biliverse/Global/releases/latest/download/response.bundle.js",
         "https://github.com/Biliverse/Redirect/releases/latest/download/BiliBili.Redirect.plugin": "config/BiliBili.Redirect.plugin",
         "https://github.com/Biliverse/Enhanced/releases/latest/download/Biliverse.Enhanced.plugin": "config/Biliverse.Enhanced.plugin",
         "https://github.com/Biliverse/Enhanced/releases/latest/download/Biliverse.Enhanced.snippet": "config/Biliverse.Enhanced.snippet",
         "https://github.com/Biliverse/Enhanced/releases/latest/download/Biliverse.Enhanced.srmodule": "config/Biliverse.Enhanced.srmodule",
+        "https://github.com/Biliverse/Enhanced/releases/latest/download/config.bundle.js": "js/github.com/Biliverse/Enhanced/releases/latest/download/config.bundle.js",
+        "https://github.com/Biliverse/Global/releases/latest/download/config.bundle.js": "js/github.com/Biliverse/Global/releases/latest/download/config.bundle.js",
+        "https://github.com/Biliverse/Redirect/releases/latest/download/config.bundle.js": "js/github.com/Biliverse/Redirect/releases/latest/download/config.bundle.js",
+        "https://github.com/Biliverse/ADBlock/releases/latest/download/config.bundle.js": "js/github.com/Biliverse/ADBlock/releases/latest/download/config.bundle.js",
         "https://github.com/Biliverse/Global/releases/latest/download/BiliBili.Global.plugin": "config/BiliBili.Global.plugin",
         "https://github.com/Biliverse/Global/releases/latest/download/BiliBili.Global.snippet": "config/BiliBili.Global.snippet",
         "https://github.com/Biliverse/Global/releases/latest/download/BiliBili.Global.srmodule": "config/BiliBili.Global.srmodule",
         "https://github.com/Biliverse/ADBlock/releases/latest/download/BiliBili.ADBlock.srmodule": "config/BiliBili.ADBlock.srmodule",
-        "https://raw.githubusercontent.com/Biliverse/ADBlock/main/modules/BiliBili.ADBlock.Workers.srmodule": "config/BiliBili.ADBlock.Workers.srmodule"
+        "https://raw.githubusercontent.com/Biliverse/ADBlock/main/modules/BiliBili.ADBlock.Workers.srmodule": "config/BiliBili.ADBlock.Workers.srmodule",
+        "https://raw.githubusercontent.com/Biliverse/Roaming/beta/js/BiliBili.Roaming.request.beta.js": "js/BiliBili.Roaming.request.beta.js"
       }
     },
     {
