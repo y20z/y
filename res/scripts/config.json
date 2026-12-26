@@ -68,7 +68,7 @@
       "target": "res/source/ddgksf2013",
       "enabled": true,
       "key": "dd",
-      "ua": "Quantumult%20X/1.5.6 (iPhone13,4; iOS 26.5)",
+      "ua": "Quantumult%20X/1.9.1 (iPhone18,2; iOS 27.3.1)",
       "files": {
         "https://ddgksf2013.top/rewrite/WeiboEnhanced.conf": "config/WeiboEnhanced.conf",
         "https://ddgksf2013.top/scripts/weibo_json.js": "js/ddgksf2013.top/scripts/weibo_json.js",
