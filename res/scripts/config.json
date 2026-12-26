@@ -371,7 +371,7 @@
         "https://raw.githubusercontent.com/dcpengx/Loon/main/plugin/Streamingcheck/Streaming_check.plugin": "config/Streaming_check.plugin",
         "https://raw.githubusercontent.com/dcpengx/Loon/main/JavaScript/Streamingcheck.js": "js/Streamingcheck.js",
         "https://raw.githubusercontent.com/dcpengx/Loon/main/plugin/ddgksf2Loon/ddgksf2Loon.lpx": "config/ddgksf2Loon.lpx",
-        "https://raw.githubusercontent.com/dcpengx/Loon/main/plugin/GitHub%20Private%20Access/GitHub%20Private%20Access.lpx": "config/GitHub Private Access.lpx",
+        "https://raw.githubusercontent.com/dcpengx/Loon/main/plugin/GitHub%20Private%20Access/GitHub%20Private%20Access.lpx": "config/GitHub%20Private%20Access.lpx",
         "https://raw.githubusercontent.com/dcpengx/Loon/main/plugin/tg-redirect/tg-redirect.plugin": "config/tg-redirect.plugin"
       }
     },
