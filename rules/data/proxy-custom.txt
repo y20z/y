@@ -1,5 +1,6 @@
 # 其他规则
 DOMAIN-SUFFIX,1password.com
+DOMAIN-SUFFIX,akamai.net
 DOMAIN-SUFFIX,adguard.org
 DOMAIN-SUFFIX,anti-ad.net
 DOMAIN-SUFFIX,alpinelinux.org
