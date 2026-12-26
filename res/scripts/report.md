@@ -1,14 +1,59 @@
-生成时间：2026-12-27 00:51:00（北京时间 UTC+8）
+生成时间：2026-12-27 01:36:33（北京时间 UTC+8）
 
 ## 统计
 
-目录 24 · 资源 955 · 插件 201 · 脚本 538 · 其他 216
-新增 955 · 更新 0 · 删除 0 · 无变化 0
-下载失败 0 · 写入失败 0 · 格式化失败 0 · 上游空文件 0
+目录 24 · 资源 965 · 插件 204 · 脚本 542 · 其他 219
+新增 922 · 更新 0 · 删除 0 · 无变化 0
+下载失败 43 · 写入失败 0 · 格式化失败 0 · 上游空文件 0
 
 ## 异常
 
-无
+### 下载失败
+
+- res/source/ddgksf2013/config/BingSimplify.conf · HTTP 503 · HTTP 503
+- res/source/ddgksf2013/config/CheLaiLeAds.conf · HTTP 503 · HTTP 503
+- res/source/ddgksf2013/config/ChinaUnicomAds.conf · HTTP 503 · HTTP 503
+- res/source/ddgksf2013/config/Ximalaya.conf · HTTP 503 · HTTP 503
+- res/source/ddgksf2013/js/555.js · HTTP 503 · HTTP 503
+- res/source/ddgksf2013/js/adguard.js · HTTP 503 · HTTP 503
+- res/source/ddgksf2013/js/bilibili_cc.js · HTTP 503 · HTTP 503
+- res/source/ddgksf2013/js/bimi.js · HTTP 503 · HTTP 503
+- res/source/ddgksf2013/js/ddys.js · HTTP 503 · HTTP 503
+- res/source/ddgksf2013/js/deleteAeapi.js · HTTP 503 · HTTP 503
+- res/source/fmz200/config/Block_HTTPDNS.plugin · HTTP 503 · HTTP 503
+- res/source/app2smile/config/qidian.sgmodule · HTTP 503 · HTTP 503
+- res/source/ZenmoFeiShi/config/KuAn.snippet · HTTP 503 · HTTP 503
+- res/source/ZenmoFeiShi/config/TB.snippet · HTTP 503 · HTTP 503
+- res/source/ZenmoFeiShi/config/bili_view_ad_rewrite.snippet · HTTP 503 · HTTP 503
+- res/source/ZenmoFeiShi/config/cmcc-sign.snippet · HTTP 503 · HTTP 503
+- res/source/ZenmoFeiShi/config/migu_vip_share.snippet · HTTP 503 · HTTP 503
+- res/source/ZenmoFeiShi/js/CalShot.js · HTTP 503 · HTTP 503
+- res/source/ZenmoFeiShi/js/XXCD.js · HTTP 503 · HTTP 503
+- res/source/ZenmoFeiShi/js/mixc_signin.js · HTTP 503 · HTTP 503
+- res/source/ZenmoFeiShi/js/t3.js · HTTP 503 · HTTP 503
+- res/source/Hey-sayiwanna/config/JDPure.plugin · HTTP 503 · HTTP 503
+- res/source/IBL3ND/js/IP_Clean.JS · HTTP 503 · HTTP 503
+- res/source/IBL3ND/js/Lottery-Widget.JS · HTTP 503 · HTTP 503
+- res/source/IBL3ND/js/Proxy_Check.JS · HTTP 503 · HTTP 503
+- res/source/MaYIHEI/config/paperclip-cookie.lpx · HTTP 503 · HTTP 503
+- res/source/MaYIHEI/js/camscanner.js · HTTP 503 · HTTP 503
+- res/source/MaYIHEI/js/casetify.js · HTTP 503 · HTTP 503
+- res/source/MaYIHEI/js/ipquality-quick.js · HTTP 503 · HTTP 503
+- res/source/MaYIHEI/js/topsports.js · HTTP 503 · HTTP 503
+- res/source/MaYIHEI/js/wps.cookie.js · HTTP 503 · HTTP 503
+- res/source/Roddy-D/config/ddg_ua_change.lpx · HTTP 503 · HTTP 503
+- res/source/Roddy-D/js/nscheckin.js · HTTP 503 · HTTP 503
+- res/source/blackmatrix7/config/Advertising.plugin · HTTP 503 · HTTP 503
+- res/source/blackmatrix7/config/SafeRedirect.plugin · HTTP 503 · HTTP 503
+- res/source/chavyleung/config/jd.618.sgmodule · HTTP 503 · HTTP 503
+- res/source/chavyleung/js/10086.fee.js · HTTP 503 · HTTP 503
+- res/source/chavyleung/js/boxjs.revert.usercfgs.httpbackend.js · HTTP 503 · HTTP 503
+- res/source/chavyleung/js/dbsj.cookie.js · HTTP 503 · HTTP 503
+- res/source/chavyleung/js/flyertea.js · HTTP 503 · HTTP 503
+- res/source/chavyleung/js/gdoil.cookie.js · HTTP 503 · HTTP 503
+- res/source/chavyleung/js/ithome.cookie.js · HTTP 503 · HTTP 503
+- res/source/Script-Hub/config/script-hub.qx.conf · HTTP 503 · HTTP 503
+
 
 ## 更新
 
@@ -56,6 +101,8 @@
 - 处理 res/parsed/Biliverse/config/Biliverse.Enhanced.PreferencePanes.json · 新增成功
 - 原始 res/source/Biliverse/config/raw.githubusercontent.com/Biliverse/Enhanced/main/unreleased/database/Default.json · 新增成功
 - 处理 res/parsed/Biliverse/config/raw.githubusercontent.com/Biliverse/Enhanced/main/unreleased/database/Default.json · 新增成功
+- 原始 res/source/Biliverse/config/raw.githubusercontent.com/Biliverse/Global/main/unreleased/database/Default.json · 新增成功
+- 处理 res/parsed/Biliverse/config/raw.githubusercontent.com/Biliverse/Global/main/unreleased/database/Default.json · 新增成功
 - 原始 res/source/Biliverse/js/BiliBili.Roaming.request.beta.js · 新增成功
 - 处理 res/parsed/Biliverse/js/BiliBili.Roaming.request.beta.js · 新增成功
 - 原始 res/source/Biliverse/js/BiliIntl.Enhanced.response.beta.js · 新增成功
@@ -70,8 +117,6 @@
 - 处理 res/parsed/Hey-sayiwanna/config/ChinaMobilePure.qx.conf · 新增成功
 - 原始 res/source/Hey-sayiwanna/config/ChinaMobilePure.sgmodule · 新增成功
 - 处理 res/parsed/Hey-sayiwanna/config/ChinaMobilePure.sgmodule · 新增成功
-- 原始 res/source/Hey-sayiwanna/config/JDPure.plugin · 新增成功
-- 处理 res/parsed/Hey-sayiwanna/config/JDPure.plugin · 新增成功
 - 原始 res/source/Hey-sayiwanna/config/JDPure.qx.conf · 新增成功
 - 处理 res/parsed/Hey-sayiwanna/config/JDPure.qx.conf · 新增成功
 - 原始 res/source/Hey-sayiwanna/config/JDPure.qx.list · 新增成功
@@ -212,12 +257,8 @@
 - 处理 res/parsed/IBL3ND/js/HSW_Widget.JS · 新增成功
 - 原始 res/source/IBL3ND/js/Holiday_Countdown.js · 新增成功
 - 处理 res/parsed/IBL3ND/js/Holiday_Countdown.js · 新增成功
-- 原始 res/source/IBL3ND/js/IP_Clean.JS · 新增成功
-- 处理 res/parsed/IBL3ND/js/IP_Clean.JS · 新增成功
 - 原始 res/source/IBL3ND/js/IP_STR_Widget.JS · 新增成功
 - 处理 res/parsed/IBL3ND/js/IP_STR_Widget.JS · 新增成功
-- 原始 res/source/IBL3ND/js/Lottery-Widget.JS · 新增成功
-- 处理 res/parsed/IBL3ND/js/Lottery-Widget.JS · 新增成功
 - 原始 res/source/IBL3ND/js/NetSpeed.js · 新增成功
 - 处理 res/parsed/IBL3ND/js/NetSpeed.js · 新增成功
 - 原始 res/source/IBL3ND/js/NetSpeed_Widget.JS · 新增成功
@@ -230,8 +271,6 @@
 - 处理 res/parsed/IBL3ND/js/Oil-Price.js · 新增成功
 - 原始 res/source/IBL3ND/js/Oil_Widget.JS · 新增成功
 - 处理 res/parsed/IBL3ND/js/Oil_Widget.JS · 新增成功
-- 原始 res/source/IBL3ND/js/Proxy_Check.JS · 新增成功
-- 处理 res/parsed/IBL3ND/js/Proxy_Check.JS · 新增成功
 - 原始 res/source/IBL3ND/js/Sub_Widget.JS · 新增成功
 - 处理 res/parsed/IBL3ND/js/Sub_Widget.JS · 新增成功
 - 原始 res/source/IBL3ND/js/TestFlight.js · 新增成功
@@ -284,8 +323,10 @@
 - 处理 res/parsed/MaYIHEI/config/nodecheck.lpx · 新增成功
 - 原始 res/source/MaYIHEI/config/paperclip-checkin.lpx · 新增成功
 - 处理 res/parsed/MaYIHEI/config/paperclip-checkin.lpx · 新增成功
-- 原始 res/source/MaYIHEI/config/paperclip-cookie.lpx · 新增成功
-- 处理 res/parsed/MaYIHEI/config/paperclip-cookie.lpx · 新增成功
+- 原始 res/source/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/app/agentrouter/agentrouter.lpx · 新增成功
+- 处理 res/parsed/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/app/agentrouter/agentrouter.lpx · 新增成功
+- 原始 res/source/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/app/sgcc/sgcc.lpx · 新增成功
+- 处理 res/parsed/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/app/sgcc/sgcc.lpx · 新增成功
 - 原始 res/source/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/agentrouter/agentrouter.lpx · 新增成功
 - 处理 res/parsed/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/agentrouter/agentrouter.lpx · 新增成功
 - 原始 res/source/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/sgcc/sgcc.lpx · 新增成功
@@ -302,10 +343,6 @@
 - 处理 res/parsed/MaYIHEI/js/bibisheng.js · 新增成功
 - 原始 res/source/MaYIHEI/js/camscanner.cookie.js · 新增成功
 - 处理 res/parsed/MaYIHEI/js/camscanner.cookie.js · 新增成功
-- 原始 res/source/MaYIHEI/js/camscanner.js · 新增成功
-- 处理 res/parsed/MaYIHEI/js/camscanner.js · 新增成功
-- 原始 res/source/MaYIHEI/js/casetify.js · 新增成功
-- 处理 res/parsed/MaYIHEI/js/casetify.js · 新增成功
 - 原始 res/source/MaYIHEI/js/cmcc.data.js · 新增成功
 - 处理 res/parsed/MaYIHEI/js/cmcc.data.js · 新增成功
 - 原始 res/source/MaYIHEI/js/cmcc.js · 新增成功
@@ -324,8 +361,6 @@
 - 处理 res/parsed/MaYIHEI/js/huisheng.cookie.js · 新增成功
 - 原始 res/source/MaYIHEI/js/huisheng.js · 新增成功
 - 处理 res/parsed/MaYIHEI/js/huisheng.js · 新增成功
-- 原始 res/source/MaYIHEI/js/ipquality-quick.js · 新增成功
-- 处理 res/parsed/MaYIHEI/js/ipquality-quick.js · 新增成功
 - 原始 res/source/MaYIHEI/js/ipquality-speed.js · 新增成功
 - 处理 res/parsed/MaYIHEI/js/ipquality-speed.js · 新增成功
 - 原始 res/source/MaYIHEI/js/ipquality-web-module.js · 新增成功
@@ -390,8 +425,6 @@
 - 处理 res/parsed/MaYIHEI/js/tenvideo.js · 新增成功
 - 原始 res/source/MaYIHEI/js/tingtingfm.js · 新增成功
 - 处理 res/parsed/MaYIHEI/js/tingtingfm.js · 新增成功
-- 原始 res/source/MaYIHEI/js/topsports.js · 新增成功
-- 处理 res/parsed/MaYIHEI/js/topsports.js · 新增成功
 - 原始 res/source/MaYIHEI/js/tuhu.js · 新增成功
 - 处理 res/parsed/MaYIHEI/js/tuhu.js · 新增成功
 - 原始 res/source/MaYIHEI/js/wanda.cookie.js · 新增成功
@@ -404,8 +437,6 @@
 - 处理 res/parsed/MaYIHEI/js/weibotalk.cookie.js · 新增成功
 - 原始 res/source/MaYIHEI/js/weibotalk.js · 新增成功
 - 处理 res/parsed/MaYIHEI/js/weibotalk.js · 新增成功
-- 原始 res/source/MaYIHEI/js/wps.cookie.js · 新增成功
-- 处理 res/parsed/MaYIHEI/js/wps.cookie.js · 新增成功
 - 原始 res/source/MaYIHEI/js/wps.js · 新增成功
 - 处理 res/parsed/MaYIHEI/js/wps.js · 新增成功
 - 原始 res/source/MaYIHEI/js/youpin.js · 新增成功
@@ -456,8 +487,6 @@
 - 处理 res/parsed/Peng-YM/config/running-mode.plugin · 新增成功
 - 原始 res/source/Peng-YM/js/github-private-repo.js · 新增成功
 - 处理 res/parsed/Peng-YM/js/github-private-repo.js · 新增成功
-- 原始 res/source/Roddy-D/config/ddg_ua_change.lpx · 新增成功
-- 处理 res/parsed/Roddy-D/config/ddg_ua_change.lpx · 新增成功
 - 原始 res/source/Roddy-D/config/iptest.lpx · 新增成功
 - 处理 res/parsed/Roddy-D/config/iptest.lpx · 新增成功
 - 原始 res/source/Roddy-D/config/nodetcpcheck.lpx · 新增成功
@@ -470,8 +499,6 @@
 - 处理 res/parsed/Roddy-D/js/iptest.js · 新增成功
 - 原始 res/source/Roddy-D/js/nodetcpcheck.js · 新增成功
 - 处理 res/parsed/Roddy-D/js/nodetcpcheck.js · 新增成功
-- 原始 res/source/Roddy-D/js/nscheckin.js · 新增成功
-- 处理 res/parsed/Roddy-D/js/nscheckin.js · 新增成功
 - 原始 res/source/Roddy-D/js/uachange.js · 新增成功
 - 处理 res/parsed/Roddy-D/js/uachange.js · 新增成功
 - 原始 res/source/Roddy-D/js/v2ex.js · 新增成功
@@ -538,8 +565,6 @@
 - 处理 res/parsed/Script-Hub/config/script-hub.egern.yaml · 新增成功
 - 原始 res/source/Script-Hub/config/script-hub.loon.plugin · 新增成功
 - 处理 res/parsed/Script-Hub/config/script-hub.loon.plugin · 新增成功
-- 原始 res/source/Script-Hub/config/script-hub.qx.conf · 新增成功
-- 处理 res/parsed/Script-Hub/config/script-hub.qx.conf · 新增成功
 - 原始 res/source/Script-Hub/config/script-hub.rocket.module · 新增成功
 - 处理 res/parsed/Script-Hub/config/script-hub.rocket.module · 新增成功
 - 原始 res/source/Script-Hub/config/script-hub.stash.stoverride · 新增成功
@@ -588,6 +613,10 @@
 - 处理 res/parsed/VirgilClyne/config/BiliBili.Redirect.stoverride · 新增成功
 - 原始 res/source/VirgilClyne/config/BiliBili.Redirect.yaml · 新增成功
 - 处理 res/parsed/VirgilClyne/config/BiliBili.Redirect.yaml · 新增成功
+- 原始 res/source/VirgilClyne/config/BiliBili.Roaming.beta.sgmodule · 新增成功
+- 处理 res/parsed/VirgilClyne/config/BiliBili.Roaming.beta.sgmodule · 新增成功
+- 原始 res/source/VirgilClyne/config/Biliverse.Enhanced.PreferencePanes.json · 新增成功
+- 处理 res/parsed/VirgilClyne/config/Biliverse.Enhanced.PreferencePanes.json · 新增成功
 - 原始 res/source/VirgilClyne/config/Biliverse.Enhanced.plugin · 新增成功
 - 处理 res/parsed/VirgilClyne/config/Biliverse.Enhanced.plugin · 新增成功
 - 原始 res/source/VirgilClyne/config/Biliverse.Enhanced.sgmodule · 新增成功
@@ -660,6 +689,8 @@
 - 处理 res/parsed/VirgilClyne/config/iRingo.WeatherKit.Rewrite.stoverride · 新增成功
 - 原始 res/source/VirgilClyne/config/iRingo.WeatherKit.Rewrite.yaml · 新增成功
 - 处理 res/parsed/VirgilClyne/config/iRingo.WeatherKit.Rewrite.yaml · 新增成功
+- 原始 res/source/VirgilClyne/js/BiliBili.Roaming.request.beta.js · 新增成功
+- 处理 res/parsed/VirgilClyne/js/BiliBili.Roaming.request.beta.js · 新增成功
 - 原始 res/source/VirgilClyne/js/github.com/Biliverse/ADBlock/releases/latest/download/config.bundle.js · 新增成功
 - 处理 res/parsed/VirgilClyne/js/github.com/Biliverse/ADBlock/releases/latest/download/config.bundle.js · 新增成功
 - 原始 res/source/VirgilClyne/js/github.com/Biliverse/ADBlock/releases/latest/download/request.bundle.js · 新增成功
@@ -706,8 +737,6 @@
 - 处理 res/parsed/ZenmoFeiShi/config/HP.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/Keep.snippet · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/config/Keep.snippet · 新增成功
-- 原始 res/source/ZenmoFeiShi/config/KuAn.snippet · 新增成功
-- 处理 res/parsed/ZenmoFeiShi/config/KuAn.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/MT.snippet · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/config/MT.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/Pinduoduo.snippet · 新增成功
@@ -720,8 +749,6 @@
 - 处理 res/parsed/ZenmoFeiShi/config/Soul.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/T3.snippet · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/config/T3.snippet · 新增成功
-- 原始 res/source/ZenmoFeiShi/config/TB.snippet · 新增成功
-- 处理 res/parsed/ZenmoFeiShi/config/TB.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/TH.snippet · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/config/TH.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/TilingSales_ad_remove.snippet · 新增成功
@@ -734,10 +761,6 @@
 - 处理 res/parsed/ZenmoFeiShi/config/WxPureDominion.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/Youtube.snippet · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/config/Youtube.snippet · 新增成功
-- 原始 res/source/ZenmoFeiShi/config/bili_view_ad_rewrite.snippet · 新增成功
-- 处理 res/parsed/ZenmoFeiShi/config/bili_view_ad_rewrite.snippet · 新增成功
-- 原始 res/source/ZenmoFeiShi/config/cmcc-sign.snippet · 新增成功
-- 处理 res/parsed/ZenmoFeiShi/config/cmcc-sign.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/guoquan.snippet · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/config/guoquan.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/helloobike.snippet · 新增成功
@@ -754,8 +777,6 @@
 - 处理 res/parsed/ZenmoFeiShi/config/mgtv_vip.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/midea.snippet · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/config/midea.snippet · 新增成功
-- 原始 res/source/ZenmoFeiShi/config/migu_vip_share.snippet · 新增成功
-- 处理 res/parsed/ZenmoFeiShi/config/migu_vip_share.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/nio.snippet · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/config/nio.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/config/pdddk.snippet · 新增成功
@@ -782,8 +803,6 @@
 - 处理 res/parsed/ZenmoFeiShi/config/ymxk.snippet · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/BPZJ.js · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/js/BPZJ.js · 新增成功
-- 原始 res/source/ZenmoFeiShi/js/CalShot.js · 新增成功
-- 处理 res/parsed/ZenmoFeiShi/js/CalShot.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/GQSH.js · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/js/GQSH.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/LKXDYF.js · 新增成功
@@ -810,8 +829,6 @@
 - 处理 res/parsed/ZenmoFeiShi/js/TilingSales_getNav.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/Txvideoad.js · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/js/Txvideoad.js · 新增成功
-- 原始 res/source/ZenmoFeiShi/js/XXCD.js · 新增成功
-- 处理 res/parsed/ZenmoFeiShi/js/XXCD.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/bili_view_ad.js · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/js/bili_view_ad.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/cmcc_sign.js · 新增成功
@@ -834,16 +851,12 @@
 - 处理 res/parsed/ZenmoFeiShi/js/midea.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/migu_vip.js · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/js/migu_vip.js · 新增成功
-- 原始 res/source/ZenmoFeiShi/js/mixc_signin.js · 新增成功
-- 处理 res/parsed/ZenmoFeiShi/js/mixc_signin.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/pdddk.js · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/js/pdddk.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/pingme.js · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/js/pingme.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/qqmusic.js · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/js/qqmusic.js · 新增成功
-- 原始 res/source/ZenmoFeiShi/js/t3.js · 新增成功
-- 处理 res/parsed/ZenmoFeiShi/js/t3.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/txsports-ad-clean.js · 新增成功
 - 处理 res/parsed/ZenmoFeiShi/js/txsports-ad-clean.js · 新增成功
 - 原始 res/source/ZenmoFeiShi/js/wetalk.js · 新增成功
@@ -884,8 +897,6 @@
 - 处理 res/parsed/app2smile/config/qidian.conf · 新增成功
 - 原始 res/source/app2smile/config/qidian.plugin · 新增成功
 - 处理 res/parsed/app2smile/config/qidian.plugin · 新增成功
-- 原始 res/source/app2smile/config/qidian.sgmodule · 新增成功
-- 处理 res/parsed/app2smile/config/qidian.sgmodule · 新增成功
 - 原始 res/source/app2smile/config/qqnews.plugin · 新增成功
 - 处理 res/parsed/app2smile/config/qqnews.plugin · 新增成功
 - 原始 res/source/app2smile/config/qqnews.sgmodule · 新增成功
@@ -952,8 +963,6 @@
 - 处理 res/parsed/app2smile/js/zhihu.js · 新增成功
 - 原始 res/source/blackmatrix7/config/Advertising.conf · 新增成功
 - 处理 res/parsed/blackmatrix7/config/Advertising.conf · 新增成功
-- 原始 res/source/blackmatrix7/config/Advertising.plugin · 新增成功
-- 处理 res/parsed/blackmatrix7/config/Advertising.plugin · 新增成功
 - 原始 res/source/blackmatrix7/config/AdvertisingLite.conf · 新增成功
 - 处理 res/parsed/blackmatrix7/config/AdvertisingLite.conf · 新增成功
 - 原始 res/source/blackmatrix7/config/AdvertisingLite.list · 新增成功
@@ -998,8 +1007,6 @@
 - 处理 res/parsed/blackmatrix7/config/Redirect.plugin · 新增成功
 - 原始 res/source/blackmatrix7/config/SafeRedirect.conf · 新增成功
 - 处理 res/parsed/blackmatrix7/config/SafeRedirect.conf · 新增成功
-- 原始 res/source/blackmatrix7/config/SafeRedirect.plugin · 新增成功
-- 处理 res/parsed/blackmatrix7/config/SafeRedirect.plugin · 新增成功
 - 原始 res/source/blackmatrix7/config/Upgrade.conf · 新增成功
 - 处理 res/parsed/blackmatrix7/config/Upgrade.conf · 新增成功
 - 原始 res/source/blackmatrix7/config/Upgrade.plugin · 新增成功
@@ -1104,14 +1111,16 @@
 - 处理 res/parsed/chavyleung/config/boxjs.rewrite.loon.tf.plugin · 新增成功
 - 原始 res/source/chavyleung/config/boxjs.rewrite.quanx.conf · 新增成功
 - 处理 res/parsed/chavyleung/config/boxjs.rewrite.quanx.conf · 新增成功
+- 原始 res/source/chavyleung/config/boxjs.rewrite.quanx.tf.conf · 新增成功
+- 处理 res/parsed/chavyleung/config/boxjs.rewrite.quanx.tf.conf · 新增成功
 - 原始 res/source/chavyleung/config/boxjs.rewrite.surge.sgmodule · 新增成功
 - 处理 res/parsed/chavyleung/config/boxjs.rewrite.surge.sgmodule · 新增成功
+- 原始 res/source/chavyleung/config/boxjs.rewrite.surge.tf.sgmodule · 新增成功
+- 处理 res/parsed/chavyleung/config/boxjs.rewrite.surge.tf.sgmodule · 新增成功
 - 原始 res/source/chavyleung/config/emby.sgmodule · 新增成功
 - 处理 res/parsed/chavyleung/config/emby.sgmodule · 新增成功
 - 原始 res/source/chavyleung/config/jd.618.cookie.sgmodule · 新增成功
 - 处理 res/parsed/chavyleung/config/jd.618.cookie.sgmodule · 新增成功
-- 原始 res/source/chavyleung/config/jd.618.sgmodule · 新增成功
-- 处理 res/parsed/chavyleung/config/jd.618.sgmodule · 新增成功
 - 原始 res/source/chavyleung/config/surge.cookies.sgmodule · 新增成功
 - 处理 res/parsed/chavyleung/config/surge.cookies.sgmodule · 新增成功
 - 原始 res/source/chavyleung/config/surge.tasks.sgmodule · 新增成功
@@ -1134,8 +1143,6 @@
 - 处理 res/parsed/chavyleung/js/10086.cookie.js · 新增成功
 - 原始 res/source/chavyleung/js/10086.fee.cookie.js · 新增成功
 - 处理 res/parsed/chavyleung/js/10086.fee.cookie.js · 新增成功
-- 原始 res/source/chavyleung/js/10086.fee.js · 新增成功
-- 处理 res/parsed/chavyleung/js/10086.fee.js · 新增成功
 - 原始 res/source/chavyleung/js/10086.js · 新增成功
 - 处理 res/parsed/chavyleung/js/10086.js · 新增成功
 - 原始 res/source/chavyleung/js/Env.js · 新增成功
@@ -1174,8 +1181,6 @@
 - 处理 res/parsed/chavyleung/js/boxjs.revert.usercfgs.debugger.js · 新增成功
 - 原始 res/source/chavyleung/js/boxjs.revert.usercfgs.favapps.js · 新增成功
 - 处理 res/parsed/chavyleung/js/boxjs.revert.usercfgs.favapps.js · 新增成功
-- 原始 res/source/chavyleung/js/boxjs.revert.usercfgs.httpbackend.js · 新增成功
-- 处理 res/parsed/chavyleung/js/boxjs.revert.usercfgs.httpbackend.js · 新增成功
 - 原始 res/source/chavyleung/js/boxjs.revert.usercfgs.js · 新增成功
 - 处理 res/parsed/chavyleung/js/boxjs.revert.usercfgs.js · 新增成功
 - 原始 res/source/chavyleung/js/boxjs.revert.usercfgs.sessions.js · 新增成功
@@ -1184,6 +1189,8 @@
 - 处理 res/parsed/chavyleung/js/bubei.js · 新增成功
 - 原始 res/source/chavyleung/js/chavy.box.js · 新增成功
 - 处理 res/parsed/chavyleung/js/chavy.box.js · 新增成功
+- 原始 res/source/chavyleung/js/chavy.boxjs.js · 新增成功
+- 处理 res/parsed/chavyleung/js/chavy.boxjs.js · 新增成功
 - 原始 res/source/chavyleung/js/chavy.js · 新增成功
 - 处理 res/parsed/chavyleung/js/chavy.js · 新增成功
 - 原始 res/source/chavyleung/js/citybox.cookie.js · 新增成功
@@ -1194,8 +1201,6 @@
 - 处理 res/parsed/chavyleung/js/csdn.cookie.js · 新增成功
 - 原始 res/source/chavyleung/js/csdn.js · 新增成功
 - 处理 res/parsed/chavyleung/js/csdn.js · 新增成功
-- 原始 res/source/chavyleung/js/dbsj.cookie.js · 新增成功
-- 处理 res/parsed/chavyleung/js/dbsj.cookie.js · 新增成功
 - 原始 res/source/chavyleung/js/dbsj.js · 新增成功
 - 处理 res/parsed/chavyleung/js/dbsj.js · 新增成功
 - 原始 res/source/chavyleung/js/dongqiudi.cookie.js · 新增成功
@@ -1226,12 +1231,8 @@
 - 处理 res/parsed/chavyleung/js/fenqile.js · 新增成功
 - 原始 res/source/chavyleung/js/flyertea.cookie.js · 新增成功
 - 处理 res/parsed/chavyleung/js/flyertea.cookie.js · 新增成功
-- 原始 res/source/chavyleung/js/flyertea.js · 新增成功
-- 处理 res/parsed/chavyleung/js/flyertea.js · 新增成功
 - 原始 res/source/chavyleung/js/follow.js · 新增成功
 - 处理 res/parsed/chavyleung/js/follow.js · 新增成功
-- 原始 res/source/chavyleung/js/gdoil.cookie.js · 新增成功
-- 处理 res/parsed/chavyleung/js/gdoil.cookie.js · 新增成功
 - 原始 res/source/chavyleung/js/gdoil.js · 新增成功
 - 处理 res/parsed/chavyleung/js/gdoil.js · 新增成功
 - 原始 res/source/chavyleung/js/hdl.js · 新增成功
@@ -1242,10 +1243,10 @@
 - 处理 res/parsed/chavyleung/js/hycan.cookie.js · 新增成功
 - 原始 res/source/chavyleung/js/hycan.js · 新增成功
 - 处理 res/parsed/chavyleung/js/hycan.js · 新增成功
-- 原始 res/source/chavyleung/js/ithome.cookie.js · 新增成功
-- 处理 res/parsed/chavyleung/js/ithome.cookie.js · 新增成功
 - 原始 res/source/chavyleung/js/ithome.js · 新增成功
 - 处理 res/parsed/chavyleung/js/ithome.js · 新增成功
+- 原始 res/source/chavyleung/js/jd.618.adapt.js · 新增成功
+- 处理 res/parsed/chavyleung/js/jd.618.adapt.js · 新增成功
 - 原始 res/source/chavyleung/js/jd.618.boom.js · 新增成功
 - 处理 res/parsed/chavyleung/js/jd.618.boom.js · 新增成功
 - 原始 res/source/chavyleung/js/jd.618.cookie.js · 新增成功
@@ -1320,6 +1321,8 @@
 - 处理 res/parsed/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/neteasemusic/quanx/neteasemusic.js · 新增成功
 - 原始 res/source/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/quanx/smzdm.cookie.js · 新增成功
 - 处理 res/parsed/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/quanx/smzdm.cookie.js · 新增成功
+- 原始 res/source/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/quanx/smzdm.js · 新增成功
+- 处理 res/parsed/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/quanx/smzdm.js · 新增成功
 - 原始 res/source/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/smzdm.cookie.js · 新增成功
 - 处理 res/parsed/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/smzdm.cookie.js · 新增成功
 - 原始 res/source/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/smzdm.js · 新增成功
@@ -1418,18 +1421,12 @@
 - 处理 res/parsed/ddgksf2013/config/BiliBiliComicsAds.conf · 新增成功
 - 原始 res/source/ddgksf2013/config/Bilibili_CC.conf · 新增成功
 - 处理 res/parsed/ddgksf2013/config/Bilibili_CC.conf · 新增成功
-- 原始 res/source/ddgksf2013/config/BingSimplify.conf · 新增成功
-- 处理 res/parsed/ddgksf2013/config/BingSimplify.conf · 新增成功
 - 原始 res/source/ddgksf2013/config/CaiYunAds.conf · 新增成功
 - 处理 res/parsed/ddgksf2013/config/CaiYunAds.conf · 新增成功
 - 原始 res/source/ddgksf2013/config/CainiaoAds.conf · 新增成功
 - 处理 res/parsed/ddgksf2013/config/CainiaoAds.conf · 新增成功
-- 原始 res/source/ddgksf2013/config/CheLaiLeAds.conf · 新增成功
-- 处理 res/parsed/ddgksf2013/config/CheLaiLeAds.conf · 新增成功
 - 原始 res/source/ddgksf2013/config/ChinaMobileAds.conf · 新增成功
 - 处理 res/parsed/ddgksf2013/config/ChinaMobileAds.conf · 新增成功
-- 原始 res/source/ddgksf2013/config/ChinaUnicomAds.conf · 新增成功
-- 处理 res/parsed/ddgksf2013/config/ChinaUnicomAds.conf · 新增成功
 - 原始 res/source/ddgksf2013/config/Douban.conf · 新增成功
 - 处理 res/parsed/ddgksf2013/config/Douban.conf · 新增成功
 - 原始 res/source/ddgksf2013/config/EmbyPlugin.conf · 新增成功
@@ -1480,8 +1477,6 @@
 - 处理 res/parsed/ddgksf2013/config/XiaoHongShuAds.conf · 新增成功
 - 原始 res/source/ddgksf2013/config/XiaoYuZhouAds.conf · 新增成功
 - 处理 res/parsed/ddgksf2013/config/XiaoYuZhouAds.conf · 新增成功
-- 原始 res/source/ddgksf2013/config/Ximalaya.conf · 新增成功
-- 处理 res/parsed/ddgksf2013/config/Ximalaya.conf · 新增成功
 - 原始 res/source/ddgksf2013/config/YoutubeAds.conf · 新增成功
 - 处理 res/parsed/ddgksf2013/config/YoutubeAds.conf · 新增成功
 - 原始 res/source/ddgksf2013/config/response.json · 新增成功
@@ -1494,8 +1489,6 @@
 - 处理 res/parsed/ddgksf2013/js/123pan.js · 新增成功
 - 原始 res/source/ddgksf2013/js/18comic.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/18comic.js · 新增成功
-- 原始 res/source/ddgksf2013/js/555.js · 新增成功
-- 处理 res/parsed/ddgksf2013/js/555.js · 新增成功
 - 原始 res/source/ddgksf2013/js/555Ad.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/555Ad.js · 新增成功
 - 原始 res/source/ddgksf2013/js/60a.js · 新增成功
@@ -1508,8 +1501,6 @@
 - 处理 res/parsed/ddgksf2013/js/Olympic2024.js · 新增成功
 - 原始 res/source/ddgksf2013/js/abchina.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/abchina.js · 新增成功
-- 原始 res/source/ddgksf2013/js/adguard.js · 新增成功
-- 处理 res/parsed/ddgksf2013/js/adguard.js · 新增成功
 - 原始 res/source/ddgksf2013/js/agentrouter_checkin.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/agentrouter_checkin.js · 新增成功
 - 原始 res/source/ddgksf2013/js/ahfs.js · 新增成功
@@ -1532,8 +1523,6 @@
 - 处理 res/parsed/ddgksf2013/js/bdys.js · 新增成功
 - 原始 res/source/ddgksf2013/js/bilibili.ads.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/bilibili.ads.js · 新增成功
-- 原始 res/source/ddgksf2013/js/bilibili_cc.js · 新增成功
-- 处理 res/parsed/ddgksf2013/js/bilibili_cc.js · 新增成功
 - 原始 res/source/ddgksf2013/js/bilibili_space_10.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/bilibili_space_10.js · 新增成功
 - 原始 res/source/ddgksf2013/js/bilibili_startup_direct.js · 新增成功
@@ -1542,8 +1531,6 @@
 - 处理 res/parsed/ddgksf2013/js/bilibili_switch.js · 新增成功
 - 原始 res/source/ddgksf2013/js/bilibili_tmp.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/bilibili_tmp.js · 新增成功
-- 原始 res/source/ddgksf2013/js/bimi.js · 新增成功
-- 处理 res/parsed/ddgksf2013/js/bimi.js · 新增成功
 - 原始 res/source/ddgksf2013/js/bing.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/bing.js · 新增成功
 - 原始 res/source/ddgksf2013/js/block100.js · 新增成功
@@ -1580,12 +1567,8 @@
 - 处理 res/parsed/ddgksf2013/js/cupbox.js · 新增成功
 - 原始 res/source/ddgksf2013/js/ddgksf2013.top/scripts/weibo_json.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/ddgksf2013.top/scripts/weibo_json.js · 新增成功
-- 原始 res/source/ddgksf2013/js/ddys.js · 新增成功
-- 处理 res/parsed/ddgksf2013/js/ddys.js · 新增成功
 - 原始 res/source/ddgksf2013/js/debao.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/debao.js · 新增成功
-- 原始 res/source/ddgksf2013/js/deleteAeapi.js · 新增成功
-- 处理 res/parsed/ddgksf2013/js/deleteAeapi.js · 新增成功
 - 原始 res/source/ddgksf2013/js/deleteHeader.js · 新增成功
 - 处理 res/parsed/ddgksf2013/js/deleteHeader.js · 新增成功
 - 原始 res/source/ddgksf2013/js/demo.js · 新增成功
@@ -1718,8 +1701,6 @@
 - 处理 res/parsed/fmz200/config/AI.list · 新增成功
 - 原始 res/source/fmz200/config/Auto_Join_TF.plugin · 新增成功
 - 处理 res/parsed/fmz200/config/Auto_Join_TF.plugin · 新增成功
-- 原始 res/source/fmz200/config/Block_HTTPDNS.plugin · 新增成功
-- 处理 res/parsed/fmz200/config/Block_HTTPDNS.plugin · 新增成功
 - 原始 res/source/fmz200/config/WeChatMiniAds.plugin · 新增成功
 - 处理 res/parsed/fmz200/config/WeChatMiniAds.plugin · 新增成功
 - 原始 res/source/fmz200/config/WeiBo.snippet · 新增成功
@@ -1798,8 +1779,6 @@
 - 处理 res/parsed/gholts/js/transport.js · 新增成功
 - 原始 res/source/gholts/js/ump.js · 新增成功
 - 处理 res/parsed/gholts/js/ump.js · 新增成功
-- 原始 res/source/kelee/config/Amap_remove_ads.lpx · 新增成功
-- 处理 res/parsed/kelee/config/Amap_remove_ads.lpx · 新增成功
 - 原始 res/source/kelee/config/Block_HTTPDNS.lpx · 新增成功
 - 处理 res/parsed/kelee/config/Block_HTTPDNS.lpx · 新增成功
 - 原始 res/source/kelee/config/Weibo_remove_ads.lpx · 新增成功
