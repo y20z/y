@@ -1,13 +1,13 @@
 # 规则处理报告
 
-> 更新时间：2026-12-27 06:59:14（北京时间）
+> 更新时间：2026-12-27 07:53:53（北京时间）
 
 ## 数据源
 
 | <small>来源</small> | <small>类&#8288;型</small> | <small>状态</small> | <small>保留<br>规则</small> | <small>关注<br>项</small> |
 |:---:|:---:|:---:|:---:|:---:|
 | <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>124</small> | <small>0</small> |
-| <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>99</small> | <small>0</small> |
+| <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>98</small> | <small>0</small> |
 | <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35872</small> | <small>0</small> |
 | <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1371</small> | <small>279</small> |
 | <small>TELEGRAM</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>14</small> | <small>0</small> |
@@ -358,7 +358,7 @@
 
 ## 规则冲突
 
-共 **3540 项**
+共 **3541 项**
 
 ### proxy
 
@@ -366,9 +366,10 @@
 |---|---:|
 | 远程规则覆盖 | 298 |
 | 远程规则重复 | 2661 |
+| 完全重复 | 1 |
 | 白名单未生效 | 31 |
 
-**proxy · 明细（2990 项）**
+**proxy · 明细（2991 项）**
 
 **远程规则覆盖 · 298 项**
 
@@ -3344,6 +3345,10 @@
 <p>DOMAIN-SUFFIX,zhangtianliang.com → DOMAIN-SUFFIX,zhangtianliang.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 </details></li>
 </ul>
+
+**完全重复 · 1 项**
+
+<p>DOMAIN-SUFFIX,akamai.net → DOMAIN-SUFFIX,akamai.net（自定义 ↔ 远程；来源：# 其他规则 ↔ greatfire）；该自定义规则已从输出中移除，请到对应的自定义输入文件中手动删除</p>
 
 **白名单未生效 · 31 项**
 
