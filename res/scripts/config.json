@@ -8,7 +8,7 @@
       "key": "ke",
       "ua": "Loon/855 CFNetwork/3826.500.131 Darwin/24.5.0",
       "files": {
-        "https://kelee.one/Resource/JavaScript/Weibo/Weibo_remove_ads.js": "js/Weibo_remove_ads.js",
+        "https://hub.kelee.one/js/Weibo/Weibo_remove_ads.js": "js/Weibo_remove_ads.js",
         "https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_response_kokoryh.js": "js/Bilibili_proto_response_kokoryh.js",
         "https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_request_kokoryh.js": "js/Bilibili_proto_request_kokoryh.js",
         "https://kelee.one/Resource/JavaScript/IThome/IThome_remove_ads.js": "js/IThome_remove_ads.js",
