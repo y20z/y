@@ -1,9 +1,9 @@
-生成时间：2026-12-26 23:36:52（北京时间 UTC+8）
+生成时间：2026-12-27 00:51:00（北京时间 UTC+8）
 
 ## 统计
 
-目录 24 · 资源 966 · 插件 205 · 脚本 542 · 其他 219
-新增 966 · 更新 0 · 删除 0 · 无变化 0
+目录 24 · 资源 955 · 插件 201 · 脚本 538 · 其他 216
+新增 955 · 更新 0 · 删除 0 · 无变化 0
 下载失败 0 · 写入失败 0 · 格式化失败 0 · 上游空文件 0
 
 ## 异常
@@ -56,8 +56,6 @@
 - 处理 res/parsed/Biliverse/config/Biliverse.Enhanced.PreferencePanes.json · 新增成功
 - 原始 res/source/Biliverse/config/raw.githubusercontent.com/Biliverse/Enhanced/main/unreleased/database/Default.json · 新增成功
 - 处理 res/parsed/Biliverse/config/raw.githubusercontent.com/Biliverse/Enhanced/main/unreleased/database/Default.json · 新增成功
-- 原始 res/source/Biliverse/config/raw.githubusercontent.com/Biliverse/Global/main/unreleased/database/Default.json · 新增成功
-- 处理 res/parsed/Biliverse/config/raw.githubusercontent.com/Biliverse/Global/main/unreleased/database/Default.json · 新增成功
 - 原始 res/source/Biliverse/js/BiliBili.Roaming.request.beta.js · 新增成功
 - 处理 res/parsed/Biliverse/js/BiliBili.Roaming.request.beta.js · 新增成功
 - 原始 res/source/Biliverse/js/BiliIntl.Enhanced.response.beta.js · 新增成功
@@ -100,8 +98,8 @@
 - 处理 res/parsed/Hey-sayiwanna/config/WeiboPure.qx.conf · 新增成功
 - 原始 res/source/Hey-sayiwanna/config/WeiboPure.sgmodule · 新增成功
 - 处理 res/parsed/Hey-sayiwanna/config/WeiboPure.sgmodule · 新增成功
-- 原始 res/source/Hey-sayiwanna/js/AmapPure.v7.js · 新增成功
-- 处理 res/parsed/Hey-sayiwanna/js/AmapPure.v7.js · 新增成功
+- 原始 res/source/Hey-sayiwanna/js/AmapPure.v8.js · 新增成功
+- 处理 res/parsed/Hey-sayiwanna/js/AmapPure.v8.js · 新增成功
 - 原始 res/source/Hey-sayiwanna/js/AppleNewsBilingual.v4.js · 新增成功
 - 处理 res/parsed/Hey-sayiwanna/js/AppleNewsBilingual.v4.js · 新增成功
 - 原始 res/source/Hey-sayiwanna/js/ChinaMobilePure.v1.js · 新增成功
@@ -118,8 +116,8 @@
 - 处理 res/parsed/Hey-sayiwanna/js/Txvideoad.surge.v1.35.js · 新增成功
 - 原始 res/source/Hey-sayiwanna/js/WeiboPure.v28.js · 新增成功
 - 处理 res/parsed/Hey-sayiwanna/js/WeiboPure.v28.js · 新增成功
-- 原始 res/source/Hey-sayiwanna/js/XianyuPure.v9.js · 新增成功
-- 处理 res/parsed/Hey-sayiwanna/js/XianyuPure.v9.js · 新增成功
+- 原始 res/source/Hey-sayiwanna/js/XianyuPure.v10.js · 新增成功
+- 处理 res/parsed/Hey-sayiwanna/js/XianyuPure.v10.js · 新增成功
 - 原始 res/source/IBL3ND/config/CN_Cal.yaml · 新增成功
 - 处理 res/parsed/IBL3ND/config/CN_Cal.yaml · 新增成功
 - 原始 res/source/IBL3ND/config/CSG_Widget.yaml · 新增成功
@@ -288,10 +286,6 @@
 - 处理 res/parsed/MaYIHEI/config/paperclip-checkin.lpx · 新增成功
 - 原始 res/source/MaYIHEI/config/paperclip-cookie.lpx · 新增成功
 - 处理 res/parsed/MaYIHEI/config/paperclip-cookie.lpx · 新增成功
-- 原始 res/source/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/app/agentrouter/agentrouter.lpx · 新增成功
-- 处理 res/parsed/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/app/agentrouter/agentrouter.lpx · 新增成功
-- 原始 res/source/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/app/sgcc/sgcc.lpx · 新增成功
-- 处理 res/parsed/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/app/sgcc/sgcc.lpx · 新增成功
 - 原始 res/source/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/agentrouter/agentrouter.lpx · 新增成功
 - 处理 res/parsed/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/agentrouter/agentrouter.lpx · 新增成功
 - 原始 res/source/MaYIHEI/config/raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/sgcc/sgcc.lpx · 新增成功
@@ -594,10 +588,6 @@
 - 处理 res/parsed/VirgilClyne/config/BiliBili.Redirect.stoverride · 新增成功
 - 原始 res/source/VirgilClyne/config/BiliBili.Redirect.yaml · 新增成功
 - 处理 res/parsed/VirgilClyne/config/BiliBili.Redirect.yaml · 新增成功
-- 原始 res/source/VirgilClyne/config/BiliBili.Roaming.beta.sgmodule · 新增成功
-- 处理 res/parsed/VirgilClyne/config/BiliBili.Roaming.beta.sgmodule · 新增成功
-- 原始 res/source/VirgilClyne/config/Biliverse.Enhanced.PreferencePanes.json · 新增成功
-- 处理 res/parsed/VirgilClyne/config/Biliverse.Enhanced.PreferencePanes.json · 新增成功
 - 原始 res/source/VirgilClyne/config/Biliverse.Enhanced.plugin · 新增成功
 - 处理 res/parsed/VirgilClyne/config/Biliverse.Enhanced.plugin · 新增成功
 - 原始 res/source/VirgilClyne/config/Biliverse.Enhanced.sgmodule · 新增成功
@@ -670,8 +660,6 @@
 - 处理 res/parsed/VirgilClyne/config/iRingo.WeatherKit.Rewrite.stoverride · 新增成功
 - 原始 res/source/VirgilClyne/config/iRingo.WeatherKit.Rewrite.yaml · 新增成功
 - 处理 res/parsed/VirgilClyne/config/iRingo.WeatherKit.Rewrite.yaml · 新增成功
-- 原始 res/source/VirgilClyne/js/BiliBili.Roaming.request.beta.js · 新增成功
-- 处理 res/parsed/VirgilClyne/js/BiliBili.Roaming.request.beta.js · 新增成功
 - 原始 res/source/VirgilClyne/js/github.com/Biliverse/ADBlock/releases/latest/download/config.bundle.js · 新增成功
 - 处理 res/parsed/VirgilClyne/js/github.com/Biliverse/ADBlock/releases/latest/download/config.bundle.js · 新增成功
 - 原始 res/source/VirgilClyne/js/github.com/Biliverse/ADBlock/releases/latest/download/request.bundle.js · 新增成功
@@ -1116,12 +1104,8 @@
 - 处理 res/parsed/chavyleung/config/boxjs.rewrite.loon.tf.plugin · 新增成功
 - 原始 res/source/chavyleung/config/boxjs.rewrite.quanx.conf · 新增成功
 - 处理 res/parsed/chavyleung/config/boxjs.rewrite.quanx.conf · 新增成功
-- 原始 res/source/chavyleung/config/boxjs.rewrite.quanx.tf.conf · 新增成功
-- 处理 res/parsed/chavyleung/config/boxjs.rewrite.quanx.tf.conf · 新增成功
 - 原始 res/source/chavyleung/config/boxjs.rewrite.surge.sgmodule · 新增成功
 - 处理 res/parsed/chavyleung/config/boxjs.rewrite.surge.sgmodule · 新增成功
-- 原始 res/source/chavyleung/config/boxjs.rewrite.surge.tf.sgmodule · 新增成功
-- 处理 res/parsed/chavyleung/config/boxjs.rewrite.surge.tf.sgmodule · 新增成功
 - 原始 res/source/chavyleung/config/emby.sgmodule · 新增成功
 - 处理 res/parsed/chavyleung/config/emby.sgmodule · 新增成功
 - 原始 res/source/chavyleung/config/jd.618.cookie.sgmodule · 新增成功
@@ -1200,8 +1184,6 @@
 - 处理 res/parsed/chavyleung/js/bubei.js · 新增成功
 - 原始 res/source/chavyleung/js/chavy.box.js · 新增成功
 - 处理 res/parsed/chavyleung/js/chavy.box.js · 新增成功
-- 原始 res/source/chavyleung/js/chavy.boxjs.js · 新增成功
-- 处理 res/parsed/chavyleung/js/chavy.boxjs.js · 新增成功
 - 原始 res/source/chavyleung/js/chavy.js · 新增成功
 - 处理 res/parsed/chavyleung/js/chavy.js · 新增成功
 - 原始 res/source/chavyleung/js/citybox.cookie.js · 新增成功
@@ -1264,8 +1246,6 @@
 - 处理 res/parsed/chavyleung/js/ithome.cookie.js · 新增成功
 - 原始 res/source/chavyleung/js/ithome.js · 新增成功
 - 处理 res/parsed/chavyleung/js/ithome.js · 新增成功
-- 原始 res/source/chavyleung/js/jd.618.adapt.js · 新增成功
-- 处理 res/parsed/chavyleung/js/jd.618.adapt.js · 新增成功
 - 原始 res/source/chavyleung/js/jd.618.boom.js · 新增成功
 - 处理 res/parsed/chavyleung/js/jd.618.boom.js · 新增成功
 - 原始 res/source/chavyleung/js/jd.618.cookie.js · 新增成功
@@ -1340,8 +1320,6 @@
 - 处理 res/parsed/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/neteasemusic/quanx/neteasemusic.js · 新增成功
 - 原始 res/source/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/quanx/smzdm.cookie.js · 新增成功
 - 处理 res/parsed/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/quanx/smzdm.cookie.js · 新增成功
-- 原始 res/source/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/quanx/smzdm.js · 新增成功
-- 处理 res/parsed/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/quanx/smzdm.js · 新增成功
 - 原始 res/source/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/smzdm.cookie.js · 新增成功
 - 处理 res/parsed/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/smzdm.cookie.js · 新增成功
 - 原始 res/source/chavyleung/js/raw.githubusercontent.com/chavyleung/scripts/master/smzdm/smzdm.js · 新增成功
