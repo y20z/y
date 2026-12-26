@@ -73,7 +73,7 @@
         "https://ddgksf2013.top/rewrite/WeiboEnhanced.conf": "config/WeiboEnhanced.conf",
         "https://ddgksf2013.top/scripts/weibo_json.js": "js/ddgksf2013.top.weibo_json.js",
         "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/WeiboAds.conf": "config/WeiboAds.conf",
-        "https://raw.githubusercontent.com/ddgksf2013/Scripts/master/weibo_json.js": "js/raw.githubusercontent.com.weibo_json.js",
+        "https://raw.githubusercontent.com/ddgksf2013/Scripts/master/weibo_json.js": "js/Scripts.weibo_json.js",
         "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/Applet.conf": "config/Applet.conf",
         "https://raw.githubusercontent.com/ddgksf2013/Scripts/master/applet.js": "js/applet.js",
         "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/WeChat.conf": "config/WeChat.conf",
