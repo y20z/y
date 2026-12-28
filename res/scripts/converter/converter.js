@@ -349,8 +349,8 @@ function main() {
     const list = files.scan(sourceDir, config.extensions);
 
     if (!list.length) {
-      console.error("输入目录没有可转换的 .js 或 .txt 文件：" + sourceDir);
-      process.exitCode = 1;
+      report.write(config.report);
+      console.log("输入目录暂无可转换文件：" + sourceDir);
       return;
     }
 
