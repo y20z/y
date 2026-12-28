@@ -308,10 +308,10 @@ function RemoteRule(parser) {
         return unchanged;
       }
 
-      mapped.push(key + "=" + val);
+      mapped.push(key + "=" + parser.joinFields([val]));
     }
 
-    return { content: parser.joinFields(mapped), converted: true };
+    return { content: mapped.join(", "), converted: true };
   }
 
   return { convertLine };
