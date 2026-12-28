@@ -127,6 +127,8 @@ function Loon(parser) {
     const action = fields[2].toUpperCase();
     if (["DIRECT", "PROXY", "REJECT"].includes(action)) {
       fields[2] = action.toLowerCase();
+    } else {
+      report.warn("未确认的 Loon 策略名称：" + fields[2]);
     }
     return fields.join(", ");
   }
@@ -136,7 +138,6 @@ function Loon(parser) {
     let converted = 0;
     const lines = document.lines.map(item => {
       if (item.header && item.raw.trim().toLowerCase() === "[rule]") {
-        converted++;
         return "[filter_local]";
       }
 
@@ -150,7 +151,7 @@ function Loon(parser) {
       const fields = parser.parseRule(item.raw);
       if (!fields) return item.raw;
 
-      const result = convertRule(fields);
+      const result = convertRule(fields, report);
       if (!result) {
         report.warn("不支持或无法确认对应关系的 Loon 规则：" + item.raw.trim());
         return item.raw;
@@ -188,6 +189,8 @@ function QuanX(parser) {
     const action = fields[2].toLowerCase();
     if (["direct", "proxy", "reject"].includes(action)) {
       fields[2] = action.toUpperCase();
+    } else {
+      report.warn("未确认的 Quantumult X 策略名称：" + fields[2]);
     }
     return fields.join(", ");
   }
@@ -197,7 +200,6 @@ function QuanX(parser) {
     let converted = 0;
     const lines = document.lines.map(item => {
       if (item.header && item.raw.trim().toLowerCase() === "[filter_local]") {
-        converted++;
         return "[Rule]";
       }
 
@@ -251,6 +253,7 @@ function Report() {
   // 子模块：生成 Markdown 报告，保留每个文件的具体问题。
   function write(file) {
     const success = records.filter(item => item.status === "success").length;
+    const partial = records.filter(item => item.status === "partial").length;
     const skipped = records.filter(item => item.status === "skipped").length;
     const failed = records.filter(item => item.status === "error").length;
     const lines = [
@@ -258,6 +261,7 @@ function Report() {
       "",
       "- 文件总数：" + records.length,
       "- 成功：" + success,
+      "- 部分转换：" + partial,
       "- 跳过：" + skipped,
       "- 失败：" + failed,
       "",
@@ -277,6 +281,7 @@ function Report() {
     }
 
     fs.writeFileSync(file, lines.join("\n") + "\n", "utf8");
+    return failed > 0;
   }
 
   return { add, write };
@@ -301,6 +306,11 @@ function main() {
     const warnings = [];
 
     try {
+      if (path.extname(file).toLowerCase() === ".js") {
+        report.add(relative, "skipped", 0, ["JavaScript 脚本转换尚未实现，源文件未修改。"], "");
+        return;
+      }
+
       const result = converter.run(files.read(file), direction, {
         warn: message => warnings.push(message)
       });
@@ -346,11 +356,10 @@ function main() {
 
     for (const file of list) process(file, direction);
 
-    report.write(config.report);
-    const failed = 0;
+    const hasErrors = report.write(config.report);
     console.log("转换完成：共处理 " + list.length + " 个文件。");
     console.log("报告：" + path.relative(config.root, config.report));
-    if (failed) process.exitCode = 1;
+    if (hasErrors) process.exitCode = 1;
   }
 
   run();
