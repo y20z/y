@@ -353,7 +353,7 @@ function RemoteProxy(parser) {
         return unchanged;
       }
       url = fields[0];
-      options = fields.slice(1).join(",");
+      options = "";
     }
 
     let enabled = null;
