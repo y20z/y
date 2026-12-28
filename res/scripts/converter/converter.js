@@ -148,7 +148,7 @@ function Rewrite() {
     if (!value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//")) return item.raw;
 
     if (source === "loon" && item.section?.toLowerCase() === "rewrite") {
-      let match = value.match(/^(\S+)\s+(reject(?:-(?:200|img|dict|array))?)$/i);
+      let match = value.match(/^(\S+)\s+(reject-(?:200|img|dict|array))$/i);
       if (match) return match[1] + " url " + match[2].toLowerCase();
 
       match = value.match(/^(\S+)\s+(302|307)\s+(\S+)$/i);
@@ -159,7 +159,7 @@ function Rewrite() {
     }
 
     if (source === "quanx" && item.section?.toLowerCase() === "rewrite_local") {
-      let match = value.match(/^(\S+)\s+url\s+(reject(?:-(?:200|img|dict|array))?)$/i);
+      let match = value.match(/^(\S+)\s+url\s+(reject-(?:200|img|dict|array))$/i);
       if (match) return match[1] + " " + match[2].toLowerCase();
 
       match = value.match(/^(\S+)\s+url\s+(302|307)\s+(\S+)$/i);
@@ -201,8 +201,10 @@ function Loon(parser, rewrite) {
 
     if (fields.length > 3) return null;
 
+    if (fields[2].toLowerCase() === "reject") return null;
+
     fields[0] = type;
-    if (["direct", "proxy", "reject"].includes(fields[2].toLowerCase())) {
+    if (["direct", "proxy"].includes(fields[2].toLowerCase())) {
       fields[2] = fields[2].toLowerCase();
     }
     return parser.joinFields(fields);
@@ -289,8 +291,10 @@ function QuanX(parser, rewrite) {
 
     if (fields.length > 3) return null;
 
+    if (fields[2].toLowerCase() === "reject") return null;
+
     fields[0] = type;
-    if (["direct", "proxy", "reject"].includes(fields[2].toLowerCase())) {
+    if (["direct", "proxy"].includes(fields[2].toLowerCase())) {
       fields[2] = fields[2].toUpperCase();
     }
     return parser.joinFields(fields);
