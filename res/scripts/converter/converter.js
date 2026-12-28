@@ -119,7 +119,7 @@ function Loon(parser) {
   };
 
   // 子模块：转换规则类型和常见策略名称，其他字段保持原样。
-  function convertRule(fields) {
+  function convertRule(fields, report) {
     const type = ruleTypes[fields[0].toUpperCase()];
     if (!type) return null;
 
@@ -181,7 +181,7 @@ function QuanX(parser) {
   };
 
   // 子模块：转换规则类型和常见策略名称，其他字段保持原样。
-  function convertRule(fields) {
+  function convertRule(fields, report) {
     const type = ruleTypes[fields[0].toUpperCase()];
     if (!type) return null;
 
@@ -213,7 +213,7 @@ function QuanX(parser) {
       const fields = parser.parseRule(item.raw);
       if (!fields) return item.raw;
 
-      const result = convertRule(fields);
+      const result = convertRule(fields, report);
       if (!result) {
         report.warn("不支持或无法确认对应关系的 Quantumult X 规则：" + item.raw.trim());
         return item.raw;
