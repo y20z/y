@@ -717,7 +717,7 @@ function QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy) {
       return result;
     });
 
-    return { content: (document.bom ? "\\uFEFF" : "") + lines.join(document.newline), converted };
+    return { content: (document.bom ? "\uFEFF" : "") + lines.join(document.newline), converted };
   }
 
   return { convert };
