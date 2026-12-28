@@ -60,4 +60,13 @@ jobs:
             exit 0
           fi
           git commit -m "Convert $DIRECTION resources"
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "推送失败，准备重试（$attempt/3）。"
+          done
+          echo "推送失败，已达到重试次数。" >&2
+          exit 1
