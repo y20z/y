@@ -298,8 +298,9 @@ function RemoteRule(parser) {
       }
       seen.add(key);
 
-      if (key === "policy" && source !== "loon" || key === "force-policy" && source !== "quanx") {
-        report.warn("第 " + item.lineNumber + " 行：远程规则策略字段与来源平台不匹配，已保留原文。");
+      // policy 与 force-policy 的控制语义不同，不能仅按字段名称互换。
+      if (key === "policy" || key === "force-policy") {
+        report.warn("第 " + item.lineNumber + " 行：policy 与 force-policy 的策略覆盖语义不同，已保留原文。");
         return unchanged;
       }
       if (key === "enabled" && !/^(true|false)$/i.test(val)) {
@@ -307,8 +308,7 @@ function RemoteRule(parser) {
         return unchanged;
       }
 
-      const targetKey = key === "policy" ? "force-policy" : key === "force-policy" ? "policy" : key;
-      mapped.push(targetKey + "=" + val);
+      mapped.push(key + "=" + val);
     }
 
     return { content: parser.joinFields(mapped), converted: true };
