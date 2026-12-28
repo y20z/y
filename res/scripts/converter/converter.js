@@ -104,7 +104,7 @@ function Parser() {
   function joinFields(fields) {
     return fields.map(value => {
       const text = String(value);
-      return /[",\r\n]/.test(text)
+      return /[",\s]/.test(text)
         ? '"' + text.replace(/"/g, '""') + '"'
         : text;
     }).join(", ");
@@ -213,7 +213,9 @@ function Loon(parser, rewrite) {
     let converted = 0;
     const lines = document.lines.map(item => {
       if (item.header) {
-        if (item.raw.trim().toLowerCase() === "[rule]") return "[filter_local]";
+        const section = item.raw.trim().toLowerCase();
+        if (section === "[rule]") return "[filter_local]";
+        if (section === "[rewrite]") return "[rewrite_local]";
         return item.raw;
       }
 
@@ -223,7 +225,7 @@ function Loon(parser, rewrite) {
         if (rewriteLine !== item.raw) converted++;
         return rewriteLine;
       }
-      if (item.section?.toLowerCase() !== "rule") return item.raw;
+      if (item.section && item.section.toLowerCase() !== "rule") return item.raw;
 
       const fields = parser.parseRule(item.raw);
       if (!fields) {
@@ -287,7 +289,9 @@ function QuanX(parser, rewrite) {
     let converted = 0;
     const lines = document.lines.map(item => {
       if (item.header) {
-        if (item.raw.trim().toLowerCase() === "[filter_local]") return "[Rule]";
+        const section = item.raw.trim().toLowerCase();
+        if (section === "[filter_local]") return "[Rule]";
+        if (section === "[rewrite_local]") return "[Rewrite]";
         return item.raw;
       }
 
@@ -297,7 +301,7 @@ function QuanX(parser, rewrite) {
         if (rewriteLine !== item.raw) converted++;
         return rewriteLine;
       }
-      if (item.section?.toLowerCase() !== "filter_local") return item.raw;
+      if (item.section && item.section.toLowerCase() !== "filter_local") return item.raw;
 
       const fields = parser.parseRule(item.raw);
       if (!fields) {
@@ -316,6 +320,9 @@ function QuanX(parser, rewrite) {
         return item.raw;
       }
 
+      if (fields[0].toUpperCase() === "HOST-WILDCARD") {
+        report.warn("第 " + item.lineNumber + " 行：DOMAIN-WILDCARD 需要 Loon build 1008 或更高版本。");
+      }
       converted++;
       return result;
     });
