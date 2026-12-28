@@ -248,6 +248,10 @@ function Loon(parser, rewrite) {
       }
 
       if (fields[0].toUpperCase() === "FINAL" && fields.length === 2) {
+        if (fields[1].toLowerCase() === "reject") {
+          report.warn("第 " + item.lineNumber + " 行：FINAL 使用 REJECT 时两端行为未确认等价，已保留原文。");
+          return item.raw;
+        }
         converted++;
         return parser.joinFields(["final", fields[1]]);
       }
@@ -333,6 +337,10 @@ function QuanX(parser, rewrite) {
       }
 
       if (fields[0].toLowerCase() === "final" && fields.length === 2) {
+        if (fields[1].toLowerCase() === "reject") {
+          report.warn("第 " + item.lineNumber + " 行：final 使用 reject 时两端行为未确认等价，已保留原文。");
+          return item.raw;
+        }
         converted++;
         return parser.joinFields(["FINAL", fields[1]]);
       }
