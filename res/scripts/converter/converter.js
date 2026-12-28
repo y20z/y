@@ -140,8 +140,43 @@ function Parser() {
   return { isComment, splitFields, joinFields, parseRule, parse };
 }
 
+// Rewrite 模块：只转换旧版中语义明确对应的拒绝和重定向写法。
+function Rewrite() {
+  // 子模块：转换单条 Rewrite；不支持的语法返回 null，由调用方保留原文并报告。
+  function convertLine(item, source, report) {
+    const value = item.raw.trim();
+    if (!value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//")) return item.raw;
+
+    if (source === "loon" && item.section?.toLowerCase() === "rewrite") {
+      let match = value.match(/^(\S+)\s+(reject(?:-(?:200|img|dict|array))?)$/i);
+      if (match) return match[1] + " url " + match[2].toLowerCase();
+
+      match = value.match(/^(\S+)\s+(302|307)\s+(\S+)$/i);
+      if (match) return match[1] + " url " + match[2] + " " + match[3];
+
+      report.warn("第 " + item.lineNumber + " 行：Loon Rewrite 不是已验证的拒绝或重定向语法，已保留原文。");
+      return item.raw;
+    }
+
+    if (source === "quanx" && item.section?.toLowerCase() === "rewrite_local") {
+      let match = value.match(/^(\S+)\s+url\s+(reject(?:-(?:200|img|dict|array))?)$/i);
+      if (match) return match[1] + " " + match[2].toLowerCase();
+
+      match = value.match(/^(\S+)\s+url\s+(302|307)\s+(\S+)$/i);
+      if (match) return match[1] + " " + match[2] + " " + match[3];
+
+      report.warn("第 " + item.lineNumber + " 行：Quantumult X Rewrite 不是已验证的拒绝或重定向语法，已保留原文。");
+      return item.raw;
+    }
+
+    return null;
+  }
+
+  return { convertLine };
+}
+
 // Loon 适配器：仅转换双方规则语义明确对应的类型和选项。
-function Loon(parser) {
+function Loon(parser, rewrite) {
   // 子模块：建立已核对的 Loon 到 Quantumult X 规则类型映射。
   const ruleTypes = {
     "DOMAIN": "host",
@@ -182,7 +217,13 @@ function Loon(parser) {
         return item.raw;
       }
 
-      if (parser.isComment(item.raw) || item.section?.toLowerCase() !== "rule") return item.raw;
+      if (parser.isComment(item.raw)) return item.raw;
+      const rewriteLine = rewrite.convertLine(item, "loon", report);
+      if (rewriteLine !== null) {
+        if (rewriteLine !== item.raw) converted++;
+        return rewriteLine;
+      }
+      if (item.section?.toLowerCase() !== "rule") return item.raw;
 
       const fields = parser.parseRule(item.raw);
       if (!fields) {
@@ -212,7 +253,7 @@ function Loon(parser) {
 }
 
 // Quantumult X 适配器：仅转换双方规则语义明确对应的类型和选项。
-function QuanX(parser) {
+function QuanX(parser, rewrite) {
   // 子模块：建立已核对的 Quantumult X 到 Loon 规则类型映射。
   const ruleTypes = {
     "HOST": "DOMAIN",
@@ -250,7 +291,13 @@ function QuanX(parser) {
         return item.raw;
       }
 
-      if (parser.isComment(item.raw) || item.section?.toLowerCase() !== "filter_local") return item.raw;
+      if (parser.isComment(item.raw)) return item.raw;
+      const rewriteLine = rewrite.convertLine(item, "quanx", report);
+      if (rewriteLine !== null) {
+        if (rewriteLine !== item.raw) converted++;
+        return rewriteLine;
+      }
+      if (item.section?.toLowerCase() !== "filter_local") return item.raw;
 
       const fields = parser.parseRule(item.raw);
       if (!fields) {
@@ -343,8 +390,9 @@ function main() {
   const files = Files();
   const parser = Parser();
   const report = Report();
-  const loon = Loon(parser);
-  const quanx = QuanX(parser);
+  const rewrite = Rewrite();
+  const loon = Loon(parser, rewrite);
+  const quanx = QuanX(parser, rewrite);
   const converter = Converter(parser, loon, quanx);
 
   // 子模块：逐个处理输入文件，单个文件失败不会中断整批转换。
