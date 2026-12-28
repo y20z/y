@@ -186,8 +186,60 @@ function Rewrite() {
   return { convertLine };
 }
 
+// Script 模块：识别脚本声明；脚本触发条件和运行时 API 不等价时不强制转换。
+function Script() {
+  // 子模块：定位两端脚本声明，明确报告未转换的行。
+  function inspectLine(item, source, report) {
+    const section = item.section?.toLowerCase();
+    const value = item.raw.trim();
+    if (!value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//")) return false;
+
+    if (source === "loon" && section === "script") {
+      report.warn("第 " + item.lineNumber + " 行：Loon Script 声明暂不自动迁移；触发条件、参数和运行时 API 需单独核对，已保留原文。");
+      return true;
+    }
+
+    if (source === "quanx" && section === "task_local") {
+      report.warn("第 " + item.lineNumber + " 行：Quantumult X task_local 任务与 Loon Script 触发模型未确认等价，已保留原文。");
+      return true;
+    }
+
+    if (source === "quanx" && section === "rewrite_local" && /\bscript-(?:request|response|echo)/i.test(value)) {
+      report.warn("第 " + item.lineNumber + " 行：Quantumult X 脚本重写声明暂不自动迁移；脚本类型和运行时 API 需单独核对，已保留原文。");
+      return true;
+    }
+
+    return false;
+  }
+
+  return { inspectLine };
+}
+
+// Plugin 模块：识别 Loon 插件专属元数据和参数，不将其伪装成目标平台配置。
+function Plugin() {
+  // 子模块：保留插件信息，并报告目标平台没有对应交互参数机制的内容。
+  function inspectLine(item, source, report) {
+    const value = item.raw.trim();
+    if (source !== "loon") return false;
+
+    if (value.startsWith("#!")) {
+      report.warn("第 " + item.lineNumber + " 行：Loon 插件元数据没有 Quantumult X 等价字段，已保留为注释。");
+      return true;
+    }
+
+    if (item.section?.toLowerCase() === "argument" && value) {
+      report.warn("第 " + item.lineNumber + " 行：Loon Argument 用户参数没有 Quantumult X 插件面板等价机制，已保留原文。");
+      return true;
+    }
+
+    return false;
+  }
+
+  return { inspectLine };
+}
+
 // Loon 适配器：仅转换双方规则语义明确对应的类型和选项。
-function Loon(parser, rewrite) {
+function Loon(parser, rewrite, script, plugin) {
   // 子模块：建立已核对的 Loon 到 Quantumult X 规则类型映射。
   const ruleTypes = {
     "DOMAIN": "host",
@@ -233,10 +285,8 @@ function Loon(parser, rewrite) {
         return item.raw;
       }
 
-      if (item.raw.trim().startsWith("#!")) {
-        report.warn("第 " + item.lineNumber + " 行：Loon 插件元数据没有 Quantumult X 等价字段，已保留为注释。");
-        return item.raw;
-      }
+      if (plugin.inspectLine(item, "loon", report)) return item.raw;
+      if (script.inspectLine(item, "loon", report)) return item.raw;
       if (parser.isComment(item.raw)) return item.raw;
       const rewriteLine = rewrite.convertLine(item, "loon", report);
       if (rewriteLine !== null) {
@@ -289,7 +339,7 @@ function Loon(parser, rewrite) {
 }
 
 // Quantumult X 适配器：仅转换双方规则语义明确对应的类型和选项。
-function QuanX(parser, rewrite) {
+function QuanX(parser, rewrite, script) {
   // 子模块：建立已核对的 Quantumult X 到 Loon 规则类型映射。
   const ruleTypes = {
     "HOST": "DOMAIN",
@@ -332,6 +382,7 @@ function QuanX(parser, rewrite) {
       }
 
       if (parser.isComment(item.raw)) return item.raw;
+      if (script.inspectLine(item, "quanx", report)) return item.raw;
       const rewriteLine = rewrite.convertLine(item, "quanx", report);
       if (rewriteLine !== null) {
         if (rewriteLine !== item.raw) converted++;
@@ -451,8 +502,10 @@ function main() {
   const parser = Parser();
   const report = Report();
   const rewrite = Rewrite();
-  const loon = Loon(parser, rewrite);
-  const quanx = QuanX(parser, rewrite);
+  const script = Script();
+  const plugin = Plugin();
+  const loon = Loon(parser, rewrite, script, plugin);
+  const quanx = QuanX(parser, rewrite, script);
   const converter = Converter(parser, loon, quanx);
 
   // 子模块：逐个处理输入文件，单个文件失败不会中断整批转换。
