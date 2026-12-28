@@ -86,7 +86,7 @@ test("Rewrite preserves unverified reject behavior", () => {
   const { parser, loon, report, warnings } = setup();
   const result = loon.convert(parser.parse("[Rewrite]\n^https://example\\.com reject"), report);
 
-  assert.match(result.content, /url reject$/);
+  assert.match(result.content, /example\\.com reject$/);
   assert.equal(result.converted, 0);
   assert.ok(warnings.some(message => message.includes("行为不同")));
 });
