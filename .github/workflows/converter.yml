@@ -35,6 +35,7 @@ jobs:
         run: |
           node --version
           node --check res/scripts/converter/converter.js
+          node --test res/scripts/converter/converter.test.js
 
       # 根据手动选择的方向扫描 source，并生成目标平台 converted 文件。
       - name: Convert files
