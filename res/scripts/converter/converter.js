@@ -333,7 +333,7 @@ function RemoteProxy(parser) {
     let tag;
     let options;
     if (source === "loon") {
-      const match = value.match(/^(.+?)\s*=\s*(https?:\/\/\S+)(.*)$/i);
+      const match = value.match(/^(.+?)\s*=\s*(https?:\/\/[^,\s]+)(.*)$/i);
       if (!match) {
         report.warn("第 " + item.lineNumber + " 行：Loon Remote Proxy 不是已识别的名称与 HTTP(S) 订阅格式，已保留原文。");
         return unchanged;
@@ -341,7 +341,10 @@ function RemoteProxy(parser) {
       tag = match[1].trim();
       url = match[2];
       options = match[3].trim();
-      if (!tag) return unchanged;
+      if (!tag || /[,=\r\n]/.test(tag)) {
+        report.warn("第 " + item.lineNumber + " 行：Loon Remote Proxy 名称为空或包含不支持的分隔符，已保留原文。");
+        return unchanged;
+      }
       if (options.startsWith(",")) options = options.slice(1).trim();
     } else {
       const fields = parser.splitFields(value);
