@@ -76,7 +76,7 @@ test("Quantumult X rules convert to Loon and preserve BOM", () => {
 // Rewrite 测试：只转换已确认等价的旧版拒绝和重定向写法。
 test("Rewrite converts supported reject and redirect syntax", () => {
   const { parser, loon, report } = setup();
-  const result = loon.convert(parser.parse("[Rewrite]\n^https://example\\.com url reject-200"), report);
+  const result = loon.convert(parser.parse("[Rewrite]\n^https://example\\.com reject-200"), report);
 
   assert.match(result.content, /url reject-200/);
   assert.equal(result.converted, 1);
@@ -84,7 +84,7 @@ test("Rewrite converts supported reject and redirect syntax", () => {
 
 test("Rewrite preserves unverified reject behavior", () => {
   const { parser, loon, report, warnings } = setup();
-  const result = loon.convert(parser.parse("[Rewrite]\n^https://example\\.com url reject"), report);
+  const result = loon.convert(parser.parse("[Rewrite]\n^https://example\\.com reject"), report);
 
   assert.match(result.content, /url reject$/);
   assert.equal(result.converted, 0);
