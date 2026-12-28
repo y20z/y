@@ -853,7 +853,7 @@ function main() {
   const converter = Converter(parser, loon, quanx);
 
   // 子模块：逐个处理输入文件，单个文件失败不会中断整批转换。
-  function process(file, direction) {
+  function processFile(file, direction) {
     const sourceDir = path.join(config.root, config.platforms[direction.source].source);
     const targetDir = path.join(config.root, config.platforms[direction.target].output);
     const relative = path.relative(sourceDir, file);
@@ -916,7 +916,7 @@ function main() {
       return;
     }
 
-    for (const file of list) process(file, direction);
+    for (const file of list) processFile(file, direction);
 
     const hasErrors = report.write(config.report);
     console.log("转换完成：共处理 " + list.length + " 个文件。");
