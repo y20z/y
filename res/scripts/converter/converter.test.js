@@ -144,6 +144,20 @@ test("Remote Rule maps tag and enabled only", () => {
   assert.equal(result.converted, 1);
 });
 
+test("Remote Rule quotes tag values containing spaces in both directions", () => {
+  const a = setup();
+  const loonResult = a.loon.convert(a.parser.parse('[Remote Rule]\nhttps://example.com/rules.list,tag="My Rules",enabled=true'), a.report);
+
+  assert.match(loonResult.content, /tag="My Rules", enabled=true/);
+  assert.equal(loonResult.converted, 1);
+
+  const b = setup();
+  const quanxResult = b.quanx.convert(b.parser.parse('[filter_remote]\nhttps://example.com/rules.list,tag="My Rules",enabled=true'), b.report);
+
+  assert.match(quanxResult.content, /tag="My Rules", enabled=true/);
+  assert.equal(quanxResult.converted, 1);
+});
+
 test("Remote Rule preserves policy and force-policy", () => {
   const { parser, quanx, report, warnings } = setup();
   const result = quanx.convert(parser.parse("[filter_remote]\nhttps://example.com/rules.list,tag=Rules,force-policy=direct"), report);
