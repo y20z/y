@@ -9,6 +9,7 @@ const {
   MitM,
   RemoteRule,
   RemoteProxy,
+  ProxyGroup,
   Script,
   Plugin,
   Loon,
@@ -25,6 +26,7 @@ function setup() {
   const mitm = MitM(parser);
   const remoteRule = RemoteRule(parser);
   const remoteProxy = RemoteProxy(parser);
+  const proxyGroup = ProxyGroup(parser);
   const script = Script();
   const plugin = Plugin();
 
@@ -32,8 +34,8 @@ function setup() {
     parser,
     warnings,
     report,
-    loon: Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remoteProxy),
-    quanx: QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy)
+    loon: Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remoteProxy, proxyGroup),
+    quanx: QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy, proxyGroup)
   };
 }
 
@@ -190,6 +192,43 @@ test("Remote Proxy quotes labels with spaces and rejects unsupported QX options"
   assert.match(qxResult.content, /update-interval=86400/);
   assert.equal(qxResult.converted, 0);
   assert.ok(b.warnings.some(message => message.includes("未确认等价")));
+});
+
+// 策略组测试：只转换语义对应的手动选择组，自动策略及额外参数保持原样。
+test("Proxy Group converts Loon select to Quantumult X static", () => {
+  const { parser, loon, report } = setup();
+  const result = loon.convert(parser.parse("[Proxy Group]\nPROXY = select, DIRECT, Node-A, Node-B"), report);
+
+  assert.match(result.content, /\[policy\]/);
+  assert.match(result.content, /static = PROXY, DIRECT, Node-A, Node-B/);
+  assert.equal(result.converted, 1);
+});
+
+test("Proxy Group converts Quantumult X static to Loon select", () => {
+  const { parser, quanx, report } = setup();
+  const result = quanx.convert(parser.parse("[policy]\nstatic = PROXY, DIRECT, Node-A, Node-B"), report);
+
+  assert.match(result.content, /\[Proxy Group\]/);
+  assert.match(result.content, /PROXY = select, DIRECT, Node-A, Node-B/);
+  assert.equal(result.converted, 1);
+});
+
+test("Proxy Group preserves automatic strategies", () => {
+  const { parser, loon, report, warnings } = setup();
+  const result = loon.convert(parser.parse("[Proxy Group]\nAUTO = url-test, Node-A, Node-B, url=http://example.com"), report);
+
+  assert.match(result.content, /url-test, Node-A, Node-B/);
+  assert.equal(result.converted, 0);
+  assert.ok(warnings.some(message => message.includes("select 与 static")));
+});
+
+test("Proxy Group preserves unsupported options", () => {
+  const { parser, quanx, report, warnings } = setup();
+  const result = quanx.convert(parser.parse("[policy]\nstatic = PROXY, Node-A, img-url=https://example.com/icon.png"), report);
+
+  assert.match(result.content, /img-url=https:\/\/example.com\/icon.png/);
+  assert.equal(result.converted, 0);
+  assert.ok(warnings.some(message => message.includes("未确认等价")));
 });
 
 // 脚本与插件测试：只识别边界并报告，不把不同运行时强行互换。
