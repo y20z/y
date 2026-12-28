@@ -186,6 +186,33 @@ function Rewrite() {
   return { convertLine };
 }
 
+// MitM 模块：仅迁移双方均支持的正向 hostname 列表，不改写证书和校验设置。
+function MitM(parser) {
+  // 子模块：转换 hostname 列表；排除规则及其他参数暂时保留并报告。
+  function convertLine(item, source, report) {
+    if (item.section?.toLowerCase() !== "mitm") return null;
+    const value = item.raw.trim();
+    if (!value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//")) return item.raw;
+
+    const match = value.match(/^hostname\s*=\s*(.*?)\s*$/i);
+    if (!match) {
+      report.warn("第 " + item.lineNumber + " 行：MitM 参数没有已确认的等价映射，已保留原文。");
+      return item.raw;
+    }
+
+    if (!match[1]) return item.raw;
+    const hosts = parser.splitFields(match[1]);
+    if (!hosts || hosts.some(host => !host || host.startsWith("-"))) {
+      report.warn("第 " + item.lineNumber + " 行：hostname 包含无法确认兼容性的排除项或字段，已保留原文。");
+      return item.raw;
+    }
+
+    return "hostname = " + parser.joinFields(hosts);
+  }
+
+  return { convertLine };
+}
+
 // Script 模块：识别脚本声明；脚本触发条件和运行时 API 不等价时不强制转换。
 function Script() {
   // 子模块：定位两端脚本声明，明确报告未转换的行。
@@ -239,7 +266,7 @@ function Plugin() {
 }
 
 // Loon 适配器：仅转换双方规则语义明确对应的类型和选项。
-function Loon(parser, rewrite, script, plugin) {
+function Loon(parser, rewrite, script, plugin, mitm) {
   // 子模块：建立已核对的 Loon 到 Quantumult X 规则类型映射。
   const ruleTypes = {
     "DOMAIN": "host",
@@ -282,12 +309,18 @@ function Loon(parser, rewrite, script, plugin) {
         const section = item.raw.trim().toLowerCase();
         if (section === "[rule]") return "[filter_local]";
         if (section === "[rewrite]") return "[rewrite_local]";
+        if (section === "[mitm]") return "[mitm]";
         return item.raw;
       }
 
       if (plugin.inspectLine(item, "loon", report)) return item.raw;
       if (script.inspectLine(item, "loon", report)) return item.raw;
       if (parser.isComment(item.raw)) return item.raw;
+      const mitmLine = mitm.convertLine(item, "loon", report);
+      if (mitmLine !== null) {
+        if (mitmLine !== item.raw) converted++;
+        return mitmLine;
+      }
       const rewriteLine = rewrite.convertLine(item, "loon", report);
       if (rewriteLine !== null) {
         if (rewriteLine !== item.raw) converted++;
@@ -339,7 +372,7 @@ function Loon(parser, rewrite, script, plugin) {
 }
 
 // Quantumult X 适配器：仅转换双方规则语义明确对应的类型和选项。
-function QuanX(parser, rewrite, script) {
+function QuanX(parser, rewrite, script, mitm) {
   // 子模块：建立已核对的 Quantumult X 到 Loon 规则类型映射。
   const ruleTypes = {
     "HOST": "DOMAIN",
@@ -378,11 +411,17 @@ function QuanX(parser, rewrite, script) {
         const section = item.raw.trim().toLowerCase();
         if (section === "[filter_local]") return "[Rule]";
         if (section === "[rewrite_local]") return "[Rewrite]";
+        if (section === "[mitm]") return "[Mitm]";
         return item.raw;
       }
 
       if (parser.isComment(item.raw)) return item.raw;
       if (script.inspectLine(item, "quanx", report)) return item.raw;
+      const mitmLine = mitm.convertLine(item, "quanx", report);
+      if (mitmLine !== null) {
+        if (mitmLine !== item.raw) converted++;
+        return mitmLine;
+      }
       const rewriteLine = rewrite.convertLine(item, "quanx", report);
       if (rewriteLine !== null) {
         if (rewriteLine !== item.raw) converted++;
@@ -504,8 +543,9 @@ function main() {
   const rewrite = Rewrite();
   const script = Script();
   const plugin = Plugin();
-  const loon = Loon(parser, rewrite, script, plugin);
-  const quanx = QuanX(parser, rewrite, script);
+  const mitm = MitM(parser);
+  const loon = Loon(parser, rewrite, script, plugin, mitm);
+  const quanx = QuanX(parser, rewrite, script, mitm);
   const converter = Converter(parser, loon, quanx);
 
   // 子模块：逐个处理输入文件，单个文件失败不会中断整批转换。
