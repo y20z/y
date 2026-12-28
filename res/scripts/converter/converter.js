@@ -118,12 +118,15 @@ function Parser() {
 
   // 子模块：记录区块、行号和原始文本，供适配器精确定位问题。
   function parse(content) {
-    const newline = content.includes("\r\n") ? "\r\n" : "\n";
-    const lines = content.replace(/\r\n/g, "\n").split("\n");
+    const bom = content.startsWith("\uFEFF");
+    const source = bom ? content.slice(1) : content;
+    const newline = source.includes("\r\n") ? "\r\n" : "\n";
+    const lines = source.replace(/\r\n/g, "\n").split("\n");
     let section = null;
 
     return {
       newline,
+      bom,
       lines: lines.map((raw, index) => {
         const match = raw.match(/^\s*\[([^\]]+)\]\s*$/);
         if (match) section = match[1];
@@ -266,7 +269,7 @@ function Loon(parser, rewrite) {
       return result;
     });
 
-    return { content: lines.join(document.newline), converted };
+    return { content: (document.bom ? "\uFEFF" : "") + lines.join(document.newline), converted };
   }
 
   return { convert };
