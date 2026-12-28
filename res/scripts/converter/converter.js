@@ -2,6 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const net = require("node:net");
 
 // 配置模块：统一管理仓库目录、平台目录和允许处理的文件类型。
 function Config() {
@@ -187,6 +188,53 @@ function Rewrite() {
   return { convertLine };
 }
 
+// Host 模块：转换单域名到单个固定 IP 的映射，不处理别名和 DNS 上游设置。
+function Host(parser) {
+  // 子模块：校验域名和 IP，避免把别名、通配符或多地址列表误写成静态映射。
+  function convertLine(item, source, report) {
+    const section = item.section?.toLowerCase();
+    const expected = source === "loon" ? "host" : "dns";
+    if (section !== expected) return null;
+
+    const value = item.raw.trim();
+    const unchanged = { content: item.raw, converted: false };
+    if (!value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//")) return unchanged;
+
+    if (source === "loon") {
+      const match = value.match(/^([^\s=]+)\s*=\s*(.*?)\s*$/);
+      if (!match) {
+        report.warn("第 " + item.lineNumber + " 行：Loon Host 项目不是已识别的静态映射，已保留原文。");
+        return unchanged;
+      }
+
+      const values = parser.splitFields(match[2]);
+      if (!values || values.length !== 1 || /[*?]/.test(match[1]) || net.isIP(values[0]) === 0) {
+        report.warn("第 " + item.lineNumber + " 行：仅支持精确域名到单个 IP 的 Host 映射，已保留原文。");
+        return unchanged;
+      }
+
+      const address = net.isIP(values[0]) === 6 ? "[" + values[0] + "]" : values[0];
+      return { content: "address = /" + match[1] + "/" + address, converted: true };
+    }
+
+    const match = value.match(/^address\s*=\s*\/([^/]+)\/(\[[^\]]+\]|[^/\s]+)$/i);
+    if (!match) {
+      report.warn("第 " + item.lineNumber + " 行：Quantumult X DNS 项目不是已识别的静态 address 映射，已保留原文。");
+      return unchanged;
+    }
+
+    const address = match[2].replace(/^\[|\]$/g, "");
+    if (/[*?]/.test(match[1]) || net.isIP(address) === 0) {
+      report.warn("第 " + item.lineNumber + " 行：仅支持精确域名到单个 IP 的 DNS address 映射，已保留原文。");
+      return unchanged;
+    }
+
+    return { content: match[1] + " = " + address, converted: true };
+  }
+
+  return { convertLine };
+}
+
 // MitM 模块：仅迁移双方均支持的正向 hostname 列表，不改写证书和校验设置。
 function MitM(parser) {
   // 子模块：转换 hostname 列表；排除规则及其他参数暂时保留并报告。
@@ -268,7 +316,7 @@ function Plugin() {
 }
 
 // Loon 适配器：仅转换双方规则语义明确对应的类型和选项。
-function Loon(parser, rewrite, script, plugin, mitm) {
+function Loon(parser, rewrite, script, plugin, mitm, host) {
   // 子模块：建立已核对的 Loon 到 Quantumult X 规则类型映射。
   const ruleTypes = {
     "DOMAIN": "host",
@@ -312,12 +360,18 @@ function Loon(parser, rewrite, script, plugin, mitm) {
         if (section === "[rule]") return "[filter_local]";
         if (section === "[rewrite]") return "[rewrite_local]";
         if (section === "[mitm]") return "[mitm]";
+        if (section === "[host]") return "[dns]";
         return item.raw;
       }
 
       if (plugin.inspectLine(item, "loon", report)) return item.raw;
       if (script.inspectLine(item, "loon", report)) return item.raw;
       if (parser.isComment(item.raw)) return item.raw;
+      const hostLine = host.convertLine(item, "loon", report);
+      if (hostLine !== null) {
+        if (hostLine.converted) converted++;
+        return hostLine.content;
+      }
       const mitmLine = mitm.convertLine(item, "loon", report);
       if (mitmLine !== null) {
         if (mitmLine.converted) converted++;
@@ -374,7 +428,7 @@ function Loon(parser, rewrite, script, plugin, mitm) {
 }
 
 // Quantumult X 适配器：仅转换双方规则语义明确对应的类型和选项。
-function QuanX(parser, rewrite, script, mitm) {
+function QuanX(parser, rewrite, script, mitm, host) {
   // 子模块：建立已核对的 Quantumult X 到 Loon 规则类型映射。
   const ruleTypes = {
     "HOST": "DOMAIN",
@@ -414,11 +468,17 @@ function QuanX(parser, rewrite, script, mitm) {
         if (section === "[filter_local]") return "[Rule]";
         if (section === "[rewrite_local]") return "[Rewrite]";
         if (section === "[mitm]") return "[Mitm]";
+        if (section === "[dns]") return "[Host]";
         return item.raw;
       }
 
       if (parser.isComment(item.raw)) return item.raw;
       if (script.inspectLine(item, "quanx", report)) return item.raw;
+      const hostLine = host.convertLine(item, "quanx", report);
+      if (hostLine !== null) {
+        if (hostLine.converted) converted++;
+        return hostLine.content;
+      }
       const mitmLine = mitm.convertLine(item, "quanx", report);
       if (mitmLine !== null) {
         if (mitmLine.converted) converted++;
@@ -546,8 +606,9 @@ function main() {
   const script = Script();
   const plugin = Plugin();
   const mitm = MitM(parser);
-  const loon = Loon(parser, rewrite, script, plugin, mitm);
-  const quanx = QuanX(parser, rewrite, script, mitm);
+  const host = Host(parser);
+  const loon = Loon(parser, rewrite, script, plugin, mitm, host);
+  const quanx = QuanX(parser, rewrite, script, mitm, host);
   const converter = Converter(parser, loon, quanx);
 
   // 子模块：逐个处理输入文件，单个文件失败不会中断整批转换。
