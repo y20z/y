@@ -415,6 +415,46 @@ function RemoteProxy(parser) {
   return { convertLine };
 }
 
+// Proxy Group 模块：仅转换 Loon select 与 QX static 两种手动选择策略组。
+function ProxyGroup(parser) {
+  // 子模块：交换策略组名称和类型的位置；带额外参数或其他策略类型时保留原文。
+  function convertLine(item, source, report) {
+    const section = item.section?.toLowerCase();
+    const expected = source === "loon" ? "proxy group" : "policy";
+    if (section !== expected) return null;
+
+    const value = item.raw.trim();
+    const unchanged = { content: item.raw, converted: false };
+    if (!value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//")) return unchanged;
+
+    const match = value.match(/^(.+?)\s*=\s*(.+)$/);
+    if (!match) {
+      report.warn("第 " + item.lineNumber + " 行：策略组不是已识别的名称与定义格式，已保留原文。");
+      return unchanged;
+    }
+
+    const name = match[1].trim();
+    const fields = parser.splitFields(match[2]);
+    const expectedType = source === "loon" ? "select" : "static";
+    if (!name || /[,=\r\n]/.test(name) || !fields || fields.length < 2 || fields[0].toLowerCase() !== expectedType) {
+      report.warn("第 " + item.lineNumber + " 行：仅支持无额外选项的 select 与 static 手动选择策略组，已保留原文。");
+      return unchanged;
+    }
+
+    if (fields.slice(1).some(field => !field || field.includes("="))) {
+      report.warn("第 " + item.lineNumber + " 行：策略组包含空成员或未确认等价的参数，已保留原文。");
+      return unchanged;
+    }
+
+    const content = source === "loon"
+      ? "static = " + parser.joinFields([name, ...fields.slice(1)])
+      : name + " = " + parser.joinFields(["select", ...fields.slice(1)]);
+    return { content, converted: true };
+  }
+
+  return { convertLine };
+}
+
 // Script 模块：识别脚本声明；脚本触发条件和运行时 API 不等价时不强制转换.
 function Script() {
   // 子模块：定位两端脚本声明，明确报告未转换的行。
@@ -468,7 +508,7 @@ function Plugin() {
 }
 
 // Loon 适配器：仅转换双方规则语义明确对应的类型和选项。
-function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remoteProxy) {
+function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remoteProxy, proxyGroup) {
   // 子模块：建立已核对的 Loon 到 Quantumult X 规则类型映射。
   const ruleTypes = {
     "DOMAIN": "host",
@@ -515,6 +555,7 @@ function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remotePro
         if (section === "[host]") return "[dns]";
         if (section === "[remote rule]") return "[filter_remote]";
         if (section === "[remote proxy]") return "[server_remote]";
+        if (section === "[proxy group]") return "[policy]";
         return item.raw;
       }
 
@@ -535,6 +576,11 @@ function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remotePro
       if (proxyLine !== null) {
         if (proxyLine.converted) converted++;
         return proxyLine.content;
+      }
+      const groupLine = proxyGroup.convertLine(item, "loon", report);
+      if (groupLine !== null) {
+        if (groupLine.converted) converted++;
+        return groupLine.content;
       }
       const remoteLine = remoteRule.convertLine(item, "loon", report);
       if (remoteLine !== null) {
@@ -596,7 +642,7 @@ function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remotePro
 }
 
 // Quantumult X 适配器：仅转换双方规则语义明确对应的类型和选项。
-function QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy) {
+function QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy, proxyGroup) {
   // 子模块：建立已核对的 Quantumult X 到 Loon 规则类型映射。
   const ruleTypes = {
     "HOST": "DOMAIN",
@@ -640,6 +686,7 @@ function QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy) {
         if (section === "[dns]") return "[Host]";
         if (section === "[filter_remote]") return "[Remote Rule]";
         if (section === "[server_remote]") return "[Remote Proxy]";
+        if (section === "[policy]") return "[Proxy Group]";
         return item.raw;
       }
 
@@ -659,6 +706,11 @@ function QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy) {
       if (proxyLine !== null) {
         if (proxyLine.converted) converted++;
         return proxyLine.content;
+      }
+      const groupLine = proxyGroup.convertLine(item, "quanx", report);
+      if (groupLine !== null) {
+        if (groupLine.converted) converted++;
+        return groupLine.content;
       }
       const remoteLine = remoteRule.convertLine(item, "quanx", report);
       if (remoteLine !== null) {
@@ -790,12 +842,13 @@ function main() {
   const rewrite = Rewrite();
   const remoteRule = RemoteRule(parser);
   const remoteProxy = RemoteProxy(parser);
+  const proxyGroup = ProxyGroup(parser);
   const script = Script();
   const plugin = Plugin();
   const mitm = MitM(parser);
   const host = Host(parser);
-  const loon = Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remoteProxy);
-  const quanx = QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy);
+  const loon = Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remoteProxy, proxyGroup);
+  const quanx = QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy, proxyGroup);
   const converter = Converter(parser, loon, quanx);
 
   // 子模块：逐个处理输入文件，单个文件失败不会中断整批转换。
@@ -874,6 +927,6 @@ function main() {
 }
 
 // 导出模块供 node:test 使用；直接执行文件时才启动批量转换。
-module.exports = { Config, Files, Parser, Rewrite, Host, MitM, RemoteRule, RemoteProxy, Script, Plugin, Loon, QuanX, Converter, Report, main };
+module.exports = { Config, Files, Parser, Rewrite, Host, MitM, RemoteRule, RemoteProxy, ProxyGroup, Script, Plugin, Loon, QuanX, Converter, Report, main };
 
 if (require.main === module) main();
