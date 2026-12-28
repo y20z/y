@@ -134,6 +134,7 @@ function Parser() {
           raw,
           section,
           lineNumber: index + 1,
+          kind: match ? "section" : isComment(raw) ? "comment" : "entry",
           header: Boolean(match)
         };
       })
