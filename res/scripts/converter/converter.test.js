@@ -178,6 +178,20 @@ test("Remote Proxy preserves unsupported subscription options", () => {
   assert.ok(warnings.some(message => message.includes("未确认等价")));
 });
 
+test("Remote Proxy quotes labels with spaces and rejects unsupported QX options", () => {
+  const a = setup();
+  const loonResult = a.loon.convert(a.parser.parse('[Remote Proxy]\nMy Subs = https://example.com/sub.txt'), a.report);
+
+  assert.match(loonResult.content, /tag="My Subs"/);
+
+  const b = setup();
+  const qxResult = b.quanx.convert(b.parser.parse("[server_remote]\nhttps://example.com/sub.txt,tag=Subs,update-interval=86400"), b.report);
+
+  assert.match(qxResult.content, /update-interval=86400/);
+  assert.equal(qxResult.converted, 0);
+  assert.ok(b.warnings.some(message => message.includes("未确认等价")));
+});
+
 // 脚本与插件测试：只识别边界并报告，不把不同运行时强行互换。
 test("Remote Script and rewrite_remote remain separate resources", () => {
   const a = setup();
