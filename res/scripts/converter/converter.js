@@ -318,7 +318,7 @@ function Loon(parser, rewrite, script, plugin, mitm) {
       if (parser.isComment(item.raw)) return item.raw;
       const mitmLine = mitm.convertLine(item, "loon", report);
       if (mitmLine !== null) {
-        if (mitmLine !== item.raw) converted++;
+        converted++;
         return mitmLine;
       }
       const rewriteLine = rewrite.convertLine(item, "loon", report);
