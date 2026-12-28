@@ -2,11 +2,11 @@
 // 运行时自动识别：Loon 使用 response.status / Request Script response；Quantumult X 使用 response.statusCode / script-echo-response。
 (function () {
   'use strict';
-  const BLANK_BASE = 'https://ddgksf2013.top/__qx_chinamobile_blank__/';
+  const BLANK_BASE = 'https://cmcc-blank.invalid/';
   const BLANK_HTML = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title></title></head><body></body></html>';
   // 拦截两个合成占位地址及指定底部导航请求，返回空白 HTML 响应。
   function blankResponse(request) {
-    const match=/^https:\/\/ddgksf2013\.top\/__qx_chinamobile_blank__\/(aigou|entertainment)(?:\?[^#]*)?(?:#.*)?$/.exec(request.url || '');
+    const match=/^https:\/\/cmcc-blank\.invalid\/(aigou|entertainment)(?:\?[^#]*)?(?:#.*)?$/.exec(request.url || '');
     const real=/^https:\/\/dev\.coc\.10086\.cn\/coc3\/canvas\/rightsmarket-h5-canvas\/online\/home\?([^#]*)/.exec(request.url || '');
     const actualBottom=real && /(?:^|&)channelCode=P00000008211(?:&|$)/.test(real[1]);
     if (!match && !actualBottom) return null;
