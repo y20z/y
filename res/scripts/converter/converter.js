@@ -199,12 +199,12 @@ function Loon(parser, rewrite) {
     if (originalType === "USER-AGENT" && fields.length < 3) return null;
     if (fields.length < 3) return null;
 
-    const options = fields.slice(3);
-    if (options.some(value => value.toLowerCase() !== "no-resolve")) return null;
-    if (options.length && !["IP-CIDR", "IP-CIDR6", "IP-ASN", "GEOIP"].includes(originalType)) return null;
+    if (fields.length > 3) return null;
 
     fields[0] = type;
-    fields[2] = fields[2].toUpperCase();
+    if (["direct", "proxy", "reject"].includes(fields[2].toLowerCase())) {
+      fields[2] = fields[2].toLowerCase();
+    }
     return parser.joinFields(fields);
   }
 
@@ -287,12 +287,12 @@ function QuanX(parser, rewrite) {
     const type = ruleTypes[originalType];
     if (!type || fields.length < 3) return null;
 
-    const options = fields.slice(3);
-    if (options.some(value => value.toLowerCase() !== "no-resolve")) return null;
-    if (options.length && !["IP-CIDR", "IP6-CIDR", "IP-ASN", "GEOIP"].includes(originalType)) return null;
+    if (fields.length > 3) return null;
 
     fields[0] = type;
-    fields[2] = fields[2].toUpperCase();
+    if (["direct", "proxy", "reject"].includes(fields[2].toLowerCase())) {
+      fields[2] = fields[2].toUpperCase();
+    }
     return parser.joinFields(fields);
   }
 
@@ -440,8 +440,8 @@ function main() {
         warn: message => warnings.push(message)
       });
 
-      if (!result.converted) {
-        report.add(relative, "skipped", 0, warnings.concat("没有发现可转换的规则。"), "");
+      if (!result.converted && !warnings.length) {
+        report.add(relative, "skipped", 0, ["没有发现可转换的内容。"], "");
         return;
       }
 
