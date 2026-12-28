@@ -210,11 +210,11 @@
                 break;
               case (f instanceof Map && u instanceof Map):
                 if (f.size > 0)
-                  for (let [b, v] of f) u.set(b, v);
+                  for (let [y, k] of f) u.set(y, k);
                 break;
               case (f instanceof Set && u instanceof Set):
                 if (f.size > 0)
-                  for (let b of f) u.add(b);
+                  for (let y of f) u.add(y);
                 break;
               case (f instanceof Map && f.size === 0 && u !== void 0):
               case (f instanceof Set && f.size === 0 && u !== void 0):
@@ -263,7 +263,7 @@
     let r = Object.getPrototypeOf(t);
     return r === null || r === Object.prototype
   }, S(N, B);
-  var m = N;
+  var b = N;
   var de = {
     100: "Continue",
     101: "Switching Protocols",
@@ -330,7 +330,7 @@
   function O(a = {}) {
     switch ($) {
       case "Surge":
-        a.policy && m.set(a, "headers.X-Surge-Policy", a.policy), w.log(
+        a.policy && b.set(a, "headers.X-Surge-Policy", a.policy), w.log(
             "\u{1F6A9} \u6267\u884C\u7ED3\u675F!",
             `\u{1F55B} ${new Date().getTime()/1e3-$script.startTime} \u79D2`),
           $done(a);
@@ -341,7 +341,7 @@
           `\u{1F55B} ${(new Date-$script.startTime)/1e3} \u79D2`), $done(a);
         break;
       case "Stash":
-        a.policy && m.set(a, "headers.X-Stash-Selected-Proxy", encodeURI(a
+        a.policy && b.set(a, "headers.X-Stash-Selected-Proxy", encodeURI(a
           .policy)), w.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!",
           `\u{1F55B} ${(new Date-$script.startTime)/1e3} \u79D2`), $done(a);
         break;
@@ -352,7 +352,7 @@
         w.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!"), $done(a);
         break;
       case "Quantumult X":
-        switch (a.policy && m.set(a, "opts.policy", a.policy), a = m.pick(a, [
+        switch (a.policy && b.set(a, "opts.policy", a.policy), a = b.pick(a, [
             "status", "url", "headers", "body", "bodyBytes"
           ]), typeof a.status) {
           case "number":
@@ -394,7 +394,7 @@
           } = t.match(p(d, E))?.groups;
           t = s;
           let i = d.getItem(t, {});
-          typeof i != "object" && (i = {}), e = m.get(i, n);
+          typeof i != "object" && (i = {}), e = b.get(i, n);
           try {
             e = JSON.parse(e)
           } catch {}
@@ -440,7 +440,7 @@
           } = t.match(p(d, E))?.groups;
           t = s;
           let i = d.getItem(t, {});
-          typeof i != "object" && (i = {}), m.set(i, n, r), e = d.setItem(
+          typeof i != "object" && (i = {}), b.set(i, n, r), e = d.setItem(
             t, i);
           break
         }
@@ -481,7 +481,7 @@
           } = t.match(p(d, E))?.groups;
           t = e;
           let n = d.getItem(t);
-          typeof n != "object" && (n = {}), m.unset(n, s), r = d.setItem(
+          typeof n != "object" && (n = {}), b.unset(n, s), r = d.setItem(
             t, n);
           break
         }
@@ -543,8 +543,8 @@
   };
   E = new WeakMap, h(d, "data", null), h(d, "dataFile", "box.dat"), h(d,
     "nodeBackend", null), S(d, E, /^@(?<key>[^.]+)(?:\.(?<path>.*))?$/);
-  var k = d;
-  var y, U, fe, ue, V, X, x = class x {
+  var v = d;
+  var m, U, fe, ue, V, X, x = class x {
     static parse(t) {
       let r = {};
       switch (typeof t) {
@@ -553,19 +553,19 @@
           if (!e) break;
           let s = Object.fromEntries(e.split("&").filter(Boolean).map(
           n => {
-            var b, v;
+            var y, k;
             let [i = "", f = ""] = n.split("=", 2);
-            return [A(b = x, y, X).call(b, i).replace(
-              /\[([^\[\]]+)\]/g, ".$1"), A(v = x, y, X).call(v,
+            return [A(y = x, m, X).call(y, i).replace(
+              /\[([^\[\]]+)\]/g, ".$1"), A(k = x, m, X).call(k,
               f).replace(/\"/g, "")]
           }));
-          Object.keys(s).forEach(n => m.set(r, n, s[n]));
+          Object.keys(s).forEach(n => b.set(r, n, s[n]));
           break
         }
         case "object": {
           if (t !== null) {
             let e = {};
-            Object.keys(t).forEach(s => m.set(e, s, t[s])), r = e
+            Object.keys(t).forEach(s => b.set(e, s, t[s])), r = e
           }
           break
         }
@@ -580,16 +580,16 @@
       let r = [];
       return Object.keys(t).forEach(e => {
         var s;
-        return A(s = x, y, U).call(s, t, e, r)
+        return A(s = x, m, U).call(s, t, e, r)
       }), r.length === 0 ? "" : r.map(([e, s]) => {
         var n, i, f;
-        return `${A(i=x,y,V).call(i,A(n=x,y,fe).call(n,e))}=${A(f=x,y,V).call(f,s)}`
+        return `${A(i=x,m,V).call(i,A(n=x,m,fe).call(n,e))}=${A(f=x,m,V).call(f,s)}`
       }).join("&")
     }
   };
-  y = new WeakSet, U = function(t, r, e) {
+  m = new WeakSet, U = function(t, r, e) {
     var n;
-    let s = m.get(t, r);
+    let s = b.get(t, r);
     if (s !== void 0) {
       if (s === null) {
         e.push([r, ""]);
@@ -598,21 +598,21 @@
       if (Array.isArray(s)) {
         s.forEach((i, f) => {
           var u;
-          i !== void 0 && A(u = x, y, U).call(u, t, `${r}[${f}]`, e)
+          i !== void 0 && A(u = x, m, U).call(u, t, `${r}[${f}]`, e)
         });
         return
       }
-      if (A(n = x, y, ue).call(n, s)) {
+      if (A(n = x, m, ue).call(n, s)) {
         Object.keys(s).forEach(i => {
           var f;
-          return A(f = x, y, U).call(f, t, `${r}.${i}`, e)
+          return A(f = x, m, U).call(f, t, `${r}.${i}`, e)
         });
         return
       }
       e.push([r, String(s)])
     }
   }, fe = function(t) {
-    let [r, ...e] = m.toPath(t);
+    let [r, ...e] = b.toPath(t);
     return e.reduce((s, n) => /^\d+$/.test(n) ? `${s}[${n}]` : `${s}.${n}`,
       r)
   }, ue = function(t) {
@@ -623,15 +623,15 @@
     return encodeURIComponent(t)
   }, X = function(t) {
     return decodeURIComponent(t.replace(/\+/g, " "))
-  }, S(x, y);
+  }, S(x, m);
   var P = x;
   var G = "Zhihu.Clean.Settings.v3",
     Z = "Zhihu.Clean.LastArg.v3",
     ee = "Zhihu.Clean.AnsQ.v1",
-    ke = "https://www.zhihu.com/zhihu-clean-settings",
+    ve = "https://www.zhihu.com/zhihu-clean-settings",
     he =
     "zhihu://hybrid?zh_hide_nav_bar=true&zh_url=https%3A%2F%2Fwww.zhihu.com%2Fzhihu-clean-settings%3Fzh_hide_nav_bar%3Dtrue",
-    me = [{
+    be = [{
       name: "\u9996\u9875",
       items: [{
         k: "homeClub",
@@ -954,9 +954,9 @@
       }]
     }],
     J = {};
-  for (let a of me)
+  for (let a of be)
     for (let t of a.items) J[t.k] = t.def;
-  var ve = {
+  var ke = {
       navi_actions: [{
         token: "scan",
         action_type: "route",
@@ -1135,7 +1135,7 @@
     return t
   }
 
-  function ye() {
+  function me() {
     let a = {};
     if (typeof $argument < "u" && $argument !== null) {
       let t = null;
@@ -1158,9 +1158,9 @@
   }
 
   function te() {
-    let a = ye(),
-      t = k.getItem(Z, null),
-      r = k.getItem(G, null),
+    let a = me(),
+      t = v.getItem(Z, null),
+      r = v.getItem(G, null),
       e = r && typeof r == "object" && !Array.isArray(r) ? {
         ...r
       } : {},
@@ -1170,11 +1170,11 @@
       n = !1,
       i = !1;
     for (let u of Object.keys(a)) {
-      let b = a[u];
-      u in s ? s[u] !== b && (s[u] = b, e[u] = b, n = !0, i = !0) : (s[u] = b,
+      let y = a[u];
+      u in s ? s[u] !== y && (s[u] = y, e[u] = y, n = !0, i = !0) : (s[u] = y,
         n = !0)
     }
-    n && k.setItem(Z, s), i && k.setItem(G, e);
+    n && v.setItem(Z, s), i && v.setItem(G, e);
     let f = {
       ...J
     };
@@ -1201,7 +1201,7 @@
     })
   }
 
-  function be(a, t) {
+  function ye(a, t) {
     let r = JSON.parse(JSON.stringify(a));
     return Array.isArray(r.header_actions) && (r.header_actions = r
         .header_actions.filter(s => {
@@ -1227,7 +1227,7 @@
   }
 
   function ze(a) {
-    let t = JSON.stringify(me),
+    let t = JSON.stringify(be),
       r = JSON.stringify(a);
     return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Zhihu</title><style>:root{--bg:#f2f2f7;--card:#fff;--text:#111;--sub:#6e6e73;--sep:#e5e5ea;--blue:#007aff;--btn:#e5e5ea;--btnt:#111;--off:#d1d1d6}@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#161618;--text:#f2f2f2;--sub:#8e8e93;--sep:#262629;--blue:#0a84ff;--btn:#1c1c1e;--btnt:#e5e5ea;--off:#333336}}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}.nav{position:sticky;top:0;z-index:10;background:var(--bg);padding-top:env(safe-area-inset-top)}.nav-in{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 6px}.back{width:40px;height:40px;border:0;background:none;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.back:active{opacity:.5}.nav-t{font-size:17px;font-weight:600;letter-spacing:.2px}.nav-sp{width:40px;height:40px}.wrap{padding:4px 14px calc(44px + env(safe-area-inset-bottom))}.sub{margin:0 4px 14px;text-align:center;font-size:12px;color:var(--sub);line-height:1.4}.bar{display:flex;gap:8px;margin-bottom:16px}.bar button{flex:1;border:0;border-radius:10px;padding:10px 8px;font-size:13px;font-weight:500;background:var(--btn);color:var(--btnt);cursor:pointer}.bar button:active{opacity:.7}.sec{margin-bottom:16px}.st{margin:0 8px 6px;font-size:12px;font-weight:600;color:var(--sub)}.card{background:var(--card);border-radius:14px;overflow:hidden}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:.5px solid var(--sep)}.row:last-child{border-bottom:0}.rt{font-size:15px;font-weight:500}.rd{margin-top:2px;font-size:12px;color:var(--sub);line-height:1.35}.sw{position:relative;flex:0 0 50px;width:50px;height:30px}.sw input{opacity:0;width:0;height:0}.sl{position:absolute;inset:0;background:var(--off);border-radius:30px;transition:.2s}.sl:before{content:"";position:absolute;width:26px;height:26px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}.sw input:checked+.sl{background:var(--blue)}.sw input:checked+.sl:before{transform:translateX(20px)}.foot{margin:26px 0 0;text-align:center}.au{font-size:13px;color:var(--sub)}.tg{display:inline-block;margin-top:8px;font-size:13px;font-weight:500;color:var(--blue);text-decoration:none}.disc{margin:24px 20px 0;font-size:11.5px;color:var(--sub);line-height:1.9;letter-spacing:.25px;text-align:left}.disc-t{text-align:center;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:10px}.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(28,28,30,.92);color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}</style></head><body><nav class="nav"><div class="nav-in"><button class="back" aria-label="\u8FD4\u56DE" onclick="goBack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="nav-t">Zhihu</div><div class="nav-sp"></div></div></nav><main class="wrap"><p class="sub">\u4FEE\u6539\u914D\u7F6E\u540E\u8BF7\u91CD\u542F\u77E5\u4E4E App \u4EE5\u786E\u4FDD\u5168\u90E8\u751F\u6548</p><div class="bar"><button onclick="setAll(true)">\u5168\u90E8\u9690\u85CF</button><button onclick="setAll(false)">\u5168\u90E8\u6062\u590D</button><button onclick="resetDef()">\u6062\u590D\u9ED8\u8BA4</button></div><div id="app"></div><footer class="foot"><div class="au">\u4F5C\u8005\uFF1A\u674F\u4E5D</div><a class="tg" href="https://t.me/XinG9102" target="_blank" rel="noopener">\u70B9\u51FB\u8DF3\u8F6CTelegram</a><div class="disc"><div class="disc-t">\u514D\u8D23\u58F0\u660E</div>\u672C\u63D2\u4EF6\u4EC5\u4F9B\u5B66\u4E60\u4E0E\u6D4B\u8BD5\u4F7F\u7528 \u7981\u6B62\u7528\u4E8E\u4EFB\u4F55\u5546\u4E1A\u3001\u4FB5\u6743\u53CA\u5176\u4ED6\u8FDD\u6CD5\u573A\u666F \u4F7F\u7528\u8005\u5E94\u81EA\u884C\u9075\u5B88\u6240\u5728\u5730\u6CD5\u5F8B\u6CD5\u89C4\u53CA\u76F8\u5173\u5E73\u53F0\u89C4\u5B9A \u5E76\u72EC\u7ACB\u627F\u62C5\u56E0\u4F7F\u7528\u3001\u4FEE\u6539\u6216\u5206\u53D1\u672C\u9879\u76EE\u6240\u4EA7\u751F\u7684\u5168\u90E8\u98CE\u9669\u4E0E\u8D23\u4EFB \u5305\u62EC\u4F46\u4E0D\u9650\u4E8E\u8D26\u6237\u5F02\u5E38\u3001\u6570\u636E\u4E22\u5931\u3001\u8BBE\u5907\u635F\u574F\u53CA\u5176\u4ED6\u76F4\u63A5\u6216\u95F4\u63A5\u635F\u5931\u7B49 \u4F5C\u8005\u4E0D\u5BF9\u4E0A\u8FF0\u540E\u679C\u627F\u62C5\u4EFB\u4F55\u8D23\u4EFB \u83B7\u53D6\u6216\u4F7F\u7528\u672C\u63D2\u4EF6\u5373\u89C6\u4E3A\u5DF2\u9605\u8BFB\u5E76\u540C\u610F\u672C\u514D\u8D23\u58F0\u660E\u5168\u90E8\u6761\u6B3E</div></footer></main><div class="toast" id="toast"></div><script>const GROUPS=${t};let CFG=${r};function goBack(){const payload={callbackID:"1",module:"browser",action:"closeCurrentPage",params:{}};try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.zhihuNativeApp){window.webkit.messageHandlers.zhihuNativeApp.postMessage(payload);return}}catch{}try{if(window.zhihuNativeApp&&typeof window.zhihuNativeApp.sendToNative==="function"){window.zhihuNativeApp.sendToNative(JSON.stringify(payload));return}}catch{}try{if(window.ReactNativeWebView&&typeof window.ReactNativeWebView.postMessage==="function"){window.ReactNativeWebView.postMessage(JSON.stringify({...payload,messageType:"dispatch"}));return}}catch{}try{if(window.zhihuHybrid&&typeof window.zhihuHybrid==="function"){window.zhihuHybrid("browser/closeCurrentPage").dispatch();return}}catch{}try{if(history.length>1)history.back()}catch{}try{window.close()}catch{}}function showToast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove("show"),1800)}function render(){const root=document.getElementById("app");root.innerHTML=GROUPS.map(g=>'<div class="sec"><div class="st">'+g.name+'</div><div class="card">'+g.items.map(it=>'<div class="row"><div><div class="rt">'+it.t+'</div><div class="rd">'+it.d+'</div></div><label class="sw"><input type="checkbox" '+(CFG[it.k]?'checked':'')+' onchange="toggle(\\''+it.k+'\\',this.checked)"><span class="sl"></span></label></div>').join('')+'</div></div>').join('')}async function save(){try{const r=await fetch('/zhihu-clean-settings/save?data='+encodeURIComponent(JSON.stringify(CFG)));if(r.ok)showToast("\u5DF2\u4FDD\u5B58")}catch(e){showToast("\u4FDD\u5B58\u5931\u8D25")}}function toggle(k,v){CFG[k]=!!v;save()}function setAll(v){for(const k of Object.keys(CFG))CFG[k]=v;render();save()}async function resetDef(){try{const r=await fetch('/zhihu-clean-settings/reset');if(r.ok){const j=await r.json();CFG=j.cfg||CFG;render();showToast("\u5DF2\u6062\u590D\u9ED8\u8BA4")}}catch(e){showToast("\u91CD\u7F6E\u5931\u8D25")}}render();<\/script></body></html>`
   }
@@ -1249,7 +1249,7 @@
       let e = te();
       if (t && typeof t == "object") {
         for (let s of Object.keys(J)) s in t && (e[s] = re(t[s], e[s]));
-        k.setItem(G, e)
+        v.setItem(G, e)
       }
       return l(200, "application/json; charset=utf-8", JSON.stringify({
         ok: !0,
@@ -1257,8 +1257,8 @@
       })), !0
     }
     if (a.includes("/zhihu-clean-settings/reset")) {
-      let t = ye();
-      k.setItem(G, {}), k.removeItem(G), k.setItem(Z, t);
+      let t = me();
+      v.setItem(G, {}), v.removeItem(G), v.setItem(Z, t);
       let r = {
         ...J,
         ...t
@@ -1308,9 +1308,9 @@
         u = i & 7;
       if (u === 0) q(e, n);
       else if (u === 2) {
-        let b = q(e, n),
-          v = n.p + b;
-        if (v > e.length) break;
+        let y = q(e, n),
+          k = n.p + y;
+        if (k > e.length) break;
         if (f === 2) {
           let o = {
               p: n.p
@@ -1318,7 +1318,7 @@
             g = "",
             C = -1,
             M = -1;
-          for (; o.p < v;) {
+          for (; o.p < k;) {
             let ae = q(e, o),
               se = Math.floor(ae / 8),
               W = ae & 7;
@@ -1326,7 +1326,7 @@
             else if (W === 2) {
               let ne = q(e, o),
                 D = o.p + ne;
-              if (D > v) break;
+              if (D > k) break;
               if (se === 1) g = Ne(e, o.p, ne);
               else if (se === 2) {
                 let I = {
@@ -1353,7 +1353,7 @@
           g && r.has(g) && C >= 0 && M === 1 && e[C] !== 48 && (e[C] = 48,
             s = !0)
         }
-        n.p = v
+        n.p = k
       } else if (u === 5) n.p += 4;
       else if (u === 1) n.p += 8;
       else break
@@ -1365,14 +1365,17 @@
   }
 
   function le(a, t) {
-    !a || typeof a != "object" || (t.ansClub && a.third_business && typeof a
-      .third_business == "object" && (delete a.third_business.ring, delete a
-        .third_business.rings), t.ansSearch && (a.third_business && typeof a
-        .third_business == "object" && delete a.third_business
-        .related_queries, a.search_word && Array.isArray(a.search_word
-          .queries) && (a.search_word.queries = [])), t.ansFloatSearch &&
-      delete a.float_search_word, t.ansHotCmt && (delete a.top_hot_comment,
-        delete a.hot_comment), t.ansAudio && delete a.podcast_audio_enter, t
+    !a || typeof a != "object" || (a.third_business && typeof a
+      .third_business == "object" && (delete a.third_business.topic,
+        delete a.third_business.topics, delete a.third_business.banner,
+        delete a.third_business.activity, delete a.third_business
+        .red_packet, delete a.third_business.brand, t.ansClub && (delete a
+          .third_business.ring, delete a.third_business.rings), t
+        .ansSearch && delete a.third_business.related_queries), t
+      .ansSearch && a.search_word && Array.isArray(a.search_word.queries) &&
+      (a.search_word.queries = []), t.ansFloatSearch && delete a
+      .float_search_word, t.ansHotCmt && (delete a.top_hot_comment, delete a
+        .hot_comment), t.ansAudio && delete a.podcast_audio_enter, t
       .ansAISummary && (a.load_er = !1, a.er_tips && typeof a.er_tips ==
         "object" && (a.er_tips.is_load_er_cache = !1, a.er_tips
           .load_http_data = !1), delete a.ai_summary, delete a
@@ -1423,7 +1426,7 @@
 
   function L(a) {
     if (!Array.isArray(a) || a.length === 0) return;
-    let t = k.getItem(ee, null),
+    let t = v.getItem(ee, null),
       r = t && typeof t == "object" && !Array.isArray(t) ? {
         ...t
       } : {},
@@ -1438,7 +1441,7 @@
     let s = Object.keys(r);
     if (s.length > 120)
       for (let n = 0; n < s.length - 120; n++) delete r[s[n]];
-    k.setItem(ee, r)
+    v.setItem(ee, r)
   }
 
   function pe(a, t) {
@@ -1449,7 +1452,7 @@
 
   function je(a) {
     if (!a) return "";
-    let t = k.getItem(ee, null);
+    let t = v.getItem(ee, null);
     return t && typeof t == "object" && t[String(a)] ? String(t[String(a)]) :
       ""
   }
@@ -1510,18 +1513,19 @@
       return e.banner = JSON.stringify({
         ads: []
       }), JSON.stringify(e);
-    if (/\/commercial_api\/(answer|article)\/\d+\/bottom-v2(\?|$)/.test(a))
-      return JSON.stringify({
-        adjson: JSON.stringify({
-          ads: []
-        })
-      });
     if (
-      /\/(commercial_api\/(real_time_second_floor_v2|real_time_pull_refresh_v2|app_float_layer|search_eggs|banners_v3\/app_float_corner)|ad-style-service\/request)(\?|$)/
+      /\/commercial_api\/(answer|article|question|pin)\/\d+\/bottom-v2(\?|$)/
+      .test(a)) return JSON.stringify({
+      adjson: JSON.stringify({
+        ads: []
+      })
+    });
+    if (
+      /\/(commercial_api\/(real_time_second_floor_v2|real_time_pull_refresh_v2|app_float_layer|search_eggs|banners_v3\/app_float_corner|(answer|article|question|pin)\/\d+\/[^/?]+)|ad-style-service\/request|(?:api\/v\d+\/)?brand\/questions?\/\d+\/(?:activity\/.+|card|brand_info)|brand\/question\/lottery\/answer\/\d+\/info|api\/v1\/(?:blue_page\/blue_box(?:\/.+)?|coin_center\/client\/content_config))(\?|$)/
       .test(a)) return "{}";
-    if (/\/topstory\/recommend(\?|$)/.test(a)) return delete e.ad_info, Array
-      .isArray(e.data) && (e.data = e.data.filter(s => !j(s)), L(Y(e
-      .data))), JSON.stringify(e);
+    if (/\/topstory\/recommend(\?|$)/.test(a)) return delete e.ad_info,
+      delete e.fresh_text, Array.isArray(e.data) && (e.data = e.data.filter(
+        s => !j(s)), L(Y(e.data))), JSON.stringify(e);
     if (/\/topstory\/hot-lists?\/everyone-seeing(\?|$)/.test(a)) return r
       .hotWatching ? JSON.stringify({
         data: [],
@@ -1535,10 +1539,10 @@
       }) : (delete e.ad_info, Array.isArray(e.data) && (e.data = e.data
         .filter(s => !j(s))), JSON.stringify(e));
     if (/\/topstory\/hot-lists?\/[^/?]+(\?|$)/.test(a)) return delete e
-      .ad_info, Array.isArray(e.data) && (e.data = e.data.filter(s => !j(
-        s))), r.hotWatching && Array.isArray(e.modules_order) && (e
-        .modules_order = e.modules_order.filter(s => s !==
-          "everyone_seeing")), JSON.stringify(e);
+      .ad_info, delete e.fresh_text, Array.isArray(e.data) && (e.data = e
+        .data.filter(s => !j(s))), r.hotWatching && Array.isArray(e
+        .modules_order) && (e.modules_order = e.modules_order.filter(s =>
+        s !== "everyone_seeing")), JSON.stringify(e);
     if (/\/root\/tab\/v2(\?|$)/.test(a)) return Array.isArray(e.tab_list) && (
       e.tab_list = e.tab_list.filter(s => !(!s || r.homeClub && (s
           .tab_type === "activity" || s.activity_tab_id) || r
@@ -1588,7 +1592,7 @@
     if (/\/content-distribution-core\/bubble\/common\/show(\?|$)/.test(a))
       return r.homeBubble ? (l(200, "application/json; charset=utf-8", "{}"),
         !0) : !1;
-    if (/\/people\/sidebar_card(\?|$)/.test(a)) return be(e, r);
+    if (/\/people\/sidebar_card(\?|$)/.test(a)) return ye(e, r);
     if (/\/unify-consumption\/convenient_entrance_panel(\?|$)/.test(a)) {
       let s = Array.isArray(e.tabList),
         n = s ? e.tabList : Array.isArray(e.tab_list) ? e.tab_list : null;
@@ -1645,13 +1649,13 @@
       r.flRecFollow && (e.friend_list = [], e.recommend_follow_text = "", e
         .recommend_follow_more_text = ""), r.flContact && r.flRecFollow && (
         e.is_hit_ab = !1), JSON.stringify(e);
-    if (/\/moments_v3(\?|$)/.test(a)) return delete e.ad_info, Array.isArray(e
-      .data) && (e.data = e.data.filter(s => !s || typeof s != "object" ?
-      !0 : !(j(s) || r.flRecFeed && (s.type ===
-        "moments_recommend_followed_group" || s.attached_info ===
-        "\u7528\u6237\u63A8\u8350\u5361\u7247" || typeof s
-        .group_text == "string" && s.group_text.includes(
-          "\u4E3A\u4F60\u63A8\u8350")))), L(Y(e.data))), JSON.stringify(e);
+    if (/\/moments_v3(\?|$)/.test(a)) return delete e.ad_info, delete e
+      .fresh_text, Array.isArray(e.data) && (e.data = e.data.filter(s => !
+        s || typeof s != "object" ? !0 : !(j(s) || r.flRecFeed && (s
+          .type === "moments_recommend_followed_group" || s
+          .attached_info === "\u7528\u6237\u63A8\u8350\u5361\u7247" ||
+          typeof s.group_text == "string" && s.group_text.includes(
+            "\u4E3A\u4F60\u63A8\u8350")))), L(Y(e.data))), JSON.stringify(e);
     if (/\/me\/guides(\?|$)/.test(a)) return Array.isArray(e.actions) && (e
       .actions = e.actions.filter(s => !s || typeof s != "object" ? !0 : !
         (s.show_page === "push_open" || typeof s.guide_name == "string" &&
@@ -1701,9 +1705,12 @@
       .test(a)) return delete e.ad_info, delete e.adjson, delete e.ad, Array
       .isArray(e.data) && (e.data = e.data.filter(s => !j(s))), JSON
       .stringify(e);
-    if (/\/pins\/v2\/\d+(\?|$)/.test(a)) return r.pinSearch && e
-      .third_business && typeof e.third_business == "object" && delete e
-      .third_business.related_queries, r.ansFloatSearch && delete e
+    if (/\/pins\/v2\/\d+(\?|$)/.test(a)) return e.third_business && typeof e
+      .third_business == "object" && (delete e.third_business.topic,
+        delete e.third_business.topics, delete e.third_business.banner,
+        delete e.third_business.activity, delete e.third_business
+        .red_packet, delete e.third_business.brand, r.pinSearch && delete e
+        .third_business.related_queries), r.ansFloatSearch && delete e
       .float_search_word, JSON.stringify(e);
     if (/\/related_recommend\/feed\/waterfall(\?|$)/.test(a)) return r
       .pinRelRec ? JSON.stringify({
@@ -1743,21 +1750,21 @@
         f = i && i[1] ? i[1] : "",
         u = n === "answer" && f ? je(f) : "";
       if (Array.isArray(e.data)) {
-        let b = e.data.filter(o => o && o.type === "answer").length,
-          v = new Set;
+        let y = e.data.filter(o => o && o.type === "answer").length,
+          k = new Set;
         for (let o of e.data) {
           if (!o || typeof o != "object") continue;
           let g = o.question && o.question.id ? String(o.question.id) : "",
             C = !!(o.header && (o.header.text || o.header.action_url)),
             M = !!(o.ad_info && typeof o.ad_info.data == "string" && o.ad_info
               .data.includes("ad_id"));
-          g && (C || M) && v.add(g)
+          g && (C || M) && k.add(g)
         }
         if (!u && n === "answer")
           for (let o of e.data) {
             if (!o || o.type !== "answer") continue;
             let g = o.question && o.question.id ? String(o.question.id) : "";
-            if (g && !v.has(g) && !(o.header && (o.header.text || o.header
+            if (g && !k.has(g) && !(o.header && (o.header.text || o.header
                 .action_url))) {
               u = g, f && pe(f, u);
               break
@@ -1774,12 +1781,12 @@
                 .header.action_url)) return !1;
             let g = o.question && o.question.id ? String(o.question.id) :
               "";
-            if (g && v.has(g) || u && g && g !== u) return !1
+            if (g && k.has(g) || u && g && g !== u) return !1
           }
           return !0
         });
         for (let o of e.data) le(o, r);
-        r.ansNext && b > 0 && e.data.length === 0 && (e.paging = {
+        r.ansNext && y > 0 && e.data.length === 0 && (e.paging = {
           ...e.paging || {},
           is_end: !0,
           next: ""
@@ -1814,7 +1821,7 @@
       return t.homeBubble ? (l(200, "application/json; charset=utf-8", "{}"),
         !0) : !1;
     if (/\/people\/sidebar_card(\?|$)/.test(a)) return l(200,
-      "application/json; charset=utf-8", be(ve, t)), !0;
+      "application/json; charset=utf-8", ye(ke, t)), !0;
     if (/\/search\/preset_words(\?|$)/.test(a)) return t.sPreset ? (l(200,
       "application/json; charset=utf-8",
       '{"preset_words":{"words":[]},"words":[]}'), !0) : !1;
@@ -1862,6 +1869,8 @@
       /\/commercial_api\/(answer|article|question|pin)\/\d+\/bottom-v2(\?|$)/
       .test(a) ? (l(200, "application/json; charset=utf-8",
         '{"adjson":"{\\"ads\\":[]}"}'), !0) :
+      /\/((?:api\/v\d+\/)?brand\/questions?\/\d+\/(?:activity\/.+|card|brand_info)|brand\/question\/lottery\/answer\/\d+\/info|api\/v1\/(?:blue_page\/blue_box(?:\/.+)?|coin_center\/client\/content_config)|commercial_api\/(answer|article|question|pin)\/\d+\/[^/?]+)(\?|$)/
+      .test(a) ? (l(200, "application/json; charset=utf-8", "{}"), !0) :
       /\/api\/v4\/search\/related_queries\/(answer|article|pin)\/\d+(\?|$)/
       .test(a) ? t.ansSearch ? (l(200, "application/json; charset=utf-8",
         '{"queries":[]}'), !0) : !1 :
@@ -1903,7 +1912,7 @@
         O({});
         return
       }
-      if (t.startsWith(ke)) {
+      if (t.startsWith(ve)) {
         Oe(t);
         return
       }
