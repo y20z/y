@@ -465,7 +465,14 @@ function main() {
 
     try {
       if (path.extname(file).toLowerCase() === ".js") {
-        report.add(relative, "skipped", 0, ["JavaScript 脚本转换尚未实现，源文件未修改。"], "");
+        files.write(output, files.read(file));
+        report.add(
+          relative,
+          "partial",
+          0,
+          ["JavaScript 正文已原样复制，未转换运行时 API；请确认目标平台的脚本接口兼容性。"],
+          path.relative(config.root, output)
+        );
         return;
       }
 
