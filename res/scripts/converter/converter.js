@@ -397,17 +397,17 @@ function RemoteProxy(parser) {
           return unchanged;
         }
       }
-      if (!foundTag) {
-        report.warn("第 " + item.lineNumber + " 行：QX server_remote 缺少 tag，无法生成 Loon 订阅名称，已保留原文。");
+      if (!foundTag || /[,=\r\n]/.test(tag)) {
+        report.warn("第 " + item.lineNumber + " 行：QX server_remote 的 tag 缺失或包含不支持的分隔符，已保留原文。");
         return unchanged;
       }
     }
 
     const result = source === "loon"
-      ? [url, "tag=" + tag, ...(enabled ? ["enabled=" + enabled] : [])]
+      ? [url, "tag=" + parser.joinFields([tag]), ...(enabled ? ["enabled=" + enabled] : [])]
       : [tag + " = " + url, ...(enabled ? ["enabled=" + enabled] : [])];
     return {
-      content: source === "loon" ? parser.joinFields(result) : result.join(","),
+      content: result.join(", "),
       converted: true
     };
   }
