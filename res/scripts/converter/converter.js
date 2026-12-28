@@ -647,7 +647,7 @@ function Report() {
 
     for (const item of records) {
       lines.push("### " + item.status + " · " + item.file);
-      lines.push("- 成功转换规则：" + item.converted);
+      lines.push("- 成功转换条目：" + item.converted);
       if (item.output) lines.push("- 输出文件：" + item.output);
       if (item.warnings.length) {
         lines.push("- 警告：");
