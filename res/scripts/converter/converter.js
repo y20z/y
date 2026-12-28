@@ -192,22 +192,23 @@ function MitM(parser) {
   function convertLine(item, source, report) {
     if (item.section?.toLowerCase() !== "mitm") return null;
     const value = item.raw.trim();
-    if (!value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//")) return item.raw;
+    const unchanged = { content: item.raw, converted: false };
+    if (!value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//")) return unchanged;
 
     const match = value.match(/^hostname\s*=\s*(.*?)\s*$/i);
     if (!match) {
       report.warn("第 " + item.lineNumber + " 行：MitM 参数没有已确认的等价映射，已保留原文。");
-      return item.raw;
+      return unchanged;
     }
 
-    if (!match[1]) return item.raw;
+    if (!match[1]) return unchanged;
     const hosts = parser.splitFields(match[1]);
     if (!hosts || hosts.some(host => !host || host.startsWith("-"))) {
       report.warn("第 " + item.lineNumber + " 行：hostname 包含无法确认兼容性的排除项或字段，已保留原文。");
-      return item.raw;
+      return unchanged;
     }
 
-    return "hostname = " + parser.joinFields(hosts);
+    return { content: "hostname = " + parser.joinFields(hosts), converted: true };
   }
 
   return { convertLine };
@@ -318,8 +319,8 @@ function Loon(parser, rewrite, script, plugin, mitm) {
       if (parser.isComment(item.raw)) return item.raw;
       const mitmLine = mitm.convertLine(item, "loon", report);
       if (mitmLine !== null) {
-        converted++;
-        return mitmLine;
+        if (mitmLine.converted) converted++;
+        return mitmLine.content;
       }
       const rewriteLine = rewrite.convertLine(item, "loon", report);
       if (rewriteLine !== null) {
