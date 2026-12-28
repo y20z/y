@@ -420,8 +420,8 @@ function QuanX(parser, rewrite, script, mitm) {
       if (script.inspectLine(item, "quanx", report)) return item.raw;
       const mitmLine = mitm.convertLine(item, "quanx", report);
       if (mitmLine !== null) {
-        if (mitmLine !== item.raw) converted++;
-        return mitmLine;
+        if (mitmLine.converted) converted++;
+        return mitmLine.content;
       }
       const rewriteLine = rewrite.convertLine(item, "quanx", report);
       if (rewriteLine !== null) {
