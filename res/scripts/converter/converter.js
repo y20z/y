@@ -157,7 +157,11 @@ function Rewrite() {
       match = value.match(/^(\S+)\s+(302|307)\s+(\S+)$/i);
       if (match) return match[1] + " url " + match[2] + " " + match[3];
 
-      report.warn("第 " + item.lineNumber + " 行：Loon Rewrite 不是已验证的拒绝或重定向语法，已保留原文。");
+      if (/^\S+\s+reject$/i.test(value)) {
+        report.warn("第 " + item.lineNumber + " 行：Loon reject 与 Quantumult X reject 的连接处理行为不同，已保留原文。");
+      } else {
+        report.warn("第 " + item.lineNumber + " 行：Loon Rewrite 不是已验证的拒绝或重定向语法，已保留原文。");
+      }
       return item.raw;
     }
 
@@ -168,7 +172,11 @@ function Rewrite() {
       match = value.match(/^(\S+)\s+url\s+(302|307)\s+(\S+)$/i);
       if (match) return match[1] + " " + match[2] + " " + match[3];
 
-      report.warn("第 " + item.lineNumber + " 行：Quantumult X Rewrite 不是已验证的拒绝或重定向语法，已保留原文。");
+      if (/^\S+\s+url\s+reject$/i.test(value)) {
+        report.warn("第 " + item.lineNumber + " 行：Quantumult X reject 与 Loon reject 的连接处理行为不同，已保留原文。");
+      } else {
+        report.warn("第 " + item.lineNumber + " 行：Quantumult X Rewrite 不是已验证的拒绝或重定向语法，已保留原文。");
+      }
       return item.raw;
     }
 
@@ -261,7 +269,12 @@ function Loon(parser, rewrite) {
 
       const result = convertRule(fields);
       if (!result) {
-        report.warn("第 " + item.lineNumber + " 行：规则类型、参数或选项没有已确认的等价写法，已保留原文：" + item.raw.trim());
+        const reason = fields[2]?.toLowerCase() === "reject"
+          ? "REJECT 策略在两端的连接处理行为不同"
+          : fields.length > 3
+            ? "包含目标平台不支持或语义未确认的规则选项"
+            : "规则类型或策略没有已确认的等价写法";
+        report.warn("第 " + item.lineNumber + " 行：" + reason + "，已保留原文：" + item.raw.trim());
         return item.raw;
       }
 
@@ -351,7 +364,12 @@ function QuanX(parser, rewrite) {
       const originalType = fields[0].toUpperCase();
       const result = convertRule(fields);
       if (!result) {
-        report.warn("第 " + item.lineNumber + " 行：规则类型、参数或选项没有已确认的等价写法，已保留原文：" + item.raw.trim());
+        const reason = fields[2]?.toLowerCase() === "reject"
+          ? "reject 策略在两端的连接处理行为不同"
+          : fields.length > 3
+            ? "包含目标平台不支持或语义未确认的规则选项"
+            : "规则类型或策略没有已确认的等价写法";
+        report.warn("第 " + item.lineNumber + " 行：" + reason + "，已保留原文：" + item.raw.trim());
         return item.raw;
       }
 
