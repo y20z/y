@@ -142,7 +142,7 @@ func main() {
 // run 读取配置、构建任务、并发同步资源并生成报告。
 func run() error {
 	// 读取并校验统一配置，后续所有下载任务均由 input 配置生成。
-	data, err := os.ReadFile("res/scripts/config.json")
+	data, err := os.ReadFile("res/scripts/vendor/config.json")
 	if err != nil {
 		return err
 	}
@@ -377,7 +377,7 @@ func run() error {
 	}
 	printSummary(s.results)
 	if hasSyncFailures(s.results) {
-		return errors.New("资源同步存在失败项，请检查 res/scripts/report.md")
+		return errors.New("资源同步存在失败项，请检查 res/scripts/vendor/report.md")
 	}
 	return nil
 }
@@ -1287,14 +1287,14 @@ func writeReport(results []result) error {
 	}
 	report := []byte(b.String())
 	// 若报告正文未变，仅更新时间变化时复用旧正文，减少无意义的 diff。
-	if old, err := os.ReadFile("res/scripts/report.md"); err == nil {
+	if old, err := os.ReadFile("res/scripts/vendor/report.md"); err == nil {
 		oldParts := strings.SplitN(string(old), "\n\n", 2)
 		newParts := strings.SplitN(string(report), "\n\n", 2)
 		if len(oldParts) == 2 && len(newParts) == 2 && oldParts[1] == newParts[1] {
 			report = []byte(oldParts[0] + "\n\n" + newParts[1])
 		}
 	}
-	return atomicWrite("res/scripts/report.md", report)
+	return atomicWrite("res/scripts/vendor/report.md", report)
 }
 
 // writeDiff 将差异文件嵌入 Markdown 报告。
@@ -1333,6 +1333,6 @@ func printSummary(results []result) {
 	fmt.Println("========== Resource Sync ==========")
 	fmt.Printf("资源：%d | 新增：%d | 更新：%d | 删除：%d | 无变化：%d | 下载失败：%d | 写入失败：%d | 上游空文件：%d\n",
 		len(results), counts["新增"], counts["更新"], counts["删除"], counts["无变化"], counts["下载失败"], counts["写入失败"], counts["上游空文件"])
-	fmt.Println("报告：res/scripts/report.md")
+	fmt.Println("报告：res/scripts/vendor/report.md")
 	fmt.Println("=====================================")
 }
