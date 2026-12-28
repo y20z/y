@@ -63,26 +63,60 @@ function Files() {
   return { scan, read, write };
 }
 
-// 解析模块：按行保留原始文本和区块信息，为平台转换提供统一输入。
+// 解析模块：识别区块、解析带引号字段，并保留每一行的原始内容。
 function Parser() {
-  // 子模块：识别注释与空行，避免将说明文字当作配置指令。
+  // 子模块：识别空行和配置注释，不把注释误判为可执行配置。
   function isComment(line) {
     const value = line.trim();
-    return !value || value.startsWith("#") || value.startsWith(";");
+    return !value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//");
   }
 
-  // 子模块：判断当前区块是否承载本地规则。
-  function isRuleSection(section) {
-    return !section || ["rule", "filter_local"].includes(section.toLowerCase());
+  // 子模块：解析逗号分隔字段，支持双引号字段和双引号转义。
+  function splitFields(line) {
+    const fields = [];
+    let value = "";
+    let quoted = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const char = line[i];
+
+      if (char === '"') {
+        if (quoted && line[i + 1] === '"') {
+          value += '"';
+          i++;
+        } else {
+          quoted = !quoted;
+        }
+      } else if (char === "," && !quoted) {
+        fields.push(value.trim());
+        value = "";
+      } else {
+        value += char;
+      }
+    }
+
+    if (quoted) return null;
+    fields.push(value.trim());
+    return fields;
   }
 
-  // 子模块：解析规则行的逗号分隔字段；不识别带引号的复杂 CSV 语法。
+  // 子模块：序列化字段，只有包含逗号或双引号时才添加引号。
+  function joinFields(fields) {
+    return fields.map(value => {
+      const text = String(value);
+      return /[",\r\n]/.test(text)
+        ? '"' + text.replace(/"/g, '""') + '"'
+        : text;
+    }).join(", ");
+  }
+
+  // 子模块：解析规则行，保留规则类型、参数和策略字段。
   function parseRule(line) {
-    const fields = line.split(",").map(value => value.trim());
-    return fields.length >= 3 && fields[0] ? fields : null;
+    const fields = splitFields(line);
+    return fields && fields.length >= 2 && fields[0] ? fields : null;
   }
 
-  // 子模块：拆分配置行并记录所属区块，原始行内容始终保留。
+  // 子模块：记录区块、行号和原始文本，供适配器精确定位问题。
   function parse(content) {
     const newline = content.includes("\r\n") ? "\r\n" : "\n";
     const lines = content.replace(/\r\n/g, "\n").split("\n");
@@ -90,70 +124,80 @@ function Parser() {
 
     return {
       newline,
-      lines: lines.map(raw => {
+      lines: lines.map((raw, index) => {
         const match = raw.match(/^\s*\[([^\]]+)\]\s*$/);
-        const item = { raw, section, header: Boolean(match) };
-        if (match) {
-          section = match[1];
-          item.section = section;
-        }
-        return item;
+        if (match) section = match[1];
+        return {
+          raw,
+          section,
+          lineNumber: index + 1,
+          header: Boolean(match)
+        };
       })
     };
   }
 
-  return { isComment, isRuleSection, parseRule, parse };
+  return { isComment, splitFields, joinFields, parseRule, parse };
 }
 
-// Loon 适配器：识别 Loon 规则格式，并生成 Quantumult X 可识别的规则写法。
+// Loon 适配器：仅转换双方规则语义明确对应的类型和选项。
 function Loon(parser) {
-  // 子模块：映射双方语义明确对应的规则类型。
+  // 子模块：建立已核对的 Loon 到 Quantumult X 规则类型映射。
   const ruleTypes = {
     "DOMAIN": "host",
     "DOMAIN-SUFFIX": "host-suffix",
     "DOMAIN-KEYWORD": "host-keyword",
+    "DOMAIN-WILDCARD": "host-wildcard",
     "IP-CIDR": "ip-cidr",
     "IP-CIDR6": "ip6-cidr",
     "GEOIP": "geoip",
+    "IP-ASN": "ip-asn",
     "USER-AGENT": "user-agent"
   };
 
-  // 子模块：转换规则类型和常见策略名称，其他字段保持原样。
-  function convertRule(fields, report) {
-    const type = ruleTypes[fields[0].toUpperCase()];
+  // 子模块：仅转换已确认等价的规则；未知策略名称按自定义策略原样保留。
+  function convertRule(fields) {
+    const originalType = fields[0].toUpperCase();
+    const type = ruleTypes[originalType];
     if (!type) return null;
 
+    if (originalType === "USER-AGENT" && fields.length < 3) return null;
+    if (fields.length < 3) return null;
+
+    const options = fields.slice(3);
+    if (options.some(value => value.toLowerCase() !== "no-resolve")) return null;
+    if (options.length && !["IP-CIDR", "IP-CIDR6", "IP-ASN", "GEOIP"].includes(originalType)) return null;
+
     fields[0] = type;
-    const action = fields[2].toUpperCase();
-    if (["DIRECT", "PROXY", "REJECT"].includes(action)) {
-      fields[2] = action.toLowerCase();
-    } else {
-      report.warn("未确认的 Loon 策略名称：" + fields[2]);
-    }
-    return fields.join(", ");
+    fields[2] = fields[2].toUpperCase();
+    return parser.joinFields(fields);
   }
 
-  // 子模块：逐行转换规则；无法确认兼容性的内容保留并写入警告。
+  // 子模块：处理 FINAL 和普通规则，无法转换的行保持原文并附带行号。
   function convert(document, report) {
     let converted = 0;
     const lines = document.lines.map(item => {
-      if (item.header && item.raw.trim().toLowerCase() === "[rule]") {
-        return "[filter_local]";
-      }
-
-      if (parser.isComment(item.raw) || !parser.isRuleSection(item.section)) {
-        if (!item.header && item.raw.trim()) {
-          report.warn("未转换的 Loon 区块内容：" + item.raw.trim());
-        }
+      if (item.header) {
+        if (item.raw.trim().toLowerCase() === "[rule]") return "[filter_local]";
         return item.raw;
       }
 
-      const fields = parser.parseRule(item.raw);
-      if (!fields) return item.raw;
+      if (parser.isComment(item.raw) || item.section?.toLowerCase() !== "rule") return item.raw;
 
-      const result = convertRule(fields, report);
+      const fields = parser.parseRule(item.raw);
+      if (!fields) {
+        report.warn("第 " + item.lineNumber + " 行：无法解析规则字段，已保留原文。");
+        return item.raw;
+      }
+
+      if (fields[0].toUpperCase() === "FINAL" && fields.length === 2) {
+        converted++;
+        return parser.joinFields(["final", fields[1]]);
+      }
+
+      const result = convertRule(fields);
       if (!result) {
-        report.warn("不支持或无法确认对应关系的 Loon 规则：" + item.raw.trim());
+        report.warn("第 " + item.lineNumber + " 行：规则类型、参数或选项没有已确认的等价写法，已保留原文：" + item.raw.trim());
         return item.raw;
       }
 
@@ -167,55 +211,61 @@ function Loon(parser) {
   return { convert };
 }
 
-// Quantumult X 适配器：识别 Quantumult X 本地规则格式，并生成 Loon 规则写法。
+// Quantumult X 适配器：仅转换双方规则语义明确对应的类型和选项。
 function QuanX(parser) {
-  // 子模块：映射双方语义明确对应的规则类型。
+  // 子模块：建立已核对的 Quantumult X 到 Loon 规则类型映射。
   const ruleTypes = {
     "HOST": "DOMAIN",
     "HOST-SUFFIX": "DOMAIN-SUFFIX",
     "HOST-KEYWORD": "DOMAIN-KEYWORD",
+    "HOST-WILDCARD": "DOMAIN-WILDCARD",
     "IP-CIDR": "IP-CIDR",
     "IP6-CIDR": "IP-CIDR6",
     "GEOIP": "GEOIP",
+    "IP-ASN": "IP-ASN",
     "USER-AGENT": "USER-AGENT"
   };
 
-  // 子模块：转换规则类型和常见策略名称，其他字段保持原样。
-  function convertRule(fields, report) {
-    const type = ruleTypes[fields[0].toUpperCase()];
-    if (!type) return null;
+  // 子模块：保留自定义策略名称，只规范化 Loon 内置策略。
+  function convertRule(fields) {
+    const originalType = fields[0].toUpperCase();
+    const type = ruleTypes[originalType];
+    if (!type || fields.length < 3) return null;
+
+    const options = fields.slice(3);
+    if (options.some(value => value.toLowerCase() !== "no-resolve")) return null;
+    if (options.length && !["IP-CIDR", "IP6-CIDR", "IP-ASN", "GEOIP"].includes(originalType)) return null;
 
     fields[0] = type;
-    const action = fields[2].toLowerCase();
-    if (["direct", "proxy", "reject"].includes(action)) {
-      fields[2] = action.toUpperCase();
-    } else {
-      report.warn("未确认的 Quantumult X 策略名称：" + fields[2]);
-    }
-    return fields.join(", ");
+    fields[2] = fields[2].toUpperCase();
+    return parser.joinFields(fields);
   }
 
-  // 子模块：逐行转换规则；无法确认兼容性的内容保留并写入警告。
+  // 子模块：处理 final 和普通规则；未支持区块不参与转换。
   function convert(document, report) {
     let converted = 0;
     const lines = document.lines.map(item => {
-      if (item.header && item.raw.trim().toLowerCase() === "[filter_local]") {
-        return "[Rule]";
-      }
-
-      if (parser.isComment(item.raw) || !parser.isRuleSection(item.section)) {
-        if (!item.header && item.raw.trim()) {
-          report.warn("未转换的 Quantumult X 区块内容：" + item.raw.trim());
-        }
+      if (item.header) {
+        if (item.raw.trim().toLowerCase() === "[filter_local]") return "[Rule]";
         return item.raw;
       }
 
-      const fields = parser.parseRule(item.raw);
-      if (!fields) return item.raw;
+      if (parser.isComment(item.raw) || item.section?.toLowerCase() !== "filter_local") return item.raw;
 
-      const result = convertRule(fields, report);
+      const fields = parser.parseRule(item.raw);
+      if (!fields) {
+        report.warn("第 " + item.lineNumber + " 行：无法解析规则字段，已保留原文。");
+        return item.raw;
+      }
+
+      if (fields[0].toLowerCase() === "final" && fields.length === 2) {
+        converted++;
+        return parser.joinFields(["FINAL", fields[1]]);
+      }
+
+      const result = convertRule(fields);
       if (!result) {
-        report.warn("不支持或无法确认对应关系的 Quantumult X 规则：" + item.raw.trim());
+        report.warn("第 " + item.lineNumber + " 行：规则类型、参数或选项没有已确认的等价写法，已保留原文：" + item.raw.trim());
         return item.raw;
       }
 
