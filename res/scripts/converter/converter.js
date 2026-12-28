@@ -317,7 +317,102 @@ function RemoteRule(parser) {
   return { convertLine };
 }
 
-// Script 模块：识别脚本声明；脚本触发条件和运行时 API 不等价时不强制转换。
+// Remote Proxy 模块：只迁移双方共有的订阅 URL、标签和启用状态。
+function RemoteProxy(parser) {
+  // 子模块：限制为 HTTP(S) 订阅，并拒绝任何未确认等价的订阅参数。
+  function convertLine(item, source, report) {
+    const section = item.section?.toLowerCase();
+    const expected = source === "loon" ? "remote proxy" : "server_remote";
+    if (section !== expected) return null;
+
+    const value = item.raw.trim();
+    const unchanged = { content: item.raw, converted: false };
+    if (!value || value.startsWith("#") || value.startsWith(";") || value.startsWith("//")) return unchanged;
+
+    let url;
+    let tag;
+    let options;
+    if (source === "loon") {
+      const match = value.match(/^(.+?)\\s*=\\s*(https?:\\/\\/\\S+)(.*)$/i);
+      if (!match) {
+        report.warn("第 " + item.lineNumber + " 行：Loon Remote Proxy 不是已识别的名称与 HTTP(S) 订阅格式，已保留原文。");
+        return unchanged;
+      }
+      tag = match[1].trim();
+      url = match[2];
+      options = match[3].trim();
+      if (!tag) return unchanged;
+      if (options.startsWith(",")) options = options.slice(1).trim();
+    } else {
+      const fields = parser.splitFields(value);
+      if (!fields || !/^https?:\\/\\//i.test(fields[0])) {
+        report.warn("第 " + item.lineNumber + " 行：QX server_remote 不是 HTTP(S) 订阅 URL，已保留原文。");
+        return unchanged;
+      }
+      url = fields[0];
+      options = fields.slice(1).join(",");
+    }
+
+    let enabled = null;
+    if (options) {
+      const fields = parser.splitFields(options);
+      if (!fields) {
+        report.warn("第 " + item.lineNumber + " 行：远程节点订阅参数无法解析，已保留原文。");
+        return unchanged;
+      }
+      for (const field of fields) {
+        const index = field.indexOf("=");
+        if (index < 1 || field.slice(0, index).trim().toLowerCase() !== "enabled" || enabled !== null) {
+          report.warn("第 " + item.lineNumber + " 行：远程节点订阅包含未确认等价的参数，已保留原文。");
+          return unchanged;
+        }
+        enabled = field.slice(index + 1).trim().toLowerCase();
+        if (!["true", "false"].includes(enabled)) {
+          report.warn("第 " + item.lineNumber + " 行：远程节点 enabled 仅支持 true 或 false，已保留原文。");
+          return unchanged;
+        }
+      }
+    }
+
+    if (source === "quanx") {
+      const fields = parser.splitFields(value);
+      const params = fields.slice(1);
+      let foundTag = false;
+      let foundEnabled = false;
+      for (const field of params) {
+        const index = field.indexOf("=");
+        const key = index < 1 ? "" : field.slice(0, index).trim().toLowerCase();
+        const val = index < 1 ? "" : field.slice(index + 1).trim();
+        if (key === "tag" && !foundTag && val) {
+          tag = val;
+          foundTag = true;
+        } else if (key === "enabled" && !foundEnabled && /^(true|false)$/i.test(val)) {
+          enabled = val.toLowerCase();
+          foundEnabled = true;
+        } else {
+          report.warn("第 " + item.lineNumber + " 行：QX server_remote 包含未确认等价或重复的参数，已保留原文。");
+          return unchanged;
+        }
+      }
+      if (!foundTag) {
+        report.warn("第 " + item.lineNumber + " 行：QX server_remote 缺少 tag，无法生成 Loon 订阅名称，已保留原文。");
+        return unchanged;
+      }
+    }
+
+    const result = source === "loon"
+      ? [url, "tag=" + tag, ...(enabled ? ["enabled=" + enabled] : [])]
+      : [tag + " = " + url, ...(enabled ? ["enabled=" + enabled] : [])];
+    return {
+      content: source === "loon" ? parser.joinFields(result) : result.join(","),
+      converted: true
+    };
+  }
+
+  return { convertLine };
+}
+
+// Script 模块：识别脚本声明；脚本触发条件和运行时 API 不等价时不强制转换.
 function Script() {
   // 子模块：定位两端脚本声明，明确报告未转换的行。
   function inspectLine(item, source, report) {
@@ -370,7 +465,7 @@ function Plugin() {
 }
 
 // Loon 适配器：仅转换双方规则语义明确对应的类型和选项。
-function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule) {
+function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remoteProxy) {
   // 子模块：建立已核对的 Loon 到 Quantumult X 规则类型映射。
   const ruleTypes = {
     "DOMAIN": "host",
@@ -416,6 +511,7 @@ function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule) {
         if (section === "[mitm]") return "[mitm]";
         if (section === "[host]") return "[dns]";
         if (section === "[remote rule]") return "[filter_remote]";
+        if (section === "[remote proxy]") return "[server_remote]";
         return item.raw;
       }
 
@@ -432,6 +528,11 @@ function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule) {
         if (mitmLine.converted) converted++;
         return mitmLine.content;
       }
+      const proxyLine = remoteProxy.convertLine(item, "loon", report);
+      if (proxyLine !== null) {
+        if (proxyLine.converted) converted++;
+        return proxyLine.content;
+      }
       const remoteLine = remoteRule.convertLine(item, "loon", report);
       if (remoteLine !== null) {
         if (remoteLine.converted) converted++;
@@ -441,6 +542,10 @@ function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule) {
       if (rewriteLine !== null) {
         if (rewriteLine !== item.raw) converted++;
         return rewriteLine;
+      }
+      if (item.section?.toLowerCase() === "remote script") {
+        report.warn("第 " + item.lineNumber + " 行：Loon Remote Script 是脚本订阅，不等价于 QX rewrite_remote，已保留原文。");
+        return item.raw;
       }
       if (item.section && item.section.toLowerCase() !== "rule") {
         const key = item.section.toLowerCase();
@@ -488,7 +593,7 @@ function Loon(parser, rewrite, script, plugin, mitm, host, remoteRule) {
 }
 
 // Quantumult X 适配器：仅转换双方规则语义明确对应的类型和选项。
-function QuanX(parser, rewrite, script, mitm, host, remoteRule) {
+function QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy) {
   // 子模块：建立已核对的 Quantumult X 到 Loon 规则类型映射。
   const ruleTypes = {
     "HOST": "DOMAIN",
@@ -531,6 +636,7 @@ function QuanX(parser, rewrite, script, mitm, host, remoteRule) {
         if (section === "[mitm]") return "[Mitm]";
         if (section === "[dns]") return "[Host]";
         if (section === "[filter_remote]") return "[Remote Rule]";
+        if (section === "[server_remote]") return "[Remote Proxy]";
         return item.raw;
       }
 
@@ -546,6 +652,11 @@ function QuanX(parser, rewrite, script, mitm, host, remoteRule) {
         if (mitmLine.converted) converted++;
         return mitmLine.content;
       }
+      const proxyLine = remoteProxy.convertLine(item, "quanx", report);
+      if (proxyLine !== null) {
+        if (proxyLine.converted) converted++;
+        return proxyLine.content;
+      }
       const remoteLine = remoteRule.convertLine(item, "quanx", report);
       if (remoteLine !== null) {
         if (remoteLine.converted) converted++;
@@ -555,6 +666,10 @@ function QuanX(parser, rewrite, script, mitm, host, remoteRule) {
       if (rewriteLine !== null) {
         if (rewriteLine !== item.raw) converted++;
         return rewriteLine;
+      }
+      if (item.section?.toLowerCase() === "rewrite_remote") {
+        report.warn("第 " + item.lineNumber + " 行：QX rewrite_remote 是远程重写资源，Loon 没有可确认等价的独立区块，已保留原文。");
+        return item.raw;
       }
       if (item.section && item.section.toLowerCase() !== "filter_local") {
         const key = item.section.toLowerCase();
@@ -599,7 +714,7 @@ function QuanX(parser, rewrite, script, mitm, host, remoteRule) {
       return result;
     });
 
-    return { content: lines.join(document.newline), converted };
+    return { content: (document.bom ? "\\uFEFF" : "") + lines.join(document.newline), converted };
   }
 
   return { convert };
@@ -671,12 +786,13 @@ function main() {
   const report = Report();
   const rewrite = Rewrite();
   const remoteRule = RemoteRule(parser);
+  const remoteProxy = RemoteProxy(parser);
   const script = Script();
   const plugin = Plugin();
   const mitm = MitM(parser);
   const host = Host(parser);
-  const loon = Loon(parser, rewrite, script, plugin, mitm, host, remoteRule);
-  const quanx = QuanX(parser, rewrite, script, mitm, host, remoteRule);
+  const loon = Loon(parser, rewrite, script, plugin, mitm, host, remoteRule, remoteProxy);
+  const quanx = QuanX(parser, rewrite, script, mitm, host, remoteRule, remoteProxy);
   const converter = Converter(parser, loon, quanx);
 
   // 子模块：逐个处理输入文件，单个文件失败不会中断整批转换。
@@ -754,4 +870,7 @@ function main() {
   run();
 }
 
-main();
+// 导出模块供 node:test 使用；直接执行文件时才启动批量转换。
+module.exports = { Config, Files, Parser, Rewrite, Host, MitM, RemoteRule, RemoteProxy, Script, Plugin, Loon, QuanX, Converter, Report, main };
+
+if (require.main === module) main();
