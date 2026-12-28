@@ -1,4 +1,4 @@
-# 功能：读取 res/scripts/config.json，同步外部资源并发布匿名更新记录。
+# 功能：读取 res/scripts/vendor/config.json，同步外部资源并发布匿名更新记录。
 # 新增资源只需修改 config.json；删除已配置来源中的资源会自动清理，未配置来源目录需确认归属后手动清理。
 
 name: res.yml
@@ -44,7 +44,7 @@ jobs:
             printf 'Go files need gofmt:\n%s\n' "$UNFORMATTED"
             exit 1
           fi
-          jq -e '.input | type == "array" and length > 0' res/scripts/config.json >/dev/null
+          jq -e '.input | type == "array" and length > 0' res/scripts/vendor/config.json >/dev/null
           bash -n common.sh
           ruby -rtmpdir -ryaml -e '
             workflow = YAML.load_file(ARGV[0])
@@ -125,7 +125,7 @@ jobs:
           unset SYNC_TOKEN
 
           # 仅累计允许公开的来源记录；发布成功前保留这些记录以便失败后重试。
-          PENDING_DIR="res/scripts/pending-logs"
+          PENDING_DIR="res/scripts/vendor/pending-logs"
           mkdir -p "$PENDING_DIR"
           if [ -s "$CHANGELOG_FILE" ]; then
             while IFS=$'\t' read -r KEY SOURCE STATUS NAME DIFF_PATH RELATIVE_PATH; do
@@ -169,7 +169,7 @@ jobs:
           done
 
           # 总报告和待发布记录只有内容变化时才提交。
-          git add -- res/scripts/report.md
+          git add -- res/scripts/vendor/report.md
           if [ -s "$PENDING_DIR/changelog.tsv" ]; then
             git add -- "$PENDING_DIR"
           fi
@@ -207,7 +207,7 @@ jobs:
         shell: bash
         env:
           TOKEN: ${{ secrets.TOKEN }}
-          PENDING_CHANGELOG: ${{ github.workspace }}/res/scripts/pending-logs/changelog.tsv
+          PENDING_CHANGELOG: ${{ github.workspace }}/res/scripts/vendor/pending-logs/changelog.tsv
         run: |
           set -euo pipefail
           source "$GITHUB_WORKSPACE/common.sh"
@@ -342,8 +342,8 @@ jobs:
         run: |
           set -euo pipefail
           source common.sh
-          rm -rf res/scripts/pending-logs
-          git add -A -- res/scripts/pending-logs
+          rm -rf res/scripts/vendor/pending-logs
+          git add -A -- res/scripts/vendor/pending-logs
           if ! git diff --cached --quiet; then
             git_identity
             bash common.sh commit "Clear published resource logs"
@@ -367,7 +367,7 @@ jobs:
           set -euo pipefail
           source common.sh
           MESSAGE="- R 来源更新记录推送失败，请检查 TOKEN 权限及 R 仓库状态。"
-          REPORT="res/scripts/report.md"
+          REPORT="res/scripts/vendor/report.md"
           if grep -Fqx -- "$MESSAGE" "$REPORT" 2>/dev/null; then
             echo "该失败信息已经记录，无需重复写入。"
             exit 0
@@ -384,5 +384,5 @@ jobs:
       - name: Fail on resource sync or public log errors
         if: always() && (steps.sync.outputs.sync_failed == 'true' || steps.r_checkout.outcome == 'failure' || steps.publish.outcome == 'failure')
         run: |
-          echo "::error::资源同步或公开日志发布存在失败，请检查 res/scripts/report.md。"
+          echo "::error::资源同步或公开日志发布存在失败，请检查 res/scripts/vendor/report.md。"
           exit 1
