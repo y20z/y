@@ -165,7 +165,7 @@ test("Remote Proxy converts Quantumult X subscription to Loon", () => {
   const result = quanx.convert(parser.parse("[server_remote]\nhttps://example.com/sub.txt, tag=Subs, enabled=true"), report);
 
   assert.match(result.content, /\[Remote Proxy\]/);
-  assert.match(result.content, /Subs = https:\/\/example\.com\/sub\.txt,enabled=true/);
+  assert.match(result.content, /Subs = https:\/\/example\.com\/sub\.txt, enabled=true/);
   assert.equal(result.converted, 1);
 });
 
