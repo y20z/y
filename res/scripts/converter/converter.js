@@ -433,10 +433,11 @@ function ProxyGroup(parser) {
       return unchanged;
     }
 
-    const name = match[1].trim();
     const fields = parser.splitFields(match[2]);
+    const type = source === "loon" ? fields?.[0] : match[1].trim();
+    const name = source === "loon" ? match[1].trim() : fields?.[0];
     const expectedType = source === "loon" ? "select" : "static";
-    if (!name || /[,=\r\n]/.test(name) || !fields || fields.length < 2 || fields[0].toLowerCase() !== expectedType) {
+    if (!name || /[,=\r\n]/.test(name) || !fields || fields.length < 2 || type.toLowerCase() !== expectedType) {
       report.warn("第 " + item.lineNumber + " 行：仅支持无额外选项的 select 与 static 手动选择策略组，已保留原文。");
       return unchanged;
     }
