@@ -21,7 +21,7 @@ function Config() {
   return {
     root: path.resolve(__dirname, "../.."),
     platforms,
-    extensions: new Set([".js", ".txt"]),
+    extensions: new Set([".js", ".txt", ".conf", ".lcf", ".list"]),
     report: path.join(__dirname, "report.md"),
     getDirection
   };
