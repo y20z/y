@@ -39,7 +39,7 @@ jobs:
       - name: Check formatting, config and tests
         run: |
           set -euo pipefail
-          UNFORMATTED="$(gofmt -l res/scripts)"
+          UNFORMATTED="$(gofmt -l res/scripts/vendor)"
           if [[ -n "$UNFORMATTED" ]]; then
             printf 'Go files need gofmt:\n%s\n' "$UNFORMATTED"
             exit 1
@@ -55,7 +55,7 @@ jobs:
               abort "Invalid shell syntax in step #{index}" unless system("bash", "-n", file)
             end
           ' .github/workflows/res.yml
-          GO111MODULE=off go test res/scripts/sync.go res/scripts/sync_test.go
+          GO111MODULE=off go test res/scripts/vendor/sync.go res/scripts/vendor/sync_test.go
 
   sync:
     if: github.event_name != 'pull_request'
@@ -91,7 +91,7 @@ jobs:
 
       # 在执行网络同步前运行同步程序单元测试。
       - name: Test sync program
-        run: GO111MODULE=off go test res/scripts/sync.go res/scripts/sync_test.go
+        run: GO111MODULE=off go test res/scripts/vendor/sync.go res/scripts/vendor/sync_test.go
 
       # 执行资源下载、差异识别、分组提交，并将待发布记录推送到 Y/main。
       - name: Sync files
@@ -116,7 +116,7 @@ jobs:
           BASE_SHA="$(git rev-parse HEAD)"
 
           # Go 程序读取配置、下载资源、校验内容并生成报告及变更清单。
-          if GO111MODULE=off TOKEN="$SYNC_TOKEN" go run res/scripts/sync.go; then
+          if GO111MODULE=off TOKEN="$SYNC_TOKEN" go run res/scripts/vendor/sync.go; then
             echo "sync_failed=false" >> "$GITHUB_OUTPUT"
           else
             echo "sync_failed=true" >> "$GITHUB_OUTPUT"
