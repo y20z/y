@@ -1,0 +1,62 @@
+name: converter.yml
+
+on:
+  workflow_dispatch:
+    inputs:
+      direction:
+        description: 转换方向
+        required: true
+        type: choice
+        options:
+          - loon-to-quanx
+          - quanx-to-loon
+
+permissions:
+  contents: write
+
+concurrency:
+  group: converter-main
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 检出主仓库，转换结果将提交回 main。
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      # 检查 Node.js 环境并验证转换器语法。
+      - name: Check converter
+        run: |
+          node --version
+          node --check res/scripts/converter/converter.js
+
+      # 根据手动选择的方向扫描 source，并生成目标平台 converted 文件。
+      - name: Convert files
+        run: node res/scripts/converter/converter.js "${{ inputs.direction }}"
+
+      # 仅提交转换输出和本次转换报告，不修改 source。
+      - name: Commit converted files
+        env:
+          DIRECTION: ${{ inputs.direction }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ "$DIRECTION" == "loon-to-quanx" ]]; then
+            git add -A -- res/quanx/converted
+          else
+            git add -A -- res/loon/converted
+          fi
+          git add -- res/scripts/converter/report.md
+          if git diff --cached --quiet; then
+            echo "没有新的转换结果需要提交。"
+            exit 0
+          fi
+          git commit -m "Convert $DIRECTION resources"
+          git push origin HEAD:main
