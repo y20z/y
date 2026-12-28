@@ -333,7 +333,7 @@ function RemoteProxy(parser) {
     let tag;
     let options;
     if (source === "loon") {
-      const match = value.match(/^(.+?)\\s*=\\s*(https?:\\/\\/\\S+)(.*)$/i);
+      const match = value.match(/^(.+?)\s*=\s*(https?:\/\/\S+)(.*)$/i);
       if (!match) {
         report.warn("第 " + item.lineNumber + " 行：Loon Remote Proxy 不是已识别的名称与 HTTP(S) 订阅格式，已保留原文。");
         return unchanged;
@@ -345,7 +345,7 @@ function RemoteProxy(parser) {
       if (options.startsWith(",")) options = options.slice(1).trim();
     } else {
       const fields = parser.splitFields(value);
-      if (!fields || !/^https?:\\/\\//i.test(fields[0])) {
+      if (!fields || !/^https?:\/\//i.test(fields[0])) {
         report.warn("第 " + item.lineNumber + " 行：QX server_remote 不是 HTTP(S) 订阅 URL，已保留原文。");
         return unchanged;
       }
