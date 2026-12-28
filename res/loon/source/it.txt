@@ -1,0 +1,38 @@
+#!name = 之家
+#!date = 2026-09-12 15:35:00
+
+[Argument]
+LO=switch,true, tag=日志开关
+KW=input,"", tag=过滤词汇
+JS.IT=switch,true, tag=IT之家CK获取
+
+
+[Rewrite]
+# 搜索热门搜索
+request if ${url} ~= /^https:\/\/napi\.ithome\.com\/api\/search\/getithomenewssearchinfo\?/ then reject_dict(200)
+
+# 相关新闻推荐
+request if ${url} ~= /^https:\/\/napi\.ithome\.com\/api\/news\/getrelatednews\// then reject_dict(200)
+
+# 底部文章打分 导致收藏⭐️无变色
+request if ${url} ~= /^https:\/\/napi\.ithome\.com\/api\/newsgrade\/getnewsgrade\?/ then reject_dict(200)
+
+
+[Script]
+response if ${url} ~= /^https:\/\/napi\.ithome\.com\/api\/topmenu\/getfeeds\?/ then script("it.js", {${LO},${KW}}) with requires_body=true, tag="最新"
+
+response if ${url} ~= /^https:\/\/napi\.ithome\.com\/api\/news\/indexv2\// then script("it.js", {${LO},${KW}}) with requires_body=true, tag="最新 不同账号"
+
+response if ${url} ~= /^https:\/\/napi\.ithome\.com\/api\/news\/getdetail\// then script("it.js", {${LO},${KW}}) with requires_body=true, tag="收藏"
+
+response if ${url} ~= /^https:\/\/napi\.ithome\.com\/api\/news\/newsearch\?/ then script("it.js", {${LO},${KW}}) with requires_body=true, tag="搜索"
+
+response if ${url} ~= /^https:\/\/api\.ithome\.com\/json\/newslist\/news/ then script("it.js", {${LO},${KW}}) with requires_body=true, tag="小组件"
+
+response if ${url} ~= /^https:\/\/napi\.ithome\.com\/api\/usersign\/getsigninfo\?/ then script("it.ck.js") with enable=${JS.IT}, tag="IT之家CK获取"
+
+cron "0 3 * * *" then script("it.si.js") with timeout=200, tag="IT之家签到"
+
+
+[MitM]
+hostname = napi.ithome.com, api.ithome.com, qapi.ithome.com
