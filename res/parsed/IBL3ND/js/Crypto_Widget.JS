@@ -390,14 +390,14 @@ export default async function(ctx) {
       formatPrice(p);
     const c1 = dataSource[0];
 
-    // 单行：BTC $82,256 -0.63%
+    // 单行：BTC 82,256 -0.63%
     if (widgetFamily === "accessoryInline") {
       return {
         type: "widget",
         refreshAfter: refreshAfter(REFRESH_MS),
         children: [{
           type: "text",
-          text: `${c1.symbol} $${lockPrice(c1.price)} ${sign(c1.change)}`,
+          text: `${c1.symbol} ${lockPrice(c1.price)} ${sign(c1.change)}`,
           font: {
             size: "caption1",
             weight: "medium"
@@ -478,7 +478,7 @@ export default async function(ctx) {
         },
         {
           type: "text",
-          text: `$${lockPrice(coin.price)}`,
+          text: `${lockPrice(coin.price)}`,
           font: {
             size: "caption1",
             weight: "bold"
