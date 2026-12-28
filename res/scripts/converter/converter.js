@@ -211,6 +211,7 @@ function Loon(parser, rewrite) {
   // 子模块：处理 FINAL 和普通规则，无法转换的行保持原文并附带行号。
   function convert(document, report) {
     let converted = 0;
+    const warnedSections = new Set();
     const lines = document.lines.map(item => {
       if (item.header) {
         const section = item.raw.trim().toLowerCase();
@@ -219,13 +220,24 @@ function Loon(parser, rewrite) {
         return item.raw;
       }
 
+      if (item.raw.trim().startsWith("#!")) {
+        report.warn("第 " + item.lineNumber + " 行：Loon 插件元数据没有 Quantumult X 等价字段，已保留为注释。");
+        return item.raw;
+      }
       if (parser.isComment(item.raw)) return item.raw;
       const rewriteLine = rewrite.convertLine(item, "loon", report);
       if (rewriteLine !== null) {
         if (rewriteLine !== item.raw) converted++;
         return rewriteLine;
       }
-      if (item.section && item.section.toLowerCase() !== "rule") return item.raw;
+      if (item.section && item.section.toLowerCase() !== "rule") {
+        const key = item.section.toLowerCase();
+        if (!warnedSections.has(key)) {
+          report.warn("区块 [" + item.section + "] 尚未实现转换，内容保持原样（起始行 " + item.lineNumber + "）。");
+          warnedSections.add(key);
+        }
+        return item.raw;
+      }
 
       const fields = parser.parseRule(item.raw);
       if (!fields) {
@@ -301,7 +313,14 @@ function QuanX(parser, rewrite) {
         if (rewriteLine !== item.raw) converted++;
         return rewriteLine;
       }
-      if (item.section && item.section.toLowerCase() !== "filter_local") return item.raw;
+      if (item.section && item.section.toLowerCase() !== "filter_local") {
+        const key = item.section.toLowerCase();
+        if (!warnedSections.has(key)) {
+          report.warn("区块 [" + item.section + "] 尚未实现转换，内容保持原样（起始行 " + item.lineNumber + "）。");
+          warnedSections.add(key);
+        }
+        return item.raw;
+      }
 
       const fields = parser.parseRule(item.raw);
       if (!fields) {
@@ -314,13 +333,14 @@ function QuanX(parser, rewrite) {
         return parser.joinFields(["FINAL", fields[1]]);
       }
 
+      const originalType = fields[0].toUpperCase();
       const result = convertRule(fields);
       if (!result) {
         report.warn("第 " + item.lineNumber + " 行：规则类型、参数或选项没有已确认的等价写法，已保留原文：" + item.raw.trim());
         return item.raw;
       }
 
-      if (fields[0].toUpperCase() === "HOST-WILDCARD") {
+      if (originalType === "HOST-WILDCARD") {
         report.warn("第 " + item.lineNumber + " 行：DOMAIN-WILDCARD 需要 Loon build 1008 或更高版本。");
       }
       converted++;
