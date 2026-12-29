@@ -17,10 +17,8 @@ const DF = {
 };
 const CFG = Object.fromEntries(Object.keys(DF).map(k => [k, AG ? (AR[k] ?? DF[k]) : DF[k]]));
 const STORE = "BiliBiliSuit.Data";
-const STATE_STORE = "BiliBiliSuit.State";
 const URL = typeof $request !== "undefined" && $request ? String($request.url || "") : "";
 const BODY = typeof $response !== "undefined" && $response ? $response.body : undefined;
-const JOB = getJob();
 
 function log(...args) {
   if (CFG.LO) console.log("[BiliSuit]", ...args);
@@ -41,16 +39,7 @@ function writeStore(value, key) {
 
 function getData() {
   const raw = readStore(STORE);
-  const stateRaw = readStore(STATE_STORE);
-  let state = null;
-  if (stateRaw) {
-    try { state = JSON.parse(stateRaw); } catch (e) { log("Stored rotation state is invalid; defaults used."); }
-  }
-  if (!raw) {
-    const data = emptyData();
-    data.state = normalizeState(state);
-    return data;
-  }
+  if (!raw) return emptyData();
   try {
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object") return null;
@@ -58,8 +47,7 @@ function getData() {
       version: 1,
       suits: Array.isArray(data.suits) ? data.suits : [],
       loading: Array.isArray(data.loading) ? data.loading : [],
-      playerIcon: data.playerIcon && typeof data.playerIcon === "object" ? data.playerIcon : {},
-      state: normalizeState(state || data.state)
+      playerIcon: data.playerIcon && typeof data.playerIcon === "object" ? data.playerIcon : {}
     };
   } catch (e) {
     log("Stored data is invalid; refusing to overwrite it.", String(e));
@@ -68,27 +56,7 @@ function getData() {
 }
 
 function emptyData() {
-  return {
-    version: 1,
-    suits: [],
-    loading: [],
-    playerIcon: {},
-    state: {
-      pink: { suitIndex: 0, loadingIndex: 0, suitNumber: 1, loadingNumber: 1, suitRun: 0, loadingRun: 0 }
-    }
-  };
-}
-
-function normalizeState(state) {
-  const base = emptyData().state;
-  for (const type of ["pink"]) {
-    const src = state && state[type] && typeof state[type] === "object" ? state[type] : {};
-    for (const key of Object.keys(base[type])) {
-      const value = Number(src[key]);
-      base[type][key] = Number.isInteger(value) && value >= 0 ? value : base[type][key];
-    }
-  }
-  return base;
+  return { version: 1, suits: [], loading: [], playerIcon: {} };
 }
 
 function saveData(data) {
@@ -101,35 +69,6 @@ function saveData(data) {
   const ok = writeStore(JSON.stringify(stored), STORE);
   if (!ok) log("Persistent data write failed.");
   return ok;
-}
-
-function saveState(data) {
-  const ok = writeStore(JSON.stringify(data.state), STATE_STORE);
-  if (!ok) log("Rotation state write failed.");
-  return ok;
-}
-
-function getJob() {
-  if (AG && typeof $script !== "undefined" && $script.name) {
-    const name = String($script.name).toLowerCase();
-    if (name.includes("rotate-suit")) return "rotate-suit";
-    if (name.includes("rotate-loading")) return "rotate-loading";
-    return "http";
-  }
-  if (AQ && typeof $environment !== "undefined") {
-    const vars = $environment.variables || {};
-    if (vars.job) return String(vars.job);
-    const source = String($environment.sourcePath || "");
-    const hash = source.split("#")[1] || "";
-    const params = new URLSearchParams(hash.replace(/^&/, ""));
-    return params.get("job") || "http";
-  }
-  return "http";
-}
-
-function parseList(value) {
-  if (Array.isArray(value)) return value.map(Number).filter(n => Number.isInteger(n) && n > 0);
-  return String(value || "").split(/[,，]/).map(v => Number(v.trim())).filter(n => Number.isInteger(n) && n > 0);
 }
 
 // 按 nekosayax/bilibiliEx 的 assembleSkin 结构组装接口要求的 user_equip。
@@ -227,10 +166,6 @@ function extractSuit(data) {
   notify("装扮提取成功", `本次主题变体：${suits.length}；加载动画：${loading.length}；累计主题：${current.suits.length}`);
 }
 
-function clientType() {
-  return "pink";
-}
-
 function applySuit(body) {
   let obj;
   try { obj = JSON.parse(body); } catch (e) { log("Invalid skin JSON", String(e)); return null; }
@@ -252,37 +187,6 @@ function applySuit(body) {
   if (loading) obj.data.load_equip = loading;
   log("Applied custom theme", suit.id, suit.data.color_mode, "and loading", loading ? loading.id : "unchanged");
   return JSON.stringify(obj);
-}
-
-function rotate(kind) {
-  const data = getData();
-  if (!data) return;
-  const isSuit = kind === "suit";
-  const mode = isSuit ? String(CFG.SM) : String(CFG.LM);
-  const list = isSuit ? data.suits : data.loading;
-  const order = isSuit ? parseList(CFG.SR) : parseList(CFG.LR);
-  if (mode !== "auto" || !list.length) {
-    log("Rotation skipped", kind, "mode/list not ready");
-    return;
-  }
-  const client = "pink";
-  const valid = order.filter(n => n <= list.length);
-  if (!valid.length) {
-    log("Rotation skipped", kind, client, "has no valid index");
-    return;
-  }
-  {
-    const state = data.state[client];
-    const indexKey = isSuit ? "suitIndex" : "loadingIndex";
-    const numberKey = isSuit ? "suitNumber" : "loadingNumber";
-    const runKey = isSuit ? "suitRun" : "loadingRun";
-    const index = state[indexKey] % valid.length;
-    state[numberKey] = valid[index];
-    state[indexKey] = (index + 1) % valid.length;
-    state[runKey] = Date.now();
-    log("Rotated", client, kind, "to", state[numberKey]);
-  }
-  if (saveState(data)) notify("装扮轮换", `${kind === "suit" ? "主题" : "加载动画"}轮换状态已更新`);
 }
 
 function getBytes() {
@@ -459,13 +363,7 @@ function finish(body) {
 }
 
 try {
-  if (JOB === "rotate-suit") {
-    rotate("suit");
-    $done();
-  } else if (JOB === "rotate-loading") {
-    rotate("loading");
-    $done();
-  } else if (URL.includes("/x/garb/v2/mall/suit/detail")) {
+  if (URL.includes("/x/garb/v2/mall/suit/detail")) {
     if (typeof BODY === "string" && BODY) {
       const obj = JSON.parse(BODY);
       if (obj && obj.code === 0 && obj.data) extractSuit(obj.data);
