@@ -309,8 +309,25 @@ function handleRequest() {
   }
 
   if (path === "/bilibiliSuit/reset") {
-    const ok = $persistentStore.write(null, STORE_KEY) !== false;
-    reply(ok ? 200 : 500, "application/json", JSON.stringify({ ok }));
+    const defaultSkin = {
+      user_equip: {
+        id: 8,
+        name: "简洁白",
+        preview: "",
+        ver: 0,
+        package_url: "",
+        package_md5: "",
+        data: {}
+      },
+      load_equip: {
+        id: 8,
+        name: "简洁白",
+        ver: 0,
+        loading_url: ""
+      }
+    };
+    const ok = saveSkin(defaultSkin);
+    reply(ok ? 200 : 500, "application/json", JSON.stringify({ ok, name: "简洁白" }));
     return;
   }
 
