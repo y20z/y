@@ -5,7 +5,6 @@
  */
 
 const STORE_KEY = "BiliBiliSuit.Skin";
-const ENABLE_KEY = "BiliBiliSuit.Enabled";
 const API = "https://api.bilibili.com";
 const ENTRY_URI = "bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2FbilibiliSuit%2F";
 const REQ_URL = typeof $request !== "undefined" && $request ? String($request.url || "") : "";
@@ -39,14 +38,6 @@ function readSkin() {
 
 function saveSkin(skin) {
   return $persistentStore.write(JSON.stringify(skin), STORE_KEY) !== false;
-}
-
-function scriptEnabled() {
-  return $persistentStore.read(ENABLE_KEY) !== "false";
-}
-
-function saveEnabled(enabled) {
-  return $persistentStore.write(String(enabled), ENABLE_KEY) !== false;
 }
 
 function asArray(value) {
@@ -154,8 +145,7 @@ function garbGet(path, done) {
 
 function renderPage() {
   const skin = readSkin();
-  const enabled = scriptEnabled();
-  const currentName = enabled ? (skin ? skin.name : "默认皮肤") : "官方皮肤";
+  const currentName = skin ? skin.name : "默认皮肤";
   const currentId = skin ? skin.item_id : 0;
   const html = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -187,7 +177,6 @@ button:disabled{opacity:.45}.toolbar select{flex:1}.grid{display:grid;grid-templ
 <main>
 <h1>Bilibili Suit Manager</h1>
 <div class="current"><span>当前主题</span><strong id="current"></strong><button id="reset" type="button">清除已保存主题</button></div>
-<div class="current"><span>使用脚本换肤</span><strong id="switchState"></strong><button id="toggle" type="button" aria-pressed="false"></button></div>
 <div class="toolbar">
 <input id="keyword" type="search" placeholder="搜索主题名称">
 <select id="group" aria-label="主题分类"><option value="0">全部</option><option value="1">游戏</option><option value="2">虚拟</option><option value="3">原创</option><option value="4">动画</option><option value="5">影视综</option><option value="6">自有IP</option><option value="7">赛事</option><option value="8">娱乐</option></select>
@@ -212,10 +201,6 @@ let state={keyword:"",group:"0",sort:"0",page:1,anchor:"",done:false,loading:fal
 let selected=null,selectedMode="",modes=[];
 $("current").textContent=${JSON.stringify(currentName)};
 const currentId=${Number(currentId)};
-let enabled=${enabled};
-function renderToggle(){$("switchState").textContent=enabled?"已开启":"已关闭";$("toggle").textContent=enabled?"关闭开关":"开启开关";$("toggle").setAttribute("aria-pressed",String(enabled));}
-renderToggle();
-$("toggle").onclick=async()=>{const next=!enabled;try{const result=await request("toggle?enabled="+next,{method:"POST"});if(!result.ok)throw Error();enabled=next;renderToggle();if(!enabled){$("current").textContent="官方皮肤";alert("已关闭脚本换肤，并清除已保存的自定义主题。现在由 Bilibili 官方皮肤设置接管。");}else{alert("已开启脚本换肤。选择主题后生效。");}}catch(e){alert("开关设置失败，请重试。")}};
 function request(path,options){return fetch("/bilibiliSuit/"+path,options).then(r=>r.json())}
 function resetList(){state={keyword:$("keyword").value.trim(),group:$("group").value,sort:$("sort").value,page:1,anchor:"",done:false,loading:false};$("grid").textContent="";load();}
 function addItem(item){const button=document.createElement("button");button.type="button";button.className="item";const img=document.createElement("img");img.loading="lazy";img.alt="";img.src=item.cover||"";const name=document.createElement("span");name.className="name";name.textContent=item.name;button.append(img,name);button.onclick=()=>choose(item);$("grid").append(button);}
@@ -323,15 +308,6 @@ function handleRequest() {
     return;
   }
 
-  if (path === "/bilibiliSuit/toggle") {
-    const enabled = url.searchParams.get("enabled") === "true";
-    const saved = saveEnabled(enabled);
-    // 关闭脚本换肤时清除旧主题，避免以后重新开启时覆盖官方选择。
-    const cleared = enabled ? true : $persistentStore.write(null, STORE_KEY) !== false;
-    reply(saved && cleared ? 200 : 500, "application/json", JSON.stringify({ ok: saved && cleared, enabled }));
-    return;
-  }
-
   if (path === "/bilibiliSuit/reset") {
     const ok = $persistentStore.write(null, STORE_KEY) !== false;
     reply(ok ? 200 : 500, "application/json", JSON.stringify({ ok }));
@@ -342,10 +318,6 @@ function handleRequest() {
 }
 
 function applySkinResponse() {
-  if (!scriptEnabled()) {
-    $done({});
-    return;
-  }
   if (typeof BODY !== "string" || !BODY) {
     $done({});
     return;
