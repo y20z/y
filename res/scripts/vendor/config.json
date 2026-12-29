@@ -76,7 +76,7 @@
         "https://ddgksf2013.top/rewrite/XiaoHongShuAds.conf": "config/XiaoHongShuAds.conf",
         "https://ddgksf2013.top/scripts/redbook.ads.js": "js/redbook.ads.js",
         "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/AmapAds.conf": "config/AmapAds.conf",
-	"https://raw.githubusercontent.com/ddgksf2013/Scripts/master/amap.js": "js/amap.js"
+        "https://raw.githubusercontent.com/ddgksf2013/Scripts/master/amap.js": "js/amap.js"
       }
     },
     {
@@ -228,7 +228,7 @@
       "files": {
         "https://github.com/Biliverse/ADBlock/releases/latest/download/BiliBili.ADBlock.plugin": "config/BiliBili.ADBlock.plugin",
         "https://github.com/Biliverse/ADBlock/releases/latest/download/BiliBili.ADBlock.snippet": "config/BiliBili.ADBlock.snippet",
-	      "https://github.com/Biliverse/ADBlock/releases/latest/download/BiliBili.ADBlock.srmodule": "config/BiliBili.ADBlock.srmodule",
+        "https://github.com/Biliverse/ADBlock/releases/latest/download/BiliBili.ADBlock.srmodule": "config/BiliBili.ADBlock.srmodule",
         "https://github.com/Biliverse/ADBlock/releases/latest/download/request.bundle.js": "js/request.bundle.js",
         "https://github.com/Biliverse/ADBlock/releases/latest/download/response.bundle.js": "js/response.bundle.js"
       }
@@ -490,15 +490,8 @@
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/cmcc/cmcc.data.js": "js/cmcc.data.js",
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/cmcc/cmcc.js": "js/cmcc.js",
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/cmcc/cmcc.lpx": "config/cmcc.lpx",
-
-        
-        
-        
-        
-
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/weibotalk/weibotalk.cookie.js": "js/weibotalk.cookie.js",
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/weibotalk/weibotalk.js": "js/weibotalk.js",
-        
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/ipquality-web-test/ipquality-quick.js": "js/ipquality-quick.js",
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/ipquality-web-test/ipquality-speed.js": "js/ipquality-speed.js",
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/ipquality-web-test/ipquality-web-module.js": "js/ipquality-web-module.js",
@@ -506,7 +499,6 @@
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/ipquality-web-test/ipquality-web-test.lpx": "config/ipquality-web-test.lpx",
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/ipquality/ipquality.js": "js/ipquality.js",
         "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/loon/ipquality/ipquality.lpx": "config/ipquality.lpx",
-        
         "https://raw.githubusercontent.com/MaYIHEI/patch/refs/heads/main/scripting/loon-panel/loon/loon-panel.lpx": "config/loon-panel.lpx"
       }
     },
@@ -594,7 +586,11 @@
         "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/loon/settings.js": "js/raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/loon/settings.js",
         "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/loon/proto.js": "js/raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/loon/proto.js",
         "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/settings.js": "js/raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/settings.js",
-        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/proto.js": "js/raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/proto.js"
+        "https://raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/proto.js": "js/raw.githubusercontent.com/nekosayax/TiebaLite/main/scripts/qx/proto.js",
+        "https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/bilibiliEx.lpx": "config/bilibiliEx.lpx",
+        "https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/scripts/loon/response.js": "js/bilibiliEx/response.js",
+        "https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/scripts/loon/request.js": "js/bilibiliEx/request.js",
+        "https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/scripts/loon/settings.js": "js/bilibiliEx/settings.js"
       }
     },
     {
