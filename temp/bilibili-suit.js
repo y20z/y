@@ -166,7 +166,7 @@ input,select,button{font:inherit;color:inherit}input,select{min-width:0;backgrou
 button:disabled{opacity:.45}.toolbar select{flex:1}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .item{display:block;min-width:0;padding:0;overflow:hidden;text-align:left;background:var(--card);border:1px solid var(--line)}
 .item img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--bg)}.item .name{display:block;padding:7px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-#status{padding:18px 4px;color:var(--muted);text-align:center}.panel[hidden]{display:none}.panel h2{font-size:16px;margin:0 0 10px}
+#status{padding:18px 4px;color:var(--muted);text-align:center}.modal[hidden]{display:none}.modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.58)}.panel{position:relative;z-index:1;width:min(100%,420px);max-height:80vh;overflow:auto;margin:0;overscroll-behavior:contain}.panel h2{font-size:16px;margin:0 0 10px}
 #preview{display:flex;align-items:center;gap:10px;margin-bottom:12px}#preview img{width:64px;height:64px;object-fit:cover;border-radius:8px}
 #modeBox{display:flex;gap:8px;margin:10px 0}#modeBox button[aria-pressed=true]{background:var(--accent);color:#fff}
 .actions{justify-content:flex-end}.hint{color:var(--muted);font-size:12px;margin-top:12px}
@@ -185,11 +185,14 @@ button:disabled{opacity:.45}.toolbar select{flex:1}.grid{display:grid;grid-templ
 <div class="grid" id="grid"></div>
 <div id="status">加载中…</div>
 <div class="actions"><button id="more" type="button">加载更多</button></div>
-<section class="panel" id="panel" hidden>
-<h2>选择主题版本</h2><div id="preview"></div>
+<div class="modal" id="modal" hidden>
+<div class="backdrop" id="backdrop"></div>
+<section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+<h2 id="panelTitle">选择主题版本</h2><div id="preview"></div>
 <div id="modeBox" hidden><button type="button" data-mode="light">浅色</button><button type="button" data-mode="dark">深色</button></div>
 <div class="actions"><button id="cancel" type="button">取消</button><button id="save" class="primary" type="button">确认换肤</button></div>
 </section>
+</div>
 <p class="hint">主题替换仅修改本地客户端响应，不会改变账号购买状态。主题资源是否可用取决于服务端资源及客户端版本。</p>
 </main>
 <script>
@@ -202,9 +205,11 @@ function request(path,options){return fetch("/bilibiliSuit/"+path,options).then(
 function resetList(){state={keyword:$("keyword").value.trim(),group:$("group").value,sort:$("sort").value,page:1,anchor:"",done:false,loading:false};$("grid").textContent="";load();}
 function addItem(item){const button=document.createElement("button");button.type="button";button.className="item";const img=document.createElement("img");img.loading="lazy";img.alt="";img.src=item.cover||"";const name=document.createElement("span");name.className="name";name.textContent=item.name;button.append(img,name);button.onclick=()=>choose(item);$("grid").append(button);}
 async function load(){if(state.loading||state.done)return;state.loading=true;$("status").textContent="加载中…";$("more").disabled=true;try{let path;if(state.keyword){path="search?pn="+state.page+"&key_word="+encodeURIComponent(state.keyword);}else{path="list?group_id_v2="+state.group+"&sort_type="+state.sort+"&anchor_id="+encodeURIComponent(state.anchor);}const result=await request(path);if(!result.ok)throw Error("请求失败");for(const item of result.items||[])addItem(item);if(state.keyword){state.page++;state.done=!(result.items||[]).length;}else{state.anchor=result.anchor_id||"";state.done=!result.has_more||!state.anchor;} $("status").textContent=state.done?"没有更多主题":"";}catch(e){$("status").textContent="加载失败，请重试";}finally{state.loading=false;$("more").disabled=state.done;}}
-async function choose(item){selected=item;selectedMode="";modes=[];$("panel").hidden=false;$("preview").textContent=item.name;$("modeBox").hidden=true;$("save").disabled=true;try{const result=await request("detail?item_id="+item.item_id);if(!result.ok)throw Error();modes=result.modes||[];if(modes.length===2){selectedMode=modes.includes("light")?"light":modes[0];$("modeBox").hidden=false;for(const button of $("modeBox").querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.mode===selectedMode));}else{selectedMode=modes[0]||"";}$("save").disabled=false;}catch(e){$("preview").textContent="无法读取主题详情，请稍后重试";}}
+async function choose(item){selected=item;selectedMode="";modes=[];$("modal").hidden=false;$("preview").textContent=item.name;$("modeBox").hidden=true;$("save").disabled=true;try{const result=await request("detail?item_id="+item.item_id);if(!result.ok)throw Error();modes=result.modes||[];if(modes.length===2){selectedMode=modes.includes("light")?"light":modes[0];$("modeBox").hidden=false;for(const button of $("modeBox").querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.mode===selectedMode));}else{selectedMode=modes[0]||"";}$("save").disabled=false;}catch(e){$("preview").textContent="无法读取主题详情，请稍后重试";}}
 $("modeBox").addEventListener("click",event=>{const button=event.target.closest("button[data-mode]");if(!button)return;selectedMode=button.dataset.mode;for(const item of $("modeBox").querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===button));});
-$("cancel").onclick=()=>{$("panel").hidden=true;selected=null;};
+$("cancel").onclick=()=>{$("modal").hidden=true;selected=null;};
+$("backdrop").onclick=()=>{$("modal").hidden=true;selected=null;};
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("modal").hidden){$("modal").hidden=true;selected=null;}});
 $("save").onclick=async()=>{if(!selected)return;$("save").disabled=true;$("save").textContent="保存中…";try{const result=await request("select?item_id="+selected.item_id+(selectedMode?"&color_mode="+selectedMode:""),{method:"POST"});if(!result.ok)throw Error();$("current").textContent=result.name||selected.name;$("panel").hidden=true;selected=null;alert("主题已保存，返回哔哩哔哩刷新页面后生效。");}catch(e){alert("保存失败，请稍后重试。");}finally{$("save").disabled=false;$("save").textContent="确认换肤";}};
 $("reset").onclick=async()=>{if(!confirm("确定恢复默认皮肤？"))return;try{const result=await request("reset",{method:"POST"});if(!result.ok)throw Error();$("current").textContent="默认皮肤";alert("已恢复默认皮肤。");}catch(e){alert("恢复失败。");}};
 $("more").onclick=load;$("group").onchange=resetList;$("sort").onchange=resetList;let searchTimer;$("keyword").oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(resetList,350);};
