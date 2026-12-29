@@ -330,9 +330,7 @@ function applySkinResponse() {
     }
     const skin = readSkin();
     if (!skin) {
-      body.data.user_equip = null;
-      body.data.load_equip = null;
-      $done({ body: JSON.stringify(body) });
+      $done({});
       return;
     }
     delete body.data.common_equip;
