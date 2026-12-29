@@ -1,0 +1,781 @@
+{
+  "code": 0,
+  "message": "OK",
+  "ttl": 1,
+  "data": {
+    "mid": 163710418,
+    "name": "0714ZY",
+    "handle": "",
+    "show_handle_guide": false,
+    "avatar": {
+      "container_size": {
+        "width": 1.35,
+        "height": 1.35
+      },
+      "layers": [
+        {
+          "layers": [
+            {
+              "visible": true,
+              "general_spec": {
+                "pos_spec": {
+                  "coordinate_pos": 2,
+                  "axis_x": 0.675,
+                  "axis_y": 0.675
+                },
+                "size_spec": {
+                  "width": 1.0625,
+                  "height": 1.0625
+                },
+                "render_spec": {
+                  "opacity": 1
+                }
+              },
+              "layer_config": {
+                "tags": {
+                  "AVATAR_LAYER": {},
+                  "DARK_MODE_OVERRIDE_ASSOCIATED": {}
+                },
+                "is_critical": true
+              },
+              "resource": {
+                "res_type": 5,
+                "res_native_draw": {
+                  "draw_src": {
+                    "src_type": 3,
+                    "draw": {
+                      "draw_type": 1,
+                      "fill_mode": 1,
+                      "color_config": {
+                        "is_dark_mode_aware": true,
+                        "day": {
+                          "argb": "#FFFFFFFF"
+                        },
+                        "night": {
+                          "argb": "#FF17181A"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "visible": true,
+              "general_spec": {
+                "pos_spec": {
+                  "coordinate_pos": 2,
+                  "axis_x": 0.675,
+                  "axis_y": 0.675
+                },
+                "size_spec": {
+                  "width": 1,
+                  "height": 1
+                },
+                "render_spec": {
+                  "opacity": 1
+                }
+              },
+              "layer_config": {
+                "tags": {
+                  "AVATAR_LAYER": {}
+                },
+                "is_critical": true,
+                "layer_mask": {
+                  "general_spec": {
+                    "pos_spec": {
+                      "coordinate_pos": 2,
+                      "axis_x": 0.675,
+                      "axis_y": 0.675
+                    },
+                    "size_spec": {
+                      "width": 1,
+                      "height": 1
+                    },
+                    "render_spec": {
+                      "opacity": 1
+                    }
+                  },
+                  "mask_src": {
+                    "src_type": 3,
+                    "draw": {
+                      "draw_type": 1,
+                      "fill_mode": 1,
+                      "color_config": {
+                        "day": {
+                          "argb": "#FF000000"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "resource": {
+                "res_type": 3,
+                "res_image": {
+                  "image_src": {
+                    "src_type": 1,
+                    "placeholder": 6,
+                    "remote": {
+                      "url": "https://i1.hdslb.com/bfs/face/833323b102e78330cda9d6b548076c253559cff7.jpg",
+                      "bfs_style": "widget-layer-avatar"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "general_spec": {
+                "pos_spec": {},
+                "size_spec": {},
+                "render_spec": {
+                  "opacity": 1
+                }
+              },
+              "layer_config": {
+                "tags": {
+                  "DARK_MODE_OVERRIDE_CFG": {}
+                }
+              },
+              "resource": {
+                "res_type": 1
+              }
+            }
+          ],
+          "is_critical_group": true
+        }
+      ],
+      "fallback_layers": {
+        "layers": [
+          {
+            "visible": true,
+            "general_spec": {
+              "pos_spec": {
+                "coordinate_pos": 2,
+                "axis_x": 0.675,
+                "axis_y": 0.675
+              },
+              "size_spec": {
+                "width": 1.0625,
+                "height": 1.0625
+              },
+              "render_spec": {
+                "opacity": 1
+              }
+            },
+            "layer_config": {
+              "tags": {
+                "AVATAR_LAYER": {}
+              },
+              "is_critical": true
+            },
+            "resource": {
+              "res_type": 5,
+              "res_native_draw": {
+                "draw_src": {
+                  "src_type": 3,
+                  "draw": {
+                    "draw_type": 1,
+                    "fill_mode": 1,
+                    "color_config": {
+                      "is_dark_mode_aware": true,
+                      "day": {
+                        "argb": "#FFFFFFFF"
+                      },
+                      "night": {
+                        "argb": "#FF17181A"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "visible": true,
+            "general_spec": {
+              "pos_spec": {
+                "coordinate_pos": 2,
+                "axis_x": 0.675,
+                "axis_y": 0.675
+              },
+              "size_spec": {
+                "width": 1,
+                "height": 1
+              },
+              "render_spec": {
+                "opacity": 1
+              }
+            },
+            "layer_config": {
+              "tags": {
+                "AVATAR_LAYER": {}
+              },
+              "is_critical": true,
+              "layer_mask": {
+                "general_spec": {
+                  "pos_spec": {
+                    "coordinate_pos": 2,
+                    "axis_x": 0.675,
+                    "axis_y": 0.675
+                  },
+                  "size_spec": {
+                    "width": 1,
+                    "height": 1
+                  },
+                  "render_spec": {
+                    "opacity": 1
+                  }
+                },
+                "mask_src": {
+                  "src_type": 3,
+                  "draw": {
+                    "draw_type": 1,
+                    "fill_mode": 1,
+                    "color_config": {
+                      "day": {
+                        "argb": "#FF000000"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "resource": {
+              "res_type": 3,
+              "res_image": {
+                "image_src": {
+                  "src_type": 1,
+                  "placeholder": 6,
+                  "remote": {
+                    "url": "https://i1.hdslb.com/bfs/face/833323b102e78330cda9d6b548076c253559cff7.jpg",
+                    "bfs_style": "widget-layer-avatar"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "is_critical_group": true
+      },
+      "mid": "163710418"
+    },
+    "show_name_guide": false,
+    "face": "https://i1.hdslb.com/bfs/face/833323b102e78330cda9d6b548076c253559cff7.jpg",
+    "show_face_guide": false,
+    "coin": 764,
+    "bcoin": 0,
+    "sex": 0,
+    "rank": 10000,
+    "silence": 0,
+    "show_videoup": 1,
+    "show_creative": 1,
+    "level": 5,
+    "vip_type": 0,
+    "audio_type": 0,
+    "dynamic": 5,
+    "following": 273,
+    "follower": 46,
+    "new_followers": 0,
+    "new_followers_rtime": 5000,
+    "official_verify": {
+      "type": -1,
+      "desc": ""
+    },
+    "vip": {
+      "type": 0,
+      "status": 0,
+      "due_date": 0,
+      "vip_pay_type": 0,
+      "theme_type": 0,
+      "themeType": 0,
+      "label": {
+        "path": "",
+        "text": "",
+        "label_theme": "",
+        "text_color": "",
+        "bg_style": 1,
+        "bg_color": "",
+        "border_color": "",
+        "image": "https://i0.hdslb.com/bfs/vip/d7b702ef65a976b20ed854cbd04cb9e27341bb79.png",
+        "label_type": 0,
+        "label_id": 0,
+        "label_goto": ""
+      },
+      "avatar_subscript": 0,
+      "nickname_color": "",
+      "role": 0,
+      "avatar_subscript_url": "",
+      "ott_info": {
+        "vip_type": 0,
+        "pay_type": 0,
+        "pay_channel_id": "",
+        "status": 0,
+        "overdue_time": 0
+      },
+      "super_vip": {
+        "is_super_vip": false
+      }
+    },
+    "mall_home": {
+      "icon": "https://i0.hdslb.com/bfs/vc/d09ca33f19ba9ba5a5a4ffe3c33d65a845ad88b7.png",
+      "uri": "bilibili://garb/collection-hall/163710418?f_source=plat\u0026from=garb_icon",
+      "title": "个性装扮"
+    },
+    "top_entrances": [
+      {
+        "type": "cast"
+      },
+      {
+        "type": "scan"
+      },
+      {
+        "type": "garb"
+      },
+      {
+        "type": "day_night"
+      }
+    ],
+    "ab_result": {
+      "me_theme_entrance": {
+        "success": true,
+        "data": "0"
+      },
+      "mine_msg_entry": {
+        "success": true,
+        "data": "0"
+      }
+    },
+    "sections_v2": [
+      {
+        "items": [
+          {
+            "id": 396,
+            "title": "离线缓存",
+            "uri": "bilibili://user_center/download",
+            "biz_key": "offline",
+            "icon": "http://i0.hdslb.com/bfs/archive/5fc84565ab73e716d20cd2f65e0e1de9495d56f8.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 397,
+            "title": "历史记录",
+            "uri": "bilibili://user_center/history",
+            "biz_key": "history",
+            "icon": "http://i0.hdslb.com/bfs/archive/8385323c6acde52e9cd52514ae13c8b9481c1a16.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 3072,
+            "title": "我的收藏",
+            "uri": "bilibili://user_center/favourite?version=2",
+            "biz_key": "fav",
+            "icon": "http://i0.hdslb.com/bfs/archive/d79b19d983067a1b91614e830a7100c05204a821.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 2830,
+            "title": "稍后再看",
+            "uri": "bilibili://user_center/watch_later_v2",
+            "biz_key": "watch_later",
+            "icon": "http://i0.hdslb.com/bfs/archive/63bb768caa02a68cb566a838f6f2415f0d1d02d6.png",
+            "need_login": 1,
+            "common_op_item": {},
+            "red_dot_v2": {
+              "dot_type": 1,
+              "count": 1
+            },
+            "corner_pixel": 0,
+            "biz_type": 0
+          }
+        ],
+        "style": 1,
+        "button": {}
+      },
+      {
+        "title": "创作中心",
+        "items": [
+          {
+            "id": 171,
+            "title": "创作中心",
+            "uri": "bilibili://uper/homevc",
+            "icon": "http://i0.hdslb.com/bfs/archive/d3aad2d07538d2d43805f1fa14a412d7a45cc861.png",
+            "need_login": 1,
+            "global_red_dot": 1,
+            "display": 1,
+            "is_up_anchor": true,
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 172,
+            "title": "稿件管理",
+            "uri": "bilibili://uper/user_center/archive_list",
+            "icon": "http://i0.hdslb.com/bfs/archive/97acb2d8dec09b296a38f7f7093d651947d13b91.png",
+            "need_login": 1,
+            "global_red_dot": 1,
+            "display": 1,
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 533,
+            "title": "数据中心",
+            "uri": "https://member.bilibili.com/york/data-center?navhide=1\u0026from=profile",
+            "icon": "http://i0.hdslb.com/bfs/feed-admin/367204ba56004b1a78211ba27eefbf5b4cc53a35.png",
+            "need_login": 1,
+            "global_red_dot": 1,
+            "display": 1,
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 174,
+            "title": "有奖活动",
+            "uri": "https://www.bilibili.com/blackboard/era/reward-activity-list-page.html#/",
+            "icon": "http://i0.hdslb.com/bfs/archive/7f4fa86d99bf3814bf10f8ee5d6c8c9db6e931c8.png",
+            "need_login": 1,
+            "red_dot": 1,
+            "global_red_dot": 1,
+            "display": 1,
+            "is_up_anchor": true,
+            "corner_pixel": 0,
+            "biz_type": 0
+          }
+        ],
+        "style": 1,
+        "button": {
+          "text": "发布",
+          "url": "bilibili://uper/user_center/archive_selection",
+          "icon": "http://i0.hdslb.com/bfs/archive/205f47675eaaca7912111e0e9b1ac94cb985901f.png",
+          "style": 1
+        },
+        "type": 1,
+        "up_title": "创作中心"
+      },
+      {
+        "title": "我的服务",
+        "items": [
+          {
+            "id": 3911,
+            "title": "在用小程序",
+            "uri": "bilibili://smallapp/compose/recentvisit?scene=2",
+            "icon": "https://i0.hdslb.com/bfs/legacy/31b4f49a2fe5bddea4849cda79003cc12c5f47b5.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 400,
+            "title": "我的课程",
+            "uri": "https://m.bilibili.com/cheese/home",
+            "icon": "https://i0.hdslb.com/bfs/legacy/fa8f9861316821f7ab6828252367a5401741d8cf.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 401,
+            "title": "看视频免流量",
+            "uri": "bilibili://user_center/free_traffic",
+            "icon": "http://i0.hdslb.com/bfs/archive/393dd15a4f0a149e016cd81b55bd8bd6fe40882c.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 402,
+            "title": "个性装扮",
+            "uri": "https://www.bilibili.com/h5/mall/home?navhide=1\u0026f_source=shop\u0026from=myservice",
+            "icon": "http://i0.hdslb.com/bfs/archive/0bcad10661b50f583969b5a188c12e5f0731628c.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 404,
+            "title": "我的钱包",
+            "uri": "bilibili://bilipay/mine_wallet",
+            "icon": "http://i0.hdslb.com/bfs/archive/f416634e361824e74a855332b6ff14e2e7c2e082.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 403,
+            "title": "游戏中心",
+            "uri": "bilibili://game_center/user?sourceFrom=100003",
+            "icon": "http://i0.hdslb.com/bfs/archive/873e3c16783fe660b111c02ebc4c50279cb5db57.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 3607,
+            "title": "会员购订单",
+            "uri": "bilibili://mall/abhome?bizType=mine\u0026guideType=order\u0026from=appMine\u0026msource=appMine",
+            "icon": "https://i0.hdslb.com/bfs/legacy/d88f0c954c6b579b0ba6e41e113b3ecd7526648a.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 406,
+            "title": "我的直播",
+            "uri": "https://live.bilibili.com/p/html/live-app-center/index.html?hybrid_set_header=2\u0026-Abrowser=live\u0026is_live_webview=1",
+            "icon": "http://i0.hdslb.com/bfs/archive/1db5791746a0112890b77a0236baf263d71ecb27.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 2909,
+            "title": "漫画",
+            "uri": "https://manga.bilibili.com/m/ranking?from=manga_kingcon",
+            "icon": "https://i0.hdslb.com/bfs/legacy/a375ba8ba82e51f49a7294059a77ae270013fc9d.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 3046,
+            "title": "必火推广",
+            "uri": "https://cm.bilibili.com/offline-fly-h5?navhide=1#/fly/home?from=tuijian",
+            "icon": "https://i0.hdslb.com/bfs/legacy/a9a8b4314e32141c4c3e31ac2252bb7fa8988b04.png",
+            "need_login": 1,
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 514,
+            "title": "社区中心",
+            "uri": "https://www.bilibili.com/blackboard/dynamic/169422",
+            "icon": "http://i0.hdslb.com/bfs/archive/551a39b7539e64d3b15775295c4b2e13e5513b43.png",
+            "need_login": 1,
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 924,
+            "title": "哔哩哔哩公益",
+            "uri": "https://love.bilibili.com/h5/?navhide=1\u0026c=1",
+            "icon": "http://i0.hdslb.com/bfs/feed-admin/a943016e8bef03222998b4760818894ba2bd5c80.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 968,
+            "title": "工房",
+            "uri": "https://mall.bilibili.com/neul-next/circle/index.html?page=circle_home\u0026circleName=circle_paint\u0026tabKey=gf_market\u0026msource=mine\u0026noTitleBar=1\u0026outsideMall=yes",
+            "icon": "http://i0.hdslb.com/bfs/feed-admin/73a9e08e4490c95c494e657920144b64802850c6.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 990,
+            "title": "能量加油站",
+            "uri": "https://www.bilibili.com/blackboard/era/rXSKAERkF1S7tYvp.html?auto_media_playback=1",
+            "icon": "https://i0.hdslb.com/bfs/legacy/1291ccf86c3f2350b2ee9c323f2322df0367705e.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 4192,
+            "title": "年度报告",
+            "uri": "https://www.bilibili.com/blackboard/era/tm2026.html?navhide=1\u0026disable_resize_refresh=1\u0026msource=mine1",
+            "icon": "https://i0.hdslb.com/bfs/legacy/779444f08d3ffd5c0259fc137cb3102916f0d4d0.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          }
+        ],
+        "style": 1,
+        "button": {},
+        "type": 4
+      },
+      {
+        "title": "更多服务",
+        "items": [
+          {
+            "id": 407,
+            "title": "联系客服",
+            "uri": "bilibili://user_center/feedback",
+            "icon": "http://i0.hdslb.com/bfs/archive/7ca840cf1d887a45ee1ef441ab57845bf26ef5fa.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 812,
+            "title": "听视频",
+            "uri": "bilibili://podcast",
+            "icon": "http://i0.hdslb.com/bfs/feed-admin/97276c5df099e516946682edf4ef10dc6b18c7dc.png",
+            "red_dot_for_new": true,
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 964,
+            "title": "未成年人守护",
+            "uri": "https://www.bilibili.com/h5/teenagers/home?navhide=1",
+            "icon": "http://i0.hdslb.com/bfs/feed-admin/90f5920ac351da19c6451757ad71704fcea8192b.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          },
+          {
+            "id": 410,
+            "title": "设置",
+            "uri": "bilibili://user_center/setting",
+            "icon": "http://i0.hdslb.com/bfs/archive/e932404f2ee62e075a772920019e9fbdb4b5656a.png",
+            "common_op_item": {},
+            "corner_pixel": 0,
+            "biz_type": 0
+          }
+        ],
+        "style": 2,
+        "button": {}
+      }
+    ],
+    "in_reg_audit": 0,
+    "first_live_time": 0,
+    "live_tip": {
+      "icon": "http://i0.hdslb.com/bfs/feed-admin/5db388497eb56c4824030ce4b02f3825c498b9fb.png",
+      "mod": 1,
+      "url": "https://www.bilibili.com/blackboard/era/tm2026.html?navhide=1\u0026disable_resize_refresh=1\u0026msource=wdyggt",
+      "text": "【年度报告】你的2026年报上线啦\u003e\u003e",
+      "button_text": "点击前往",
+      "button_icon": "",
+      "url_text": "点击前往",
+      "id": 4189
+    },
+    "enable_bili_link": true,
+    "face_nft_new": 0,
+    "show_nft_face_guide": false,
+    "senior_gate": {
+      "member_text": "",
+      "birthday_conf": null,
+      "bubble": ""
+    },
+    "achievement": {},
+    "bubbles": null,
+    "rework_v1": {
+      "worst_creative": {
+        "button_icon": "http://i0.hdslb.com/bfs/archive/205f47675eaaca7912111e0e9b1ac94cb985901f.png",
+        "button_text": "发布",
+        "button_link": "bilibili://uper/user_center/archive_entrance/",
+        "title": "今天过得怎么样"
+      },
+      "user_original_state": -1,
+      "new_mine": false,
+      "original_num": 0
+    },
+    "name_render": null,
+    "modular_vip_section": {
+      "background": {
+        "color": {
+          "dark": {
+            "value": "#2F1A22",
+            "alpha": 1
+          },
+          "light": {
+            "value": "#FFECF1",
+            "alpha": 1
+          }
+        },
+        "frequency_control": false,
+        "image": ""
+      },
+      "button": {
+        "background_style": {
+          "dark": {
+            "value": "#FF6699",
+            "alpha": 0.8
+          },
+          "light": {
+            "value": "#FF6699",
+            "alpha": 1
+          }
+        },
+        "text": "大会员中心",
+        "text_style": {
+          "dark": {
+            "value": "#FFFFFF",
+            "alpha": 1
+          },
+          "light": {
+            "value": "#FFFFFF",
+            "alpha": 1
+          }
+        },
+        "url": "https://big.bilibili.com/mobile/index?appId=125\u0026appSubId=minebutton\u0026navhide=1\u0026order_report_params=%7B%22material_type%22%3A%223%22%2C%22exp_group_tag%22%3A%2262299%22%2C%22buvid%22%3A%22%22%2C%22position_id%22%3A%223%22%2C%22exp_tag%22%3A%2215243%22%2C%22mid%22%3A%22163710418%22%2C%22tips_repeat_key%22%3A%22132929%3A3%3A1798564961%3A163710418%22%2C%22unit_id%22%3A%2239269%22%2C%22request_id%22%3A%2235ed32cf8d0b334b51470fbba86b33ec%22%2C%22vip_status%22%3A%220%22%2C%22tips_id%22%3A%22132929%22%2C%22vip_type%22%3A%220%22%2C%22source_from%22%3A%22vip.my-page.vip.entrance.click%22%2C%22act_id%22%3A%221133%22%7D\u0026source_from=vip.my-page.vip.entrance.click",
+        "style": 0
+      },
+      "button_icon": null,
+      "extra": {
+        "module_type": 1,
+        "marketing_subtype": 0,
+        "track_params": {
+          "act_id": "1133",
+          "buvid": "",
+          "exp_group_tag": "62299",
+          "exp_tag": "15243",
+          "material_type": "3",
+          "mid": "163710418",
+          "position_id": "3",
+          "request_id": "35ed32cf8d0b334b51470fbba86b33ec",
+          "source_from": "vip.my-page.vip.entrance.click",
+          "tips_id": "132929",
+          "tips_repeat_key": "132929:3:1798564961:163710418",
+          "unit_id": "39269",
+          "vip_status": "0",
+          "vip_type": "0"
+        }
+      },
+      "logo": {
+        "light_icon": "https://i0.hdslb.com/bfs/activity-plat/static/20230309/467746a96c68611c46194c29089d62f5/PNomznivVp.png",
+        "night_icon": "https://i0.hdslb.com/bfs/activity-plat/static/20230309/467746a96c68611c46194c29089d62f5/PNomznivVp.png"
+      },
+      "subtitle": {
+        "text": "游戏礼包天天领\t",
+        "text_style": {
+          "dark": {
+            "value": "#E7E9EB",
+            "alpha": 0.6
+          },
+          "light": {
+            "value": "#18191C",
+            "alpha": 0.6
+          }
+        }
+      },
+      "title": {
+        "text": "成为大会员",
+        "text_style": {
+          "dark": {
+            "value": "#FF6699",
+            "alpha": 1
+          },
+          "light": {
+            "value": "#FF6699",
+            "alpha": 1
+          }
+        },
+        "url": "https://big.bilibili.com/mobile/index?appId=125\u0026appSubId=minetext\u0026navhide=1\u0026order_report_params=%7B%22position_id%22%3A%223%22%2C%22exp_tag%22%3A%2215243%22%2C%22mid%22%3A%22163710418%22%2C%22tips_repeat_key%22%3A%22132929%3A3%3A1798564961%3A163710418%22%2C%22unit_id%22%3A%2239269%22%2C%22request_id%22%3A%2235ed32cf8d0b334b51470fbba86b33ec%22%2C%22vip_status%22%3A%220%22%2C%22tips_id%22%3A%22132929%22%2C%22vip_type%22%3A%220%22%2C%22source_from%22%3A%22vip.my-page.vip.entrance.click%22%2C%22act_id%22%3A%221133%22%2C%22material_type%22%3A%223%22%2C%22exp_group_tag%22%3A%2262299%22%2C%22buvid%22%3A%22%22%7D\u0026source_from=vip.my-page.vip.entrance.click"
+      }
+    },
+    "use_modular_vip_section": true
+  }
+}
