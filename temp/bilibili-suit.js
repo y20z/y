@@ -210,7 +210,7 @@ $("modeBox").addEventListener("click",event=>{const button=event.target.closest(
 $("cancel").onclick=()=>{$("modal").hidden=true;selected=null;};
 $("backdrop").onclick=()=>{$("modal").hidden=true;selected=null;};
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("modal").hidden){$("modal").hidden=true;selected=null;}});
-$("save").onclick=async()=>{if(!selected)return;$("save").disabled=true;$("save").textContent="保存中…";try{const result=await request("select?item_id="+selected.item_id+(selectedMode?"&color_mode="+selectedMode:""),{method:"POST"});if(!result.ok)throw Error();$("current").textContent=result.name||selected.name;$("panel").hidden=true;selected=null;alert("主题已保存，返回哔哩哔哩刷新页面后生效。");}catch(e){alert("保存失败，请稍后重试。");}finally{$("save").disabled=false;$("save").textContent="确认换肤";}};
+$("save").onclick=async()=>{if(!selected)return;$("save").disabled=true;$("save").textContent="保存中…";try{const result=await request("select?item_id="+selected.item_id+(selectedMode?"&color_mode="+selectedMode:""),{method:"POST"});if(!result.ok)throw Error();$("current").textContent=result.name||selected.name;$("modal").hidden=true;selected=null;alert("主题已保存，返回哔哩哔哩刷新页面后生效。");}catch(e){alert("保存失败，请稍后重试。");}finally{$("save").disabled=false;$("save").textContent="确认换肤";}};
 $("reset").onclick=async()=>{if(!confirm("确定恢复默认皮肤？"))return;try{const result=await request("reset",{method:"POST"});if(!result.ok)throw Error();$("current").textContent="默认皮肤";alert("已恢复默认皮肤。");}catch(e){alert("恢复失败。");}};
 $("more").onclick=load;$("group").onchange=resetList;$("sort").onchange=resetList;let searchTimer;$("keyword").oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(resetList,350);};
 load();
