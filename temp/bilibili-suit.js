@@ -51,7 +51,7 @@ function pick(value) {
 
 function skinItems(list) {
   return (Array.isArray(list) ? list : [])
-    .filter(item => item && Number(item.part_id) === 6 && item.item_id && item.name)
+    .filter(item => item && item.item_id && item.name)
     .map(item => ({
       item_id: Number(item.item_id),
       name: String(item.name),
