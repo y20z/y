@@ -1,85 +1,92 @@
 /*
  * Bilibili Suit Manager
- * One source file for Loon and Quantumult X (pink client only).
- * Features: suit/loading extraction, persistent storage, manual suit selection,
- * JSON response application, and automatic player-icon extraction/replacement.
+ * Loon-only theme browser, selector, local storage and skin response replacement.
+ * Based on the skin workflow in nekosayax/bilibiliEx; unrelated features are omitted.
  */
 
-const AG = typeof $loon !== "undefined";
-const AQ = typeof $task !== "undefined";
-const AR = AG && typeof $argument === "object" && $argument !== null ? $argument : {};
-
-// Loon reads AR[k]; Quantumult X uses DF[k].
-const DF = {
-  LO: true, // logging
-  SN: 1, // selected theme number
-  PI: true // apply player icon when detail response provides it
-};
-const CFG = Object.fromEntries(Object.keys(DF).map(k => [k, AG ? (AR[k] ?? DF[k]) : DF[k]]));
-const STORE = "BiliBiliSuit.Data";
-const URL = typeof $request !== "undefined" && $request ? String($request.url || "") : "";
+const STORE_KEY = "BiliBiliSuit.Skin";
+const API = "https://api.bilibili.com";
+const ENTRY_URI = "bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2FbilibiliSuit%2F";
+const REQ_URL = typeof $request !== "undefined" && $request ? String($request.url || "") : "";
 const BODY = typeof $response !== "undefined" && $response ? $response.body : undefined;
 
 function log(...args) {
-  if (CFG.LO) console.log("[BiliSuit]", ...args);
+  console.log("[BiliSuit]", ...args);
 }
 
-function notify(title, message) {
-  if (AG && typeof $notification !== "undefined") $notification.post(title, "Bilibili 装扮", message);
-  else if (AQ && typeof $notify !== "undefined") $notify(title, "Bilibili 装扮", message);
+function reply(status, type, body) {
+  $done({
+    response: {
+      status,
+      headers: { "Content-Type": type, "Cache-Control": "no-store" },
+      body
+    }
+  });
 }
 
-function readStore(key) {
-  return AG ? $persistentStore.read(key) : AQ ? $prefs.valueForKey(key) : null;
-}
-
-function writeStore(value, key) {
-  return AG ? $persistentStore.write(value, key) : AQ ? $prefs.setValueForKey(value, key) : false;
-}
-
-function getData() {
-  const raw = readStore(STORE);
-  if (!raw) return emptyData();
+function readSkin() {
+  const raw = $persistentStore.read(STORE_KEY);
+  if (!raw) return null;
   try {
-    const data = JSON.parse(raw);
-    if (!data || typeof data !== "object") return null;
-    return {
-      version: 1,
-      suits: Array.isArray(data.suits) ? data.suits : [],
-      loading: Array.isArray(data.loading) ? data.loading : [],
-      playerIcon: data.playerIcon && typeof data.playerIcon === "object" ? data.playerIcon : {}
-    };
-  } catch (e) {
-    log("Stored data is invalid; refusing to overwrite it.", String(e));
+    const skin = JSON.parse(raw);
+    return skin && skin.user_equip && skin.user_equip.data ? skin : null;
+  } catch (error) {
+    log("Saved skin data is invalid:", String(error));
     return null;
   }
 }
 
-function emptyData() {
-  return { version: 1, suits: [], loading: [], playerIcon: {} };
+function saveSkin(skin) {
+  return $persistentStore.write(JSON.stringify(skin), STORE_KEY) !== false;
 }
 
-function saveData(data) {
-  const stored = {
-    version: 1,
-    suits: data.suits,
-    loading: data.loading,
-    playerIcon: data.playerIcon
-  };
-  const ok = writeStore(JSON.stringify(stored), STORE);
-  if (!ok) log("Persistent data write failed.");
-  return ok;
+function asArray(value) {
+  if (Array.isArray(value)) return value;
+  return value && typeof value === "object" ? [value] : [];
 }
 
-// 按 nekosayax/bilibiliEx 的 assembleSkin 结构组装接口要求的 user_equip。
-function mapSuit(item) {
-  const p = item && item.properties && typeof item.properties === "object" ? item.properties : {};
-  if (!item || !Number.isInteger(Number(item.item_id)) || !p.package_url) return null;
-  return {
-    id: Number(item.item_id),
-    name: String(item.name || ""),
+function pick(value) {
+  return asArray(value)[0] || null;
+}
+
+function skinItems(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter(item => item && Number(item.part_id) === 6 && item.item_id && item.name)
+    .map(item => ({
+      item_id: Number(item.item_id),
+      name: String(item.name),
+      cover: item.cover || (item.properties && item.properties.image_cover) || ""
+    }));
+}
+
+function skinModes(detail) {
+  const items = detail && detail.data && detail.data.suit_items;
+  if (!items) return null;
+  const skins = asArray(items.skin).filter(item => item && item.properties && item.properties.package_url);
+  if (!skins.length) return null;
+  return [...new Set(skins
+    .map(item => item.properties.color_mode)
+    .filter(mode => mode === "light" || mode === "dark"))];
+}
+
+// 按上游 assembleSkin 的字段结构组装客户端需要的 user_equip。
+function assembleSkin(detail, mode) {
+  const data = detail && detail.data;
+  const items = data && data.suit_items;
+  if (!items) return null;
+
+  const skins = asArray(items.skin).filter(item => item && item.properties);
+  const skin = (mode ? skins.find(item => item.properties.color_mode === mode) : null) || skins[0];
+  if (!skin) return null;
+
+  const p = skin.properties;
+  if (!p.package_url) return null;
+
+  const userEquip = {
+    id: Number(skin.item_id),
+    name: String(skin.name || data.name || ""),
     preview: p.image_preview || "",
-    ver: Number(p.ver),
+    ver: Number(p.ver) || 0,
     package_url: p.package_url,
     package_md5: p.package_md5 || "",
     data: {
@@ -98,284 +105,270 @@ function mapSuit(item) {
       tail_icon_mode: p.tail_icon_mode || "img"
     }
   };
-}
 
-function mapLoading(item) {
-  const p = item && item.properties && typeof item.properties === "object" ? item.properties : {};
-  if (!item || !Number.isInteger(Number(item.item_id)) || !p.loading_url) return null;
-  return {
-    id: Number(item.item_id),
-    name: String(item.name || ""),
-    ver: Number(p.ver),
-    loading_url: p.loading_url
-  };
-}
-
-function asArray(value) {
-  if (Array.isArray(value)) return value;
-  return value && typeof value === "object" ? [value] : [];
-}
-
-function mapPlayerIcon(value) {
-  const item = asArray(value)[0];
-  const p = item && item.properties && typeof item.properties === "object" ? item.properties : {};
-  const icon = {
-    url1: p.icon || "",
-    hash1: p.icon_hash || "",
-    url2: p.drag_icon || "",
-    hash2: p.drag_icon_hash || "",
-    drag_left_png: p.drag_left_png || "",
-    middle_png: p.middle_png || "",
-    drag_right_png: p.drag_right_png || ""
-  };
-  return Object.values(icon).some(Boolean) ? icon : {};
-}
-
-function mergeById(oldList, newList) {
-  const map = new Map(oldList.map(item => [item.id, item]));
-  for (const item of newList) map.set(item.id, item);
-  return Array.from(map.values());
-}
-
-function mergeSuits(oldList, newList) {
-  const map = new Map(oldList.map(item => [`${item.id}:${item.data.color_mode}`, item]));
-  for (const item of newList) map.set(`${item.id}:${item.data.color_mode}`, item);
-  return Array.from(map.values());
-}
-
-function extractSuit(data) {
-  const suitItems = data && data.suit_items;
-  const suits = asArray(suitItems && suitItems.skin).map(mapSuit).filter(Boolean);
-  if (!suits.length) {
-    log("Suit detail has no valid skin properties; old data kept.");
-    notify("主题提取失败", "详情响应中没有可用的主题数据");
-    return;
-  }
-  const current = getData();
-  if (!current) return;
-  current.suits = mergeSuits(current.suits, suits);
-  const loading = asArray(suitItems.loading).map(mapLoading).filter(Boolean);
-  if (loading.length) current.loading = mergeById(current.loading, loading);
-  const playerIcon = mapPlayerIcon(suitItems.play_icon);
-  if (Object.keys(playerIcon).length) current.playerIcon = playerIcon;
-  if (!saveData(current)) {
-    notify("装扮保存失败", "本地持久化写入失败");
-    return;
-  }
-  log("Saved", suits.length, "theme variants,", loading.length, "loading animations, and", Object.keys(playerIcon).length ? "player icon data." : "no player icon data.");
-  const summary = current.suits.map((item, index) => `${index + 1}. ${item.name} (${item.id}, ${item.data.color_mode})`).join("\\n");
-  notify("装扮提取成功", `新增主题：${suits.length}；加载动画：${loading.length}\\n${summary}`);
-}
-
-function applySuit(body) {
-  let obj;
-  try { obj = JSON.parse(body); } catch (e) { log("Invalid skin JSON", String(e)); return null; }
-  if (!obj || obj.code !== 0 || !obj.data || typeof obj.data !== "object") return null;
-  const stored = getData();
-  if (!stored || !stored.suits.length) {
-    log("No saved custom theme; original skin response kept.");
-    return null;
-  }
-  const number = Number(CFG.SN);
-  if (!Number.isInteger(number) || number < 1 || number > stored.suits.length) {
-    log("Selected theme number is out of range:", CFG.SN);
-    return null;
-  }
-  const suit = stored.suits[number - 1];
-  const loading = stored.loading[0];
-  delete obj.data.common_equip;
-  obj.data.user_equip = suit;
-  if (loading) obj.data.load_equip = loading;
-  log("Applied custom theme", suit.id, suit.data.color_mode, "and loading", loading ? loading.id : "unchanged");
-  return JSON.stringify(obj);
-}
-
-function getBytes() {
-  if (AG) return $response && $response.body instanceof Uint8Array ? $response.body : null;
-  if (AQ && $response && $response.bodyBytes) return new Uint8Array($response.bodyBytes);
-  return null;
-}
-
-function setBytes(bytes) {
-  if (AG) $done({ body: bytes });
-  else $done({ bodyBytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
-}
-
-function readVarint(bytes, state) {
-  let value = 0n;
-  let shift = 0n;
-  while (state.pos < bytes.length) {
-    const byte = bytes[state.pos++];
-    value |= BigInt(byte & 127) << shift;
-    if (!(byte & 128)) return value;
-    shift += 7n;
-    if (shift > 63n) throw new Error("Invalid protobuf varint");
-  }
-  throw new Error("Unexpected end of protobuf varint");
-}
-
-function writeVarint(value) {
-  let n = BigInt(value);
-  const out = [];
-  while (n > 127n) {
-    out.push(Number(n & 127n) | 128);
-    n >>= 7n;
-  }
-  out.push(Number(n));
-  return Uint8Array.from(out);
-}
-
-function parseFields(bytes) {
-  const fields = [];
-  const state = { pos: 0 };
-  while (state.pos < bytes.length) {
-    const start = state.pos;
-    const tag = Number(readVarint(bytes, state));
-    const no = tag >>> 3;
-    const wt = tag & 7;
-    if (!no) throw new Error("Invalid protobuf field number");
-    let value;
-    if (wt === 0) value = readVarint(bytes, state);
-    else if (wt === 1) { value = bytes.slice(state.pos, state.pos + 8); state.pos += 8; }
-    else if (wt === 2) {
-      const length = Number(readVarint(bytes, state));
-      if (length < 0 || state.pos + length > bytes.length) throw new Error("Invalid protobuf length");
-      value = bytes.slice(state.pos, state.pos + length);
-      state.pos += length;
-    } else if (wt === 5) { value = bytes.slice(state.pos, state.pos + 4); state.pos += 4; }
-    else throw new Error(`Unsupported protobuf wire type: ${wt}`);
-    if (state.pos > bytes.length) throw new Error("Truncated protobuf field");
-    fields.push({ no, wt, value, raw: bytes.slice(start, state.pos) });
-  }
-  return fields;
-}
-
-function serializeFields(fields) {
-  const parts = [];
-  let size = 0;
-  for (const field of fields) {
-    let raw = field.raw;
-    if (!raw) {
-      const tag = writeVarint((BigInt(field.no) << 3n) | BigInt(field.wt));
-      const value = field.wt === 0 ? writeVarint(field.value) : field.wt === 2 ? concat([writeVarint(field.value.length), field.value]) : field.value;
-      raw = concat([tag, value]);
-    }
-    parts.push(raw);
-    size += raw.length;
-  }
-  return concat(parts, size);
-}
-
-function concat(parts, size) {
-  if (size === undefined) size = parts.reduce((n, part) => n + part.length, 0);
-  const out = new Uint8Array(size);
-  let pos = 0;
-  for (const part of parts) { out.set(part, pos); pos += part.length; }
-  return out;
-}
-
-function editMessage(fields, no, edit) {
-  let changed = false;
-  const out = fields.map(field => {
-    if (field.no !== no || field.wt !== 2) return field;
-    const nested = parseFields(field.value);
-    const next = edit(nested);
-    if (next === nested) return field;
-    changed = true;
-    return { no, wt: 2, value: serializeFields(next) };
-  });
-  return changed ? out : fields;
-}
-
-function removeField(fields, no) {
-  const out = fields.filter(field => field.no !== no);
-  return out.length === fields.length ? fields : out;
-}
-
-function playerIconFields() {
-  const data = getData();
-  const icon = data && data.playerIcon ? data.playerIcon : {};
-  const keys = ["url1", "hash1", "url2", "hash2", "drag_left_png", "middle_png", "drag_right_png"];
-  const encoder = new TextEncoder();
-  const fields = [];
-  keys.forEach((key, index) => {
-    if (typeof icon[key] === "string" && icon[key]) fields.push({ no: index + 1, wt: 2, value: encoder.encode(icon[key]) });
-  });
-  return fields.length ? fields : null;
-}
-
-function applyPlayerIcon() {
-  if (!CFG.PI) return false;
-  const bytes = getBytes();
-  if (!bytes || bytes.length < 5) return false;
-  const url = URL;
-  const match = url.match(/\/(bilibili\.app\.(?:view\.v1\.View|viewunite\.v1\.View))\/(View)(?:\?|$)/);
-  if (!match) return false;
-  const icon = playerIconFields();
-  if (!icon) return false;
-  try {
-    const compressed = bytes[0] === 1;
-    const frameLength = (bytes[1] * 0x1000000) + (bytes[2] << 16) + (bytes[3] << 8) + bytes[4];
-    if (frameLength !== bytes.length - 5) throw new Error("Invalid gRPC frame length");
-    let payload = bytes.slice(5);
-    if (compressed) {
-      if (!AG || typeof $utils === "undefined" || typeof $utils.ungzip !== "function" || typeof $utils.gzip !== "function") {
-        log("Compressed gRPC frame is not supported by this runtime; original body kept.");
-        return false;
+  const loading = pick(items.loading);
+  const loadEquip = loading && loading.properties && loading.properties.loading_url
+    ? {
+        id: Number(loading.item_id),
+        name: String(loading.name || ""),
+        ver: Number(loading.properties.ver) || 0,
+        loading_url: loading.properties.loading_url
       }
-      payload = $utils.ungzip(payload);
+    : null;
+
+  return {
+    item_id: Number(data.item_id),
+    name: String(data.name || skin.name || ""),
+    user_equip: userEquip,
+    load_equip: loadEquip
+  };
+}
+
+function garbGet(path, done) {
+  $httpClient.get({
+    url: API + path,
+    headers: { "User-Agent": "Mozilla/5.0", "Accept": "application/json" },
+    timeout: 15000
+  }, (error, response, data) => {
+    if (error || !response || response.status !== 200 || typeof data !== "string") {
+      done(null);
+      return;
     }
-    let fields = parseFields(payload);
-    if (match[1] === "bilibili.app.view.v1.View") {
-      fields = removeField(fields, 20);
-      fields.push({ no: 20, wt: 2, value: serializeFields(icon) });
-    } else {
-      fields = editMessage(fields, 1, viewBase => editMessage(viewBase, 5, config => {
-        const next = removeField(config, 2);
-        next.push({ no: 2, wt: 2, value: serializeFields(icon) });
-        return next;
+    try {
+      done(JSON.parse(data));
+    } catch (parseError) {
+      log("Invalid mall API JSON:", String(parseError));
+      done(null);
+    }
+  });
+}
+
+function renderPage() {
+  const skin = readSkin();
+  const currentName = skin ? skin.name : "默认皮肤";
+  const currentId = skin ? skin.item_id : 0;
+  const html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bilibili Suit Manager</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--text:#20242a;--muted:#737b86;--line:#e5e7eb;--accent:#fb7299}
+@media(prefers-color-scheme:dark){:root{--bg:#111318;--card:#1c2028;--text:#eef0f4;--muted:#a1a8b3;--line:#343943}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:760px;margin:auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:21px;margin:4px 0 12px}.current,.toolbar,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.current,.toolbar,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.current strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input,select,button{font:inherit;color:inherit}input,select{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px}
+#keyword{flex:1;width:100%}button{border:0;border-radius:8px;padding:9px 13px;background:var(--bg)}button.primary{background:var(--accent);color:#fff}
+button:disabled{opacity:.45}.toolbar select{flex:1}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.item{display:block;min-width:0;padding:0;overflow:hidden;text-align:left;background:var(--card);border:1px solid var(--line)}
+.item img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--bg)}.item .name{display:block;padding:7px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#status{padding:18px 4px;color:var(--muted);text-align:center}.panel[hidden]{display:none}.panel h2{font-size:16px;margin:0 0 10px}
+#preview{display:flex;align-items:center;gap:10px;margin-bottom:12px}#preview img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+#modeBox{display:flex;gap:8px;margin:10px 0}#modeBox button[aria-pressed=true]{background:var(--accent);color:#fff}
+.actions{justify-content:flex-end}.hint{color:var(--muted);font-size:12px;margin-top:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<h1>Bilibili Suit Manager</h1>
+<div class="current"><span>当前主题</span><strong id="current"></strong><button id="reset" type="button">恢复默认</button></div>
+<div class="toolbar">
+<input id="keyword" type="search" placeholder="搜索主题名称">
+<select id="group" aria-label="主题分类"><option value="0">全部</option><option value="1">游戏</option><option value="2">虚拟</option><option value="3">原创</option><option value="4">动画</option><option value="5">影视综</option><option value="6">自有IP</option><option value="7">赛事</option><option value="8">娱乐</option></select>
+<select id="sort" aria-label="排序"><option value="0">综合排序</option><option value="1">销量</option><option value="2">最新</option></select>
+</div>
+<div class="grid" id="grid"></div>
+<div id="status">加载中…</div>
+<div class="actions"><button id="more" type="button">加载更多</button></div>
+<section class="panel" id="panel" hidden>
+<h2>选择主题版本</h2><div id="preview"></div>
+<div id="modeBox" hidden><button type="button" data-mode="light">浅色</button><button type="button" data-mode="dark">深色</button></div>
+<div class="actions"><button id="cancel" type="button">取消</button><button id="save" class="primary" type="button">确认换肤</button></div>
+</section>
+<p class="hint">主题替换仅修改本地客户端响应，不会改变账号购买状态。主题资源是否可用取决于服务端资源及客户端版本。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let state={keyword:"",group:"0",sort:"0",page:1,anchor:"",done:false,loading:false};
+let selected=null,selectedMode="",modes=[];
+$("current").textContent=${JSON.stringify(currentName)};
+const currentId=${Number(currentId)};
+function request(path,options){return fetch("/bilibiliSuit/"+path,options).then(r=>r.json())}
+function resetList(){state={keyword:$("keyword").value.trim(),group:$("group").value,sort:$("sort").value,page:1,anchor:"",done:false,loading:false};$("grid").textContent="";load();}
+function addItem(item){const button=document.createElement("button");button.type="button";button.className="item";const img=document.createElement("img");img.loading="lazy";img.alt="";img.src=item.cover||"";const name=document.createElement("span");name.className="name";name.textContent=item.name;button.append(img,name);button.onclick=()=>choose(item);$("grid").append(button);}
+async function load(){if(state.loading||state.done)return;state.loading=true;$("status").textContent="加载中…";$("more").disabled=true;try{let path;if(state.keyword){path="search?pn="+state.page+"&key_word="+encodeURIComponent(state.keyword);}else{path="list?group_id_v2="+state.group+"&sort_type="+state.sort+"&anchor_id="+encodeURIComponent(state.anchor);}const result=await request(path);if(!result.ok)throw Error("请求失败");for(const item of result.items||[])addItem(item);if(state.keyword){state.page++;state.done=!(result.items||[]).length;}else{state.anchor=result.anchor_id||"";state.done=!result.has_more||!state.anchor;} $("status").textContent=state.done?"没有更多主题":"";}catch(e){$("status").textContent="加载失败，请重试";}finally{state.loading=false;$("more").disabled=state.done;}}
+async function choose(item){selected=item;selectedMode="";modes=[];$("panel").hidden=false;$("preview").textContent=item.name;$("modeBox").hidden=true;$("save").disabled=true;try{const result=await request("detail?item_id="+item.item_id);if(!result.ok)throw Error();modes=result.modes||[];if(modes.length===2){selectedMode=modes.includes("light")?"light":modes[0];$("modeBox").hidden=false;for(const button of $("modeBox").querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.mode===selectedMode));}else{selectedMode=modes[0]||"";}$("save").disabled=false;}catch(e){$("preview").textContent="无法读取主题详情，请稍后重试";}}
+$("modeBox").addEventListener("click",event=>{const button=event.target.closest("button[data-mode]");if(!button)return;selectedMode=button.dataset.mode;for(const item of $("modeBox").querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===button));});
+$("cancel").onclick=()=>{$("panel").hidden=true;selected=null;};
+$("save").onclick=async()=>{if(!selected)return;$("save").disabled=true;$("save").textContent="保存中…";try{const result=await request("select?item_id="+selected.item_id+(selectedMode?"&color_mode="+selectedMode:""),{method:"POST"});if(!result.ok)throw Error();$("current").textContent=result.name||selected.name;$("panel").hidden=true;selected=null;alert("主题已保存，返回哔哩哔哩刷新页面后生效。");}catch(e){alert("保存失败，请稍后重试。");}finally{$("save").disabled=false;$("save").textContent="确认换肤";}};
+$("reset").onclick=async()=>{if(!confirm("确定恢复默认皮肤？"))return;try{const result=await request("reset",{method:"POST"});if(!result.ok)throw Error();$("current").textContent="默认皮肤";alert("已恢复默认皮肤。");}catch(e){alert("恢复失败。");}};
+$("more").onclick=load;$("group").onchange=resetList;$("sort").onchange=resetList;let searchTimer;$("keyword").oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(resetList,350);};
+load();
+</script>
+</body>
+</html>`;
+  return html;
+}
+
+function handleRequest() {
+  let url;
+  try {
+    url = new URL(REQ_URL);
+  } catch (error) {
+    $done({});
+    return;
+  }
+  const path = url.pathname;
+
+  if (path === "/bilibiliSuit/" || path === "/bilibiliSuit") {
+    reply(200, "text/html; charset=utf-8", renderPage());
+    return;
+  }
+
+  if (path === "/bilibiliSuit/list") {
+    const anchor = url.searchParams.get("anchor_id") || "";
+    const group = url.searchParams.get("group_id_v2") || "0";
+    const sort = url.searchParams.get("sort_type") || "0";
+    if (!/^[0-8]$/.test(group) || !/^[0-2]$/.test(sort)) {
+      reply(400, "application/json", JSON.stringify({ ok: false }));
+      return;
+    }
+    const query = "/x/garb/vas/goods/list?anchor_id=" + encodeURIComponent(anchor) + "&ps=20&biz_type=1&group_id_v2=" + group + "&sort_type=" + sort;
+    garbGet(query, body => {
+      if (!body || body.code !== 0 || !body.data || !Array.isArray(body.data.list)) {
+        reply(502, "application/json", JSON.stringify({ ok: false }));
+        return;
+      }
+      reply(200, "application/json", JSON.stringify({
+        ok: true,
+        items: skinItems(body.data.list),
+        anchor_id: body.data.anchor_id == null ? "" : String(body.data.anchor_id),
+        has_more: body.data.has_more === true || Number(body.data.has_more) === 1
       }));
+    });
+    return;
+  }
+
+  if (path === "/bilibiliSuit/search") {
+    const page = Math.max(1, Number(url.searchParams.get("pn")) || 1);
+    const keyword = url.searchParams.get("key_word") || "";
+    if (!keyword) {
+      reply(200, "application/json", JSON.stringify({ ok: true, items: [] }));
+      return;
     }
-    let payloadOut = serializeFields(fields);
-    if (compressed) payloadOut = $utils.gzip(payloadOut);
-    const header = bytes.slice(0, 5);
-    const len = payloadOut.length;
-    header[1] = (len >>> 24) & 255;
-    header[2] = (len >>> 16) & 255;
-    header[3] = (len >>> 8) & 255;
-    header[4] = len & 255;
-    setBytes(concat([header, payloadOut]));
-    return true;
-  } catch (e) {
-    log("Player-icon protobuf rewrite failed; original body kept.", String(e));
-    return false;
+    garbGet("/x/garb/v2/mall/home/search?key_word=" + encodeURIComponent(keyword) + "&ps=20&pn=" + page, body => {
+      if (!body || body.code !== 0 || !body.data) {
+        reply(502, "application/json", JSON.stringify({ ok: false }));
+        return;
+      }
+      reply(200, "application/json", JSON.stringify({ ok: true, items: skinItems(body.data.list) }));
+    });
+    return;
+  }
+
+  if (path === "/bilibiliSuit/detail") {
+    const itemId = Number(url.searchParams.get("item_id"));
+    if (!Number.isSafeInteger(itemId) || itemId <= 0) {
+      reply(400, "application/json", JSON.stringify({ ok: false }));
+      return;
+    }
+    garbGet("/x/garb/v2/mall/suit/detail?item_id=" + itemId, body => {
+      const modes = body && body.code === 0 ? skinModes(body) : null;
+      reply(modes ? 200 : 502, "application/json", JSON.stringify({ ok: !!modes, modes: modes || [] }));
+    });
+    return;
+  }
+
+  if (path === "/bilibiliSuit/select") {
+    const itemId = Number(url.searchParams.get("item_id"));
+    const mode = url.searchParams.get("color_mode");
+    if (!Number.isSafeInteger(itemId) || itemId <= 0 || (mode && mode !== "light" && mode !== "dark")) {
+      reply(400, "application/json", JSON.stringify({ ok: false }));
+      return;
+    }
+    garbGet("/x/garb/v2/mall/suit/detail?item_id=" + itemId, body => {
+      const skin = body && body.code === 0 ? assembleSkin(body, mode) : null;
+      if (!skin || skin.item_id !== itemId) {
+        reply(502, "application/json", JSON.stringify({ ok: false }));
+        return;
+      }
+      const ok = saveSkin(skin);
+      reply(ok ? 200 : 500, "application/json", JSON.stringify({ ok, name: skin.name, mode: skin.user_equip.data.color_mode }));
+    });
+    return;
+  }
+
+  if (path === "/bilibiliSuit/reset") {
+    const ok = $persistentStore.write(null, STORE_KEY) !== false;
+    reply(ok ? 200 : 500, "application/json", JSON.stringify({ ok }));
+    return;
+  }
+
+  $done({});
+}
+
+function applySkinResponse() {
+  if (typeof BODY !== "string" || !BODY) {
+    $done({});
+    return;
+  }
+  try {
+    const body = JSON.parse(BODY);
+    if (!body || body.code !== 0 || !body.data || typeof body.data !== "object") {
+      $done({});
+      return;
+    }
+    const skin = readSkin();
+    if (!skin) {
+      $done({});
+      return;
+    }
+    delete body.data.common_equip;
+    body.data.user_equip = skin.user_equip;
+    if (skin.load_equip) body.data.load_equip = skin.load_equip;
+    $done({ body: JSON.stringify(body) });
+  } catch (error) {
+    log("Skin response rewrite failed; original response kept:", String(error));
+    $done({});
   }
 }
 
-function finish(body) {
-  if (AG) $done(body === null ? {} : { body });
-  else $done(body === null ? {} : { body });
+function addEntryResponse() {
+  if (typeof BODY !== "string" || !BODY) {
+    $done({});
+    return;
+  }
+  try {
+    const body = JSON.parse(BODY);
+    const data = body && body.code === 0 && body.data;
+    if (!data || !data.mall_home || typeof data.mall_home.uri !== "string") {
+      $done({});
+      return;
+    }
+    if (data.mall_home.uri === ENTRY_URI) {
+      $done({});
+      return;
+    }
+    data.mall_home.uri = ENTRY_URI;
+    $done({ body: JSON.stringify(body) });
+  } catch (error) {
+    log("Mine page rewrite failed; original response kept:", String(error));
+    $done({});
+  }
 }
 
 try {
-  if (URL.includes("/x/garb/v2/mall/suit/detail")) {
-    if (typeof BODY === "string" && BODY) {
-      const obj = JSON.parse(BODY);
-      if (obj && obj.code === 0 && obj.data) extractSuit(obj.data);
-      else log("Suit detail response code is not zero; ignored.");
-    }
-    $done({});
-  } else if (URL.includes("/x/resource/show/skin")) {
-    if (typeof BODY === "string" && BODY) {
-      const next = applySuit(BODY);
-      finish(next);
-    } else $done({});
-  } else if (CFG.PI && applyPlayerIcon()) {
-    // applyPlayerIcon calls $done with the binary body.
-  } else {
-    $done({});
-  }
-} catch (e) {
-  log("Unhandled error; original response kept.", e && e.stack ? e.stack : String(e));
+  const path = REQ_URL ? new URL(REQ_URL).pathname : "";
+  if (path.startsWith("/bilibiliSuit/") || path === "/bilibiliSuit") handleRequest();
+  else if (path === "/x/v2/account/mine") addEntryResponse();
+  else if (path === "/x/resource/show/skin") applySkinResponse();
+  else $done({});
+} catch (error) {
+  log("Unhandled error; original response kept:", error && error.stack ? error.stack : String(error));
   $done({});
 }
