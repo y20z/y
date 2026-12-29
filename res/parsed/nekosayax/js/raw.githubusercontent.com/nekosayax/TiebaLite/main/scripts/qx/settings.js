@@ -15,6 +15,18 @@ const ITEMS = [{
     n: "隐藏推荐页抽奖帖"
   },
   {
+    k: "hideGamePromo",
+    n: "隐藏推荐页游戏推广帖"
+  },
+  {
+    k: "hideInterestForum",
+    n: "隐藏推荐页你可能感兴趣的吧"
+  },
+  {
+    k: "hideHotCard",
+    n: "隐藏推荐页实时热点"
+  },
+  {
     k: "hideTopMaterial",
     n: "隐藏首页顶栏有料"
   },
@@ -113,6 +125,26 @@ const ITEMS = [{
   {
     k: "hideSidebarLeisure",
     n: "隐藏侧栏休闲娱乐"
+  },
+  {
+    k: "hideAccountLevel",
+    n: "隐藏用户账号等级"
+  },
+  {
+    k: "hideForumLevel",
+    n: "隐藏用户吧等级"
+  },
+  {
+    k: "hideVipIcon",
+    n: "隐藏用户 VIP 图标"
+  },
+  {
+    k: "hidePersonalIcon",
+    n: "隐藏用户印记徽章"
+  },
+  {
+    k: "hideAchievementIcon",
+    n: "隐藏用户成就徽章"
   }
 ];
 const SETTINGS_KEY = "TiebaConfig";
@@ -456,7 +488,7 @@ function renderSettings(items, cur) {
       });
     }
     renderAccounts();
-    if (D.accounts.length) {
+    if (D.accounts.length && (V.captureSign || V.signAll)) {
       fetch("/tbpure/sign-status?_t=" + Date.now()).then(function(r) { return r.json(); }).then(function(j) {
         if (!j || !j.ok || !Array.isArray(j.accounts)) return;
         var changed = false;
@@ -470,12 +502,13 @@ function renderSettings(items, cur) {
     }
 
     var groups = [
-      { title: "首页", keys: ["hideVideoPost", "hideLotteryPost", "hideTopMaterial", "hideTopLive"] },
+      { title: "首页", keys: ["hideVideoPost", "hideLotteryPost", "hideGamePromo", "hideInterestForum", "hideHotCard", "hideTopMaterial", "hideTopLive"] },
       { title: "搜索", keys: ["hideSearchWord", "hideRank", "hideQuickAccess", "hideSearchHot", "hideGuessLike", "hideRelatedUser", "hideSearchMiniApp"] },
       { title: "进吧", keys: ["hideBang"] },
       { title: "吧内", keys: ["hideForumHead", "hideForumActivity", "hideFriendForum", "hideRecForum", "hideHotTopic", "hideHotDiscuss", "hideDailyTopic", "hideFrsLotteryPost"] },
       { title: "我的", keys: ["hideAux", "hideProfilePromo", "hideCommonFunc"] },
-      { title: "侧栏", keys: ["hideSidebarPromo", "hideSidebarTools", "hideSidebarAssets", "hideSidebarLeisure"] }
+      { title: "侧栏", keys: ["hideSidebarPromo", "hideSidebarTools", "hideSidebarAssets", "hideSidebarLeisure"] },
+      { title: "其他", keys: ["hideAccountLevel", "hideForumLevel", "hideVipIcon", "hidePersonalIcon", "hideAchievementIcon"] }
     ];
 
     var itemsByKey = {};
