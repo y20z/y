@@ -1,10 +1,8 @@
 /*
  * Bilibili Suit Manager
  * One source file for Loon and Quantumult X (pink client only).
- * Features: suit/loading extraction, deduplication, append/replace, manual selection,
- * scheduled rotation, JSON response application, optional Protobuf player-icon replacement.
- * The player-icon payload must be supplied as JSON through PI_DATA; it is not extracted
- * from the suit-detail endpoint because that endpoint does not contain player_icon.
+ * Features: suit/loading extraction, persistent storage, manual suit selection,
+ * JSON response application, and automatic player-icon extraction/replacement.
  */
 
 const AG = typeof $loon !== "undefined";
@@ -14,16 +12,8 @@ const AR = AG && typeof $argument === "object" && $argument !== null ? $argument
 // Loon reads AR[k]; Quantumult X uses DF[k].
 const DF = {
   LO: true, // logging
-  AP: false, // append extracted suits instead of replacing them
-  EL: true, // extract loading animations
-  SM: "manual", // manual | auto
-  SN: 1, // manual suit number
-  SR: "1,2,3", // suit rotation order
-  LM: "manual", // manual | auto
-  LN: 1, // manual loading number
-  LR: "1,2", // loading rotation order
-  PI: false, // enable player-icon replacement
-  PI_DATA: "" // JSON object containing url1/hash1/url2/hash2/drag_left_png/middle_png/drag_right_png
+  SN: 1, // selected theme number
+  PI: true // apply player icon when detail response provides it
 };
 const CFG = Object.fromEntries(Object.keys(DF).map(k => [k, AG ? (AR[k] ?? DF[k]) : DF[k]]));
 const STORE = "BiliBiliSuit.Data";
@@ -142,29 +132,30 @@ function parseList(value) {
   return String(value || "").split(/[,，]/).map(v => Number(v.trim())).filter(n => Number.isInteger(n) && n > 0);
 }
 
+// 按 nekosayax/bilibiliEx 的 assembleSkin 结构组装接口要求的 user_equip。
 function mapSuit(item) {
   const p = item && item.properties && typeof item.properties === "object" ? item.properties : {};
   if (!item || !Number.isInteger(Number(item.item_id)) || !p.package_url) return null;
   return {
     id: Number(item.item_id),
     name: String(item.name || ""),
-    preview: String(p.image_preview || ""),
-    ver: p.ver ?? "",
-    package_url: String(p.package_url),
-    package_md5: String(p.package_md5 || ""),
+    preview: p.image_preview || "",
+    ver: Number(p.ver),
+    package_url: p.package_url,
+    package_md5: p.package_md5 || "",
     data: {
       color_mode: p.color_mode || "light",
       color: p.color || "",
       color_second_page: p.color_second_page || "",
-      side_bg_color: p.side_bg_color || "",
+      side_bg_color: "",
       tail_color: p.tail_color || "",
       tail_color_selected: p.tail_color_selected || "",
-      tail_icon_ani: p.tail_icon_ani === "true" || p.tail_icon_ani === true,
-      tail_icon_ani_mode: p.tail_icon_ani_mode || "once",
+      tail_icon_ani: false,
+      tail_icon_ani_mode: "once",
       head_myself_mp4_play: p.head_myself_mp4_play || "",
-      pub_btn_shade_color_top: p.pub_btn_shade_color_top || "",
-      pub_btn_shade_color_bottom: p.pub_btn_shade_color_bottom || "",
-      pub_btn_plus_color: p.pub_btn_plus_color || "",
+      pub_btn_shade_color_top: "",
+      pub_btn_shade_color_bottom: "",
+      pub_btn_plus_color: "",
       tail_icon_mode: p.tail_icon_mode || "img"
     }
   };
@@ -176,9 +167,29 @@ function mapLoading(item) {
   return {
     id: Number(item.item_id),
     name: String(item.name || ""),
-    ver: p.ver ?? "",
-    loading_url: String(p.loading_url)
+    ver: Number(p.ver),
+    loading_url: p.loading_url
   };
+}
+
+function asArray(value) {
+  if (Array.isArray(value)) return value;
+  return value && typeof value === "object" ? [value] : [];
+}
+
+function mapPlayerIcon(value) {
+  const item = asArray(value)[0];
+  const p = item && item.properties && typeof item.properties === "object" ? item.properties : {};
+  const icon = {
+    url1: p.icon || "",
+    hash1: p.icon_hash || "",
+    url2: p.drag_icon || "",
+    hash2: p.drag_icon_hash || "",
+    drag_left_png: p.drag_left_png || "",
+    middle_png: p.middle_png || "",
+    drag_right_png: p.drag_right_png || ""
+  };
+  return Object.values(icon).some(Boolean) ? icon : {};
 }
 
 function mergeById(oldList, newList) {
@@ -187,69 +198,59 @@ function mergeById(oldList, newList) {
   return Array.from(map.values());
 }
 
+function mergeSuits(oldList, newList) {
+  const map = new Map(oldList.map(item => [`${item.id}:${item.data.color_mode}`, item]));
+  for (const item of newList) map.set(`${item.id}:${item.data.color_mode}`, item);
+  return Array.from(map.values());
+}
+
 function extractSuit(data) {
   const suitItems = data && data.suit_items;
-  if (!suitItems || !Array.isArray(suitItems.skin) || !suitItems.skin.length) {
-    log("Suit response has no valid suit_items.skin; old data kept.");
+  const suits = asArray(suitItems && suitItems.skin).map(mapSuit).filter(Boolean);
+  if (!suits.length) {
+    log("Suit detail has no valid skin properties; old data kept.");
+    notify("主题提取失败", "详情响应中没有可用的主题数据");
     return;
   }
   const current = getData();
   if (!current) return;
-  const suits = suitItems.skin.map(mapSuit).filter(Boolean);
-  if (!suits.length) {
-    log("No valid skin item found; old data kept.");
-    notify("主题提取失败", "响应中没有可用的主题字段，原数据未修改");
-    return;
-  }
-  current.suits = CFG.AP ? mergeById(current.suits, suits) : suits;
-  let loadingCount = 0;
-  if (CFG.EL && Array.isArray(suitItems.loading) && suitItems.loading.length) {
-    const loading = suitItems.loading.map(mapLoading).filter(Boolean);
-    if (loading.length) {
-      current.loading = CFG.AP ? mergeById(current.loading, loading) : loading;
-      loadingCount = loading.length;
-    }
-  }
+  current.suits = mergeSuits(current.suits, suits);
+  const loading = asArray(suitItems.loading).map(mapLoading).filter(Boolean);
+  if (loading.length) current.loading = mergeById(current.loading, loading);
+  const playerIcon = mapPlayerIcon(suitItems.play_icon);
+  if (Object.keys(playerIcon).length) current.playerIcon = playerIcon;
   if (!saveData(current)) {
-    notify("装扮保存失败", "持久化写入失败，旧数据可能仍然保留");
+    notify("装扮保存失败", "本地持久化写入失败");
     return;
   }
-  const summary = makeSummary(current);
-  notify("装扮提取成功", `主题 ${suits.length} 套；本次加载动画 ${loadingCount} 个\n${summary}`);
-  log("Extracted", suits.length, "suits and", loadingCount, "loading animations.");
-}
-
-function makeSummary(data) {
-  const suits = data.suits.map((item, i) => `${i + 1}. ${item.name} (${item.id})`).join("\n");
-  const loading = data.loading.map((item, i) => `${i + 1}. ${item.name} (${item.id})`).join("\n");
-  return `主题：\n${suits || "无"}\n加载动画：\n${loading || "无"}`;
+  log("Saved", suits.length, "theme variants,", loading.length, "loading animations, and", Object.keys(playerIcon).length ? "player icon data." : "no player icon data.");
+  notify("装扮提取成功", `本次主题变体：${suits.length}；加载动画：${loading.length}；累计主题：${current.suits.length}`);
 }
 
 function clientType() {
   return "pink";
 }
 
-function selectedItem(list, mode, manualNumber, stateNumber) {
-  if (!Array.isArray(list) || !list.length) return null;
-  const number = mode === "auto" ? stateNumber : Number(manualNumber);
-  if (!Number.isInteger(number) || number < 1 || number > list.length) return null;
-  return list[number - 1];
-}
-
 function applySuit(body) {
   let obj;
   try { obj = JSON.parse(body); } catch (e) { log("Invalid skin JSON", String(e)); return null; }
-  if (!obj || !obj.data || typeof obj.data !== "object") return null;
+  if (!obj || obj.code !== 0 || !obj.data || typeof obj.data !== "object") return null;
   const stored = getData();
-  if (!stored) return null;
-  const type = clientType();
-  const state = stored.state[type];
-  const suit = selectedItem(stored.suits, String(CFG.SM), CFG.SN, state.suitNumber);
-  const loading = selectedItem(stored.loading, String(CFG.LM), CFG.LN, state.loadingNumber);
+  if (!stored || !stored.suits.length) {
+    log("No saved custom theme; original skin response kept.");
+    return null;
+  }
+  const number = Number(CFG.SN);
+  if (!Number.isInteger(number) || number < 1 || number > stored.suits.length) {
+    log("Selected theme number is out of range:", CFG.SN);
+    return null;
+  }
+  const suit = stored.suits[number - 1];
+  const loading = stored.loading[0];
   delete obj.data.common_equip;
-  if (suit) obj.data.user_equip = suit;
+  obj.data.user_equip = suit;
   if (loading) obj.data.load_equip = loading;
-  log("Applied", type, "suit", suit ? suit.id : "unchanged", "loading", loading ? loading.id : "unchanged");
+  log("Applied custom theme", suit.id, suit.data.color_mode, "and loading", loading ? loading.id : "unchanged");
   return JSON.stringify(obj);
 }
 
