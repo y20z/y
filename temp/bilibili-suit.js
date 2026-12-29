@@ -292,14 +292,8 @@ function removeField(fields, no) {
 }
 
 function playerIconFields() {
-  let icon = {};
-  try {
-    if (CFG.PI_DATA) icon = JSON.parse(String(CFG.PI_DATA));
-    else {
-      const data = getData();
-      icon = data && data.playerIcon ? data.playerIcon : {};
-    }
-  } catch (e) { log("Invalid PI_DATA JSON", String(e)); return null; }
+  const data = getData();
+  const icon = data && data.playerIcon ? data.playerIcon : {};
   const keys = ["url1", "hash1", "url2", "hash2", "drag_left_png", "middle_png", "drag_right_png"];
   const encoder = new TextEncoder();
   const fields = [];
