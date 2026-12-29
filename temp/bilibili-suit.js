@@ -163,7 +163,8 @@ function extractSuit(data) {
     return;
   }
   log("Saved", suits.length, "theme variants,", loading.length, "loading animations, and", Object.keys(playerIcon).length ? "player icon data." : "no player icon data.");
-  notify("装扮提取成功", `本次主题变体：${suits.length}；加载动画：${loading.length}；累计主题：${current.suits.length}`);
+  const summary = current.suits.map((item, index) => `${index + 1}. ${item.name} (${item.id}, ${item.data.color_mode})`).join("\\n");
+  notify("装扮提取成功", `新增主题：${suits.length}；加载动画：${loading.length}\\n${summary}`);
 }
 
 function applySuit(body) {
