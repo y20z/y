@@ -29,7 +29,7 @@ function readSkin() {
   if (!raw) return null;
   try {
     const skin = JSON.parse(raw);
-    return skin && skin.user_equip && skin.user_equip.data ? skin : null;
+    return skin && (skin.mode === "default" && skin.response || skin.user_equip && skin.user_equip.data) ? skin : null;
   } catch (error) {
     log("Saved skin data is invalid:", String(error));
     return null;
@@ -309,24 +309,35 @@ function handleRequest() {
   }
 
   if (path === "/bilibiliSuit/reset") {
-    const defaultSkin = {
-      user_equip: {
-        id: 8,
-        name: "简洁白",
-        preview: "",
-        ver: 0,
-        package_url: "",
-        package_md5: "",
-        data: {}
-      },
-      load_equip: {
-        id: 8,
-        name: "简洁白",
-        ver: 0,
-        loading_url: ""
+    // 保存完整的默认皮肤响应，后续直接返回，不再拼接自定义皮肤字段。
+    const defaultResponse = {
+      code: 0,
+      message: "OK",
+      ttl: 1,
+      data: {
+        skin_colors: [
+          { id: 8, name: "简洁白", is_free: true, color_name: "white" },
+          { id: 2, name: "少女粉", is_free: true, color_name: "pink" },
+          { id: 1, name: "主题黑", is_free: true, color_name: "black" }
+        ],
+        user_equip: {
+          id: 8,
+          name: "简洁白",
+          preview: "",
+          ver: 0,
+          package_url: "",
+          package_md5: "",
+          data: {}
+        },
+        load_equip: {
+          id: 8,
+          name: "简洁白",
+          ver: 0,
+          loading_url: ""
+        }
       }
     };
-    const ok = saveSkin(defaultSkin);
+    const ok = saveSkin({ mode: "default", response: defaultResponse });
     reply(ok ? 200 : 500, "application/json", JSON.stringify({ ok, name: "简洁白" }));
     return;
   }
@@ -348,6 +359,10 @@ function applySkinResponse() {
     const skin = readSkin();
     if (!skin) {
       $done({});
+      return;
+    }
+    if (skin.mode === "default" && skin.response) {
+      $done({ body: JSON.stringify(skin.response) });
       return;
     }
     delete body.data.common_equip;
