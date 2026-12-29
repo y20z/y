@@ -1,6 +1,6 @@
 # 规则处理报告
 
-> 更新时间：2026-12-28 07:10:15（北京时间）
+> 更新时间：2026-12-29 10:36:27（北京时间）
 
 ## 数据源
 
@@ -8,8 +8,8 @@
 |:---:|:---:|:---:|:---:|:---:|
 | <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>124</small> | <small>0</small> |
 | <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>98</small> | <small>0</small> |
-| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35889</small> | <small>0</small> |
-| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1371</small> | <small>279</small> |
+| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35928</small> | <small>0</small> |
+| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1372</small> | <small>279</small> |
 | <small>TELEGRAM</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>14</small> | <small>0</small> |
 | <small>GEOIP</small> | <small>内置</small> | <small>成功</small> | <small>2</small> | <small>0</small> |
 | <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6317</small> | <small>43</small> |
@@ -309,7 +309,7 @@
 <ul>
 <li style="list-style:none"><details>
 <summary>展开更多</summary>
-<div>全量分类处理：状态：完成；成功 1564 个，失败 0 个；官方分类：1564 个</div>
+<div>全量分类处理：状态：完成；成功 1567 个，失败 0 个；官方分类：1567 个</div>
 <p>异常：CN 跳过 3 条无法安全转换的正则表达式规则。</p>
 <p>异常：ALPHABET 跳过 2 条无法安全转换的正则表达式规则。</p>
 <p>异常：AMAZON 跳过 3 条无法安全转换的正则表达式规则。</p>
@@ -358,20 +358,20 @@
 
 ## 规则冲突
 
-共 **3541 项**
+共 **3540 项**
 
 ### proxy
 
 | 类型 | 数量 |
 |---|---:|
-| 远程规则覆盖 | 298 |
+| 远程规则覆盖 | 297 |
 | 远程规则重复 | 2661 |
 | 完全重复 | 1 |
 | 白名单未生效 | 31 |
 
-**proxy · 明细（2991 项）**
+**proxy · 明细（2990 项）**
 
-**远程规则覆盖 · 298 项**
+**远程规则覆盖 · 297 项**
 
 <ul>
 <li style="list-style:none"><details>
@@ -409,7 +409,6 @@
 <p>DOMAIN-SUFFIX,cdn.statically.io → DOMAIN-SUFFIX,statically.io（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,cnnews.chosun.com → DOMAIN-SUFFIX,chosun.com（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,cdn.arstechnica.net → DOMAIN-SUFFIX,arstechnica.net（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
-<p>DOMAIN-SUFFIX,contests.twilio.com → DOMAIN-SUFFIX,twilio.com（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,connect.facebook.net → DOMAIN-SUFFIX,facebook.net（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,cdn.printfriendly.com → DOMAIN-SUFFIX,printfriendly.com（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,copilot.microsoft.com → DOMAIN-SUFFIX,microsoft.com（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
