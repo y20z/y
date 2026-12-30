@@ -1,15 +1,15 @@
 # 规则处理报告
 
-> 更新时间：2026-12-30 12:23:16（北京时间）
+> 更新时间：2026-12-30 15:04:43（北京时间）
 
 ## 数据源
 
 | <small>来源</small> | <small>类&#8288;型</small> | <small>状态</small> | <small>保留<br>规则</small> | <small>关注<br>项</small> |
 |:---:|:---:|:---:|:---:|:---:|
 | <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>124</small> | <small>0</small> |
-| <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>97</small> | <small>0</small> |
-| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35972</small> | <small>0</small> |
-| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1372</small> | <small>279</small> |
+| <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>98</small> | <small>0</small> |
+| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>36015</small> | <small>0</small> |
+| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1371</small> | <small>279</small> |
 | <small>TELEGRAM</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>14</small> | <small>0</small> |
 | <small>GEOIP</small> | <small>内置</small> | <small>成功</small> | <small>2</small> | <small>0</small> |
 | <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6337</small> | <small>45</small> |
@@ -360,18 +360,18 @@
 
 ## 规则冲突
 
-共 **3543 项**
+共 **3544 项**
 
 ### proxy
 
 | 类型 | 数量 |
 |---|---:|
 | 远程规则覆盖 | 297 |
-| 远程规则重复 | 2661 |
+| 远程规则重复 | 2662 |
 | 完全重复 | 2 |
 | 白名单未生效 | 31 |
 
-**proxy · 明细（2991 项）**
+**proxy · 明细（2992 项）**
 
 **远程规则覆盖 · 297 项**
 
@@ -678,7 +678,7 @@
 </details></li>
 </ul>
 
-**远程规则重复 · 2661 项**
+**远程规则重复 · 2662 项**
 
 <ul>
 <li style="list-style:none"><details>
@@ -1623,6 +1623,7 @@
 <p>DOMAIN-SUFFIX,glarity.app → DOMAIN-SUFFIX,glarity.app（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,godaddy.com → DOMAIN-SUFFIX,godaddy.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,gstatic.com → DOMAIN-SUFFIX,gstatic.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
+<p>DOMAIN-SUFFIX,gtricks.com → DOMAIN-SUFFIX,gtricks.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,gumroad.com → DOMAIN-SUFFIX,gumroad.com（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,giga-web.jp → DOMAIN-SUFFIX,giga-web.jp（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
 <p>DOMAIN-SUFFIX,gamer.com.tw → DOMAIN-SUFFIX,gamer.com.tw（gfwlist ↔ greatfire）；与较早远程来源重复，已移除</p>
