@@ -99,7 +99,7 @@ DOMAIN-KEYWORD,youtube
 DOMAIN-WILDCARD,aperture.tail*.ts.net
 
 # Apple
-DOMAIN-SUFFIX,apple-dns.net
+IP-CIDR,23.208.12.175/32
 
 # Proxy tools
 DOMAIN-KEYWORD,clash
