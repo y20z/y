@@ -1,18 +1,18 @@
 # 规则处理报告
 
-> 更新时间：2026-12-29 10:36:27（北京时间）
+> 更新时间：2026-12-30 12:23:16（北京时间）
 
 ## 数据源
 
 | <small>来源</small> | <small>类&#8288;型</small> | <small>状态</small> | <small>保留<br>规则</small> | <small>关注<br>项</small> |
 |:---:|:---:|:---:|:---:|:---:|
 | <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>124</small> | <small>0</small> |
-| <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>98</small> | <small>0</small> |
-| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35928</small> | <small>0</small> |
+| <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>97</small> | <small>0</small> |
+| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>35972</small> | <small>0</small> |
 | <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1372</small> | <small>279</small> |
 | <small>TELEGRAM</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>14</small> | <small>0</small> |
 | <small>GEOIP</small> | <small>内置</small> | <small>成功</small> | <small>2</small> | <small>0</small> |
-| <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6317</small> | <small>43</small> |
+| <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6337</small> | <small>45</small> |
 | <small>ACL4SSR</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>173</small> | <small>0</small> |
 
 ### 异常与处理详情
@@ -304,12 +304,12 @@
 </details></li>
 </ul>
 
-**`V2FLY` · 处理详情（44 项）**
+**`V2FLY` · 处理详情（46 项）**
 
 <ul>
 <li style="list-style:none"><details>
 <summary>展开更多</summary>
-<div>全量分类处理：状态：完成；成功 1567 个，失败 0 个；官方分类：1567 个</div>
+<div>全量分类处理：状态：完成；成功 1569 个，失败 0 个；官方分类：1569 个</div>
 <p>异常：CN 跳过 3 条无法安全转换的正则表达式规则。</p>
 <p>异常：ALPHABET 跳过 2 条无法安全转换的正则表达式规则。</p>
 <p>异常：AMAZON 跳过 3 条无法安全转换的正则表达式规则。</p>
@@ -321,9 +321,9 @@
 <p>异常：CATEGORY-ADS-AND-TELEMETRY 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：CATEGORY-AI-!CN 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：CATEGORY-AI-CHAT-!CN 跳过 1 条无法安全转换的正则表达式规则。</p>
-<p>异常：CATEGORY-COMPANIES 跳过 6 条无法安全转换的正则表达式规则。</p>
+<p>异常：CATEGORY-COMPANIES 跳过 7 条无法安全转换的正则表达式规则。</p>
 <p>异常：CATEGORY-CONTAINER 跳过 1 条无法安全转换的正则表达式规则。</p>
-<p>异常：CATEGORY-DEV 跳过 1 条无法安全转换的正则表达式规则。</p>
+<p>异常：CATEGORY-DEV 跳过 2 条无法安全转换的正则表达式规则。</p>
 <p>异常：CATEGORY-ENTERTAINMENT 跳过 10 条无法安全转换的正则表达式规则。</p>
 <p>异常：CATEGORY-ENTERTAINMENT-CN 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：CATEGORY-GAMES 跳过 4 条无法安全转换的正则表达式规则。</p>
@@ -336,13 +336,15 @@
 <p>异常：CN 跳过 3 条无法安全转换的正则表达式规则。</p>
 <p>异常：DISNEY 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：EPICGAMES 跳过 3 条无法安全转换的正则表达式规则。</p>
-<p>异常：GEOLOCATION-!CN 跳过 157 条无法安全转换的正则表达式规则。</p>
+<p>异常：GEOLOCATION-!CN 跳过 158 条无法安全转换的正则表达式规则。</p>
 <p>异常：GEOLOCATION-CN 跳过 3 条无法安全转换的正则表达式规则。</p>
+<p>异常：GITHUB 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：GOOGLE 跳过 2 条无法安全转换的正则表达式规则。</p>
 <p>异常：GOOGLE-PLAY 跳过 2 条无法安全转换的正则表达式规则。</p>
 <p>异常：HOTSTAR 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：JAVDB 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：KINOPUB 跳过 1 条无法安全转换的正则表达式规则。</p>
+<p>异常：MICROSOFT 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：MIHOYO 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：MIHOYO-CN 跳过 1 条无法安全转换的正则表达式规则。</p>
 <p>异常：NETFLIX 跳过 4 条无法安全转换的正则表达式规则。</p>
@@ -358,7 +360,7 @@
 
 ## 规则冲突
 
-共 **3540 项**
+共 **3543 项**
 
 ### proxy
 
@@ -366,10 +368,10 @@
 |---|---:|
 | 远程规则覆盖 | 297 |
 | 远程规则重复 | 2661 |
-| 完全重复 | 1 |
+| 完全重复 | 2 |
 | 白名单未生效 | 31 |
 
-**proxy · 明细（2990 项）**
+**proxy · 明细（2991 项）**
 
 **远程规则覆盖 · 297 项**
 
@@ -3345,9 +3347,10 @@
 </details></li>
 </ul>
 
-**完全重复 · 1 项**
+**完全重复 · 2 项**
 
 <p>DOMAIN-SUFFIX,akamai.net → DOMAIN-SUFFIX,akamai.net（自定义 ↔ 远程；来源：# 其他规则 ↔ greatfire）；该自定义规则已从输出中移除，请到对应的自定义输入文件中手动删除</p>
+<p>DOMAIN-SUFFIX,tailscale.com → DOMAIN-SUFFIX,tailscale.com（自定义 ↔ 远程；来源：# 其他规则 ↔ greatfire）；该自定义规则已从输出中移除，请到对应的自定义输入文件中手动删除</p>
 
 **白名单未生效 · 31 项**
 
@@ -3393,12 +3396,12 @@
 
 | 类型 | 数量 |
 |---|---:|
-| 远程规则覆盖 | 111 |
+| 远程规则覆盖 | 113 |
 | 远程规则重复 | 439 |
 
-**direct · 明细（550 项）**
+**direct · 明细（552 项）**
 
-**远程规则覆盖 · 111 项**
+**远程规则覆盖 · 113 项**
 
 <ul>
 <li style="list-style:none"><details>
@@ -3498,6 +3501,8 @@
 <p>DOMAIN-SUFFIX,cn-hangzhou.aliyuncs.com → DOMAIN-SUFFIX,aliyuncs.com（v2fly ↔ acl4ssr）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,cn-shanghai.aliyuncs.com → DOMAIN-SUFFIX,aliyuncs.com（v2fly ↔ acl4ssr）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,cn-guangzhou.aliyuncs.com → DOMAIN-SUFFIX,aliyuncs.com（v2fly ↔ acl4ssr）；被其他远程来源的域名后缀规则覆盖，已移除</p>
+<p>DOMAIN-SUFFIX,cn-beijing.maas.aliyuncs.com → DOMAIN-SUFFIX,aliyuncs.com（v2fly ↔ acl4ssr）；被其他远程来源的域名后缀规则覆盖，已移除</p>
+<p>DOMAIN-SUFFIX,dashscope.aliyuncs.com → DOMAIN-SUFFIX,aliyuncs.com（v2fly ↔ acl4ssr）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,hotfix-api.aliyuncs.com → DOMAIN-SUFFIX,aliyuncs.com（v2fly ↔ acl4ssr）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,log-global.aliyuncs.com → DOMAIN-SUFFIX,aliyuncs.com（v2fly ↔ acl4ssr）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,oss-enet.aliyuncs.com → DOMAIN-SUFFIX,aliyuncs.com（v2fly ↔ acl4ssr）；被其他远程来源的域名后缀规则覆盖，已移除</p>
