@@ -98,6 +98,9 @@ DOMAIN-KEYWORD,webmaster
 DOMAIN-KEYWORD,youtube
 DOMAIN-WILDCARD,aperture.tail*.ts.net
 
+# Apple
+DOMAIN-SUFFIX,apple-dns.net
+
 # Proxy tools
 DOMAIN-KEYWORD,clash
 DOMAIN-KEYWORD,egernapp
