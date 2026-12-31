@@ -14,6 +14,10 @@
 
 name: maxmind.yml
 
+defaults:
+  run:
+    shell: bash
+
 on:
   schedule:
     - cron: "0 19 * * *"
