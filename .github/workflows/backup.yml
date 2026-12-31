@@ -53,19 +53,35 @@ jobs:
           git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" clone --bare "$SOURCE_URL" mirror.git
           cd mirror.git
 
-          # 传播源仓库已删除的分支和标签，保持两仓库对应 refs 一致。
+          # 分支保持完整镜像，允许清理源仓库已删除的分支。
           git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" push --prune "$BACKUP_URL" \
-            '+refs/heads/*:refs/heads/*' \
+            '+refs/heads/*:refs/heads/*'
+
+          # 标签只新增或更新，不删除备份仓库中已有的标签，避免删除不可变 Release Tag。
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" push "$BACKUP_URL" \
             '+refs/tags/*:refs/tags/*'
 
-          # 推送后分别读取源和备份 refs，逐项核对分支与标签。
-          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" ls-remote "$SOURCE_URL" 'refs/heads/*' 'refs/tags/*' |
-            awk '{print $1, $2}' | sort > ../source-refs.txt
-          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" ls-remote "$BACKUP_URL" 'refs/heads/*' 'refs/tags/*' |
-            awk '{print $1, $2}' | sort > ../backup-refs.txt
+          # 分支必须完全一致；源仓库的标签必须全部存在且指向相同对象。
+          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" ls-remote "$SOURCE_URL" 'refs/heads/*' |
+            awk '{print $1, $2}' | sort > ../source-branches.txt
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" ls-remote "$BACKUP_URL" 'refs/heads/*' |
+            awk '{print $1, $2}' | sort > ../backup-branches.txt
 
-          if ! diff -u ../source-refs.txt ../backup-refs.txt; then
-            echo "::error::Backup refs do not match the source repository."
+          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" ls-remote "$SOURCE_URL" 'refs/tags/*' |
+            awk '{print $1, $2}' | sort > ../source-tags.txt
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" ls-remote "$BACKUP_URL" 'refs/tags/*' |
+            awk '{print $1, $2}' | sort > ../backup-tags.txt
+
+          if ! diff -u ../source-branches.txt ../backup-branches.txt; then
+            echo "::error::Backup branches do not match the source repository."
             exit 1
           fi
-          echo "Source and backup branches/tags are identical."
+
+          comm -23 ../source-tags.txt ../backup-tags.txt > ../missing-tags.txt
+          if [[ -s ../missing-tags.txt ]]; then
+            cat ../missing-tags.txt
+            echo "::error::One or more source tags are missing or differ in the backup repository."
+            exit 1
+          fi
+
+          echo "Source branches match; all source tags are present in the backup repository."
