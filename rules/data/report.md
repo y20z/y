@@ -1,6 +1,6 @@
 # 规则处理报告
 
-> 更新时间：2026-12-31 08:37:41（北京时间）
+> 更新时间：2026-12-31 18:25:59（北京时间）
 
 ## 数据源
 
@@ -8,11 +8,11 @@
 |:---:|:---:|:---:|:---:|:---:|
 | <small>CUSTOM<br>PROXY</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>124</small> | <small>0</small> |
 | <small>CUSTOM<br>DIRECT</small> | <small>本&#8288;地</small> | <small>成功</small> | <small>98</small> | <small>0</small> |
-| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>36015</small> | <small>0</small> |
-| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1371</small> | <small>279</small> |
+| <small>GREATFIRE</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>36055</small> | <small>0</small> |
+| <small>GFWLIST</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>1372</small> | <small>279</small> |
 | <small>TELEGRAM</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>14</small> | <small>0</small> |
 | <small>GEOIP</small> | <small>内置</small> | <small>成功</small> | <small>2</small> | <small>0</small> |
-| <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6339</small> | <small>45</small> |
+| <small>V2FLY</small> | <small>远&#8288;程</small> | <small>部&#8288;分<br>成&#8288;功</small> | <small>6445</small> | <small>45</small> |
 | <small>ACL4SSR</small> | <small>远&#8288;程</small> | <small>成功</small> | <small>173</small> | <small>0</small> |
 
 ### 异常与处理详情
@@ -309,7 +309,7 @@
 <ul>
 <li style="list-style:none"><details>
 <summary>展开更多</summary>
-<div>全量分类处理：状态：完成；成功 1569 个，失败 0 个；官方分类：1569 个</div>
+<div>全量分类处理：状态：完成；成功 1572 个，失败 0 个；官方分类：1572 个</div>
 <p>异常：CN 跳过 3 条无法安全转换的正则表达式规则。</p>
 <p>异常：ALPHABET 跳过 2 条无法安全转换的正则表达式规则。</p>
 <p>异常：AMAZON 跳过 3 条无法安全转换的正则表达式规则。</p>
@@ -509,7 +509,6 @@
 <p>DOMAIN-SUFFIX,solarsystem.nasa.gov → DOMAIN-SUFFIX,nasa.gov（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,secure.shadowsocks.nu → DOMAIN-SUFFIX,shadowsocks.nu（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,social.datalabour.com → DOMAIN-SUFFIX,datalabour.com（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
-<p>DOMAIN-SUFFIX,sing-box.sagernet.org → DOMAIN-SUFFIX,sagernet.org（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,store.steampowered.com → DOMAIN-SUFFIX,steampowered.com（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,sports.williamhill.com → DOMAIN-SUFFIX,williamhill.com（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,sujiatun.wordpress.com → DOMAIN-SUFFIX,wordpress.com（gfwlist ↔ greatfire）；被较早远程来源的域名后缀规则覆盖，已移除</p>
@@ -593,6 +592,7 @@
 <p>DOMAIN-SUFFIX,grow.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,glass.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,gemini.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
+<p>DOMAIN-SUFFIX,glasses.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,googlebook.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,hl.gov.tw → DOMAIN-SUFFIX,gov.tw（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
 <p>DOMAIN-SUFFIX,hey.google → DOMAIN-SUFFIX,google（greatfire ↔ gfwlist）；被其他远程来源的域名后缀规则覆盖，已移除</p>
