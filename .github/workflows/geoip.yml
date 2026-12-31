@@ -5,6 +5,10 @@
 
 name: geoip.yml
 
+defaults:
+  run:
+    shell: bash
+
 env:
   Y_REPO: ${{ github.repository }}
   R_REPO: y20z/r
