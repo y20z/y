@@ -3,6 +3,10 @@
 
 name: res.yml
 
+defaults:
+  run:
+    shell: bash
+
 env:
   R_REPO: y20z/r
   PUBLIC_LOG_KEYS: "dd ke ru"
