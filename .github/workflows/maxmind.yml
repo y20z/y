@@ -1,1 +1,158 @@
-placeholder - needs restore
+# 工作流说明
+# 1. 功能目标
+#  自动下载 MaxMind GeoLite2 数据，并更新仓库中保存的压缩包和 MMDB 数据库。
+# 2. 数据来源
+#  MaxMind GeoLite2 ASN、Country 的 MMDB tar.gz 和 CSV zip 下载接口；使用 Secrets 中的 Account ID 与 License Key 认证。
+# 3. 处理流程
+#  下载 ASN、Country 的四个压缩包；仅从两个 tar.gz 中提取 MMDB，与现有数据库比较后决定是否替换。
+#  ASN 与 Country MMDB 仅在内容变化时替换。两个 CSV zip 只下载保存，不参与本工作流的解压处理。
+# 4. 输出结果
+#  将四个下载压缩包及 ASN.mmdb、Country.mmdb 保存到 maxmind/；目录内容有变化时提交并推送到 Y/main。
+# 5. 触发方式
+#  每天北京时间 03:00 自动运行，也支持手动运行。
+#  定时运行仅在 MaxMind 源数据变化时提交；手动运行即使内容无变化也创建空提交并推送到 Y/main。
+
+name: maxmind.yml
+
+defaults:
+  run:
+    shell: bash
+
+on:
+  schedule:
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'maxmind/**'
+      - '.github/workflows/maxmind.yml'
+      - 'common.sh'
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('maxmind-pr-{0}', github.event.pull_request.number) || 'repository-main-writes' }}
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check workflow shell syntax
+        run: |
+          set -euo pipefail
+          ruby -rtmpdir -ryaml -e '
+            workflow = YAML.load_file(ARGV[0])
+            workflow.fetch("jobs").fetch("update").fetch("steps").each_with_index do |step, index|
+              next unless step["run"]
+              file = File.join(Dir.tmpdir, "maxmind-#{index}.sh")
+              File.write(file, step["run"])
+              abort "Invalid shell syntax in step #{index}" unless system("bash", "-n", file)
+            end
+          ' .github/workflows/maxmind.yml
+          bash -n common.sh
+
+  update:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Install mmdbverify
+        run: go install github.com/maxmind/mmdbverify@v1.2.0
+
+      - name: Download MaxMind data
+        id: download
+        env:
+          MAXMIND_ACCOUNT_ID: ${{ secrets.MAXMIND_ACCOUNT_ID }}
+          MAXMIND_LICENSE_KEY: ${{ secrets.MAXMIND_LICENSE_KEY }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
+          source common.sh
+          DOWNLOAD_DIR="$(mktemp -d)"
+          trap 'rm -rf "$DOWNLOAD_DIR"' EXIT
+
+          download() {
+            local url="$1" out="$2"
+            curl --fail --silent --show-error --location \
+              --user "${MAXMIND_ACCOUNT_ID}:${MAXMIND_LICENSE_KEY}" \
+              --output "$out" "$url"
+          }
+
+          download "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-ASN&license_key=${MAXMIND_LICENSE_KEY}&suffix=tar.gz" "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz"
+          download "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-ASN-CSV&license_key=${MAXMIND_LICENSE_KEY}&suffix=zip" "$DOWNLOAD_DIR/GeoLite2-ASN-CSV.zip"
+          download "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-Country&license_key=${MAXMIND_LICENSE_KEY}&suffix=tar.gz" "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz"
+          download "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-Country-CSV&license_key=${MAXMIND_LICENSE_KEY}&suffix=zip" "$DOWNLOAD_DIR/GeoLite2-Country-CSV.zip"
+
+          extract_mmdb() {
+            local archive="$1" name="$2"
+            tar -tzf "$archive" | grep -E "/${name}$" | head -1
+          }
+
+          ASN_FILES=($(extract_mmdb "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz" "GeoLite2-ASN.mmdb"))
+          COUNTRY_FILES=($(extract_mmdb "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz" "GeoLite2-Country.mmdb"))
+
+          if [[ ${#ASN_FILES[@]} -eq 0 || ${#COUNTRY_FILES[@]} -eq 0 ]]; then
+            echo "::error::Failed to locate MMDB files in archives."
+            exit 1
+          fi
+
+          tar -xzf "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz" -C "$DOWNLOAD_DIR" "${ASN_FILES[0]}"
+          tar -xzf "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz" -C "$DOWNLOAD_DIR" "${COUNTRY_FILES[0]}"
+
+          replace_if_changed() {
+            local src="$1" dest="$2"
+            if [[ ! -f "$dest" ]] || ! cmp -s "$src" "$dest"; then
+              mkdir -p "$(dirname "$dest")"
+              cp "$src" "$dest"
+              echo "updated"
+            else
+              echo "unchanged"
+            fi
+          }
+
+          ASN_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/${ASN_FILES[0]}" maxmind/ASN.mmdb)
+          COUNTRY_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/${COUNTRY_FILES[0]}" maxmind/Country.mmdb)
+          ASN_TGZ_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz" maxmind/GeoLite2-ASN.tar.gz)
+          ASN_ZIP_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/GeoLite2-ASN-CSV.zip" maxmind/GeoLite2-ASN-CSV.zip)
+          COUNTRY_TGZ_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz" maxmind/GeoLite2-Country.tar.gz)
+          COUNTRY_ZIP_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/GeoLite2-Country-CSV.zip" maxmind/GeoLite2-Country-CSV.zip)
+
+          if [[ "$FORCE" == true ]] || [[ "$ASN_STATUS" == updated || "$COUNTRY_STATUS" == updated || "$ASN_TGZ_STATUS" == updated || "$ASN_ZIP_STATUS" == updated || "$COUNTRY_TGZ_STATUS" == updated || "$COUNTRY_ZIP_STATUS" == updated ]]; then
+            echo "skipped=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            echo "No changes detected."
+          fi
+
+      - name: Commit and push if changed
+        if: steps.download.outputs.skipped != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
+          source common.sh
+          git_identity
+          git add -A -- maxmind
+          if git diff --cached --quiet; then
+            if [[ "$FORCE" == true ]]; then
+              git commit --allow-empty -m "Force update MaxMind data"
+            else
+              echo "No changes to commit."
+              exit 0
+            fi
+          else
+            bash common.sh commit "Update MaxMind data"
+          fi
+          push_with_rebase "$GH_TOKEN" main
