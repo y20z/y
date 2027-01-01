@@ -460,7 +460,6 @@ jobs:
 
       # 即使 Publish 因仓库无变化而跳过，也清理历史 Release；不会创建新版本。
       - name: Keep only the latest GeoIP Release after successful job
-        if: ${{ success() }}
         env:
           GH_TOKEN: ${{ github.token }}
           R_TOKEN: ${{ secrets.TOKEN }}
