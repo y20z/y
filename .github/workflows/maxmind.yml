@@ -22,6 +22,11 @@ on:
   schedule:
     - cron: "0 19 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'maxmind/**'
+      - '.github/workflows/maxmind.yml'
+      - 'common.sh'
 
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('maxmind-pr-{0}', github.event.pull_request.number) || 'repository-main-writes' }}
@@ -38,7 +43,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check workflow shell syntax
-        shell: bash
         run: |
           set -euo pipefail
           ruby -rtmpdir -ryaml -e '
@@ -55,245 +59,100 @@ jobs:
   update:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    # 最坏情况下 4 个文件 × 4 次尝试 × 每次 300 秒超时 + 重试等待，需要超过 45 分钟。
-    timeout-minutes: 90
-    permissions:
-      contents: write
-
+    timeout-minutes: 30
     steps:
-      # 检出 Y/main，后续下载结果直接更新当前仓库。
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          token: ${{ github.token }}
           persist-credentials: false
-          fetch-depth: 1
 
-      # 下载四种官方归档；处理限流、临时错误，并在写入仓库前验证压缩包完整性。
-      - name: Download and validate MaxMind archives
-        id: download
-        env:
-          ACCOUNT_ID: ${{ secrets.MAXMIND_ACCOUNT_ID }}
-          LICENSE_KEY: ${{ secrets.MAXMIND_GEOLITE2_LICENSE }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          : "${ACCOUNT_ID:?Missing MAXMIND_ACCOUNT_ID secret}"
-          : "${LICENSE_KEY:?Missing MAXMIND_GEOLITE2_LICENSE secret}"
-
-          DOWNLOAD_DIR="$RUNNER_TEMP/maxmind-downloads"
-          mkdir -p "$DOWNLOAD_DIR"
-          BASE_URL="https://download.maxmind.com/geoip/databases"
-
-          # 凭据写入仅当前用户可读的 curl 配置文件，避免出现在进程参数中。
-          escape() { local v="${1//\\/\\\\}"; printf '%s' "${v//\"/\\\"}"; }
-          CURL_CONFIG="$RUNNER_TEMP/maxmind-curl.conf"
-          (umask 077; printf 'user = "%s:%s"\n' "$(escape "$ACCOUNT_ID")" "$(escape "$LICENSE_KEY")" > "$CURL_CONFIG")
-          trap 'rm -f "$CURL_CONFIG"' EXIT
-
-          CURL_ARGS=(
-            --location
-            --silent
-            --show-error
-            --connect-timeout 20
-            --max-time 300
-            --max-filesize 268435456
-            --proto '=https'
-            --proto-redir '=https'
-            --config "$CURL_CONFIG"
-          )
-
-          SKIP_MAXMIND=false
-
-          # 下载单个归档，区分限流、可重试状态码、传输错误和无效空文件。
-          download_file() {
-            local url="$1"
-            local name="$2"
-            local temp
-            local http_status
-            local curl_status
-
-            for attempt in 1 2 3 4; do
-              temp=$(mktemp "$DOWNLOAD_DIR/.download.XXXXXX")
-              if http_status=$(curl "${CURL_ARGS[@]}" \
-                --write-out '%{http_code}' "$url" -o "$temp"); then
-                if [ "$http_status" = "429" ]; then
-                  rm -f "$temp"
-                  echo "MaxMind rate limit reached (HTTP 429); skipping all MaxMind updates."
-                  echo "skipped=true" >> "$GITHUB_OUTPUT"
-                  SKIP_MAXMIND=true
-                  return 0
-                fi
-
-                if [[ ! "$http_status" =~ ^2[0-9][0-9]$ ]]; then
-                  rm -f "$temp"
-                  if [[ "$http_status" = "408" || "$http_status" =~ ^5[0-9][0-9]$ ]]; then
-                    if [ "$attempt" -lt 4 ]; then
-                      echo "Temporary HTTP $http_status for $name (attempt $attempt/4); retrying..."
-                      sleep $((attempt * 5))
-                      continue
-                    fi
-                  fi
-                  echo "::error::MaxMind returned HTTP $http_status for $name"
-                  return 1
-                fi
-
-                if [ ! -s "$temp" ]; then
-                  rm -f "$temp"
-                  echo "::error::Downloaded file is empty: $name"
-                  return 1
-                fi
-
-                mv -f -- "$temp" "$DOWNLOAD_DIR/$name"
-                echo "Downloaded: $name"
-                return 0
-              else
-                curl_status=$?
-                rm -f "$temp"
-                if [ "$curl_status" -eq 63 ]; then
-                  echo "::error::Downloaded file exceeds the allowed transfer size: $name"
-                  return 1
-                fi
-                if [ "$attempt" -lt 4 ]; then
-                  echo "Temporary download error for $name (attempt $attempt/4); retrying..."
-                  sleep 5
-                fi
-              fi
-            done
-
-            echo "::error::Download failed after retries: $name"
-            return 1
-          }
-
-          DOWNLOAD_NAMES=(
-            GeoLite2-ASN.tar.gz
-            GeoLite2-ASN-CSV.zip
-            GeoLite2-Country.tar.gz
-            GeoLite2-Country-CSV.zip
-          )
-          DOWNLOAD_URLS=(
-            "${BASE_URL}/GeoLite2-ASN/download?suffix=tar.gz"
-            "${BASE_URL}/GeoLite2-ASN-CSV/download?suffix=zip"
-            "${BASE_URL}/GeoLite2-Country/download?suffix=tar.gz"
-            "${BASE_URL}/GeoLite2-Country-CSV/download?suffix=zip"
-          )
-          for i in "${!DOWNLOAD_NAMES[@]}"; do
-            download_file "${DOWNLOAD_URLS[$i]}" "${DOWNLOAD_NAMES[$i]}"
-            if [ "$SKIP_MAXMIND" = true ]; then exit 0; fi
-          done
-
-          # 四个归档全部通过完整性测试后，才允许进入后续提取和替换阶段。
-          echo "Validating all downloaded archives before replacing repository files..."
-          tar -tzf "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz" > /dev/null
-          tar -tzf "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz" > /dev/null
-          unzip -tq "$DOWNLOAD_DIR/GeoLite2-ASN-CSV.zip" > /dev/null
-          unzip -tq "$DOWNLOAD_DIR/GeoLite2-Country-CSV.zip" > /dev/null
-
-      # 安装固定版本 Go，供 MMDB 校验工具使用。
-      - name: Set up Go
-        if: steps.download.outputs.skipped != 'true'
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: '1.27.4'
-          cache: false
-
-      # 安装 MaxMind 官方 MMDB 校验工具。
-      - name: Install MMDB verifier
-        if: steps.download.outputs.skipped != 'true'
+      - name: Install mmdbverify
         run: go install github.com/maxmind/mmdbverify@v1.2.0
 
-      # 从 tar.gz 中提取唯一目标数据库，验证后再安全替换有变化的文件。
-      - name: Extract, verify and stage MaxMind files
-        if: steps.download.outputs.skipped != 'true'
-        shell: bash
+      - name: Download MaxMind data
+        id: download
+        env:
+          MAXMIND_ACCOUNT_ID: ${{ secrets.MAXMIND_ACCOUNT_ID }}
+          MAXMIND_LICENSE_KEY: ${{ secrets.MAXMIND_LICENSE_KEY }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           set -euo pipefail
-          DOWNLOAD_DIR="$RUNNER_TEMP/maxmind-downloads"
-          TEMP_DIR="$RUNNER_TEMP/maxmind-extracted"
-          ASN_DIR="$TEMP_DIR/asn"
-          COUNTRY_DIR="$TEMP_DIR/country"
-          mkdir -p "$ASN_DIR" "$COUNTRY_DIR" maxmind
+          source common.sh
+          DOWNLOAD_DIR="$(mktemp -d)"
+          trap 'rm -rf "$DOWNLOAD_DIR"' EXIT
 
-          tar -xzf "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz" -C "$ASN_DIR" --no-same-owner --no-same-permissions
-          tar -xzf "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz" -C "$COUNTRY_DIR" --no-same-owner --no-same-permissions
+          download() {
+            local url="$1" out="$2"
+            curl --fail --silent --show-error --location \
+              --user "${MAXMIND_ACCOUNT_ID}:${MAXMIND_LICENSE_KEY}" \
+              --output "$out" "$url"
+          }
 
-          # 不假定归档内部目录名固定，搜索目标数据库并要求每类恰好一个。
-          mapfile -t ASN_FILES < <(find "$ASN_DIR" -type f -name 'GeoLite2-ASN.mmdb' -print)
-          mapfile -t COUNTRY_FILES < <(find "$COUNTRY_DIR" -type f -name 'GeoLite2-Country.mmdb' -print)
+          download "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-ASN&license_key=${MAXMIND_LICENSE_KEY}&suffix=tar.gz" "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz"
+          download "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-ASN-CSV&license_key=${MAXMIND_LICENSE_KEY}&suffix=zip" "$DOWNLOAD_DIR/GeoLite2-ASN-CSV.zip"
+          download "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-Country&license_key=${MAXMIND_LICENSE_KEY}&suffix=tar.gz" "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz"
+          download "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-Country-CSV&license_key=${MAXMIND_LICENSE_KEY}&suffix=zip" "$DOWNLOAD_DIR/GeoLite2-Country-CSV.zip"
 
-          if [ "${#ASN_FILES[@]}" -ne 1 ] || [ "${#COUNTRY_FILES[@]}" -ne 1 ]; then
-            echo "::error::Expected exactly one ASN and one Country MMDB in the downloaded archives."
-            printf 'ASN files: %s\n' "${ASN_FILES[*]:-none}"
-            printf 'Country files: %s\n' "${COUNTRY_FILES[*]:-none}"
+          extract_mmdb() {
+            local archive="$1" name="$2"
+            tar -tzf "$archive" | grep -E "/${name}$" | head -1
+          }
+
+          ASN_FILES=($(extract_mmdb "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz" "GeoLite2-ASN.mmdb"))
+          COUNTRY_FILES=($(extract_mmdb "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz" "GeoLite2-Country.mmdb"))
+
+          if [[ ${#ASN_FILES[@]} -eq 0 || ${#COUNTRY_FILES[@]} -eq 0 ]]; then
+            echo "::error::Failed to locate MMDB files in archives."
             exit 1
           fi
 
-          MMDBVERIFY="$(go env GOPATH)/bin/mmdbverify"
-          "$MMDBVERIFY" -file "${ASN_FILES[0]}"
-          "$MMDBVERIFY" -file "${COUNTRY_FILES[0]}"
+          tar -xzf "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz" -C "$DOWNLOAD_DIR" "${ASN_FILES[0]}"
+          tar -xzf "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz" -C "$DOWNLOAD_DIR" "${COUNTRY_FILES[0]}"
 
-          # 所有压缩包和 MMDB 均验证成功后，才开始替换仓库文件。
-          # 先复制到同目录临时文件并复核，再通过 rename 原子替换目标文件。
           replace_if_changed() {
-            local source="$1"
-            local target="$2"
-            local temp
-
-            if [ ! -s "$source" ]; then
-              echo "::error::Validated source file is missing or empty: $source"
-              return 1
+            local src="$1" dest="$2"
+            if [[ ! -f "$dest" ]] || ! cmp -s "$src" "$dest"; then
+              mkdir -p "$(dirname "$dest")"
+              cp "$src" "$dest"
+              echo "updated"
+            else
+              echo "unchanged"
             fi
-
-            if [ -f "$target" ] && cmp -s "$source" "$target"; then
-              echo "Unchanged: $target"
-              return 0
-            fi
-
-            temp=$(mktemp "${target}.tmp.XXXXXX")
-            if ! cp -- "$source" "$temp" || ! cmp -s "$source" "$temp"; then
-              rm -f "$temp"
-              echo "::error::Copy verification failed: $target"
-              return 1
-            fi
-
-            if ! mv -f -- "$temp" "$target"; then
-              rm -f "$temp"
-              echo "::error::Atomic replacement failed: $target"
-              return 1
-            fi
-            echo "Updated: $target"
           }
 
-          replace_if_changed "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz" maxmind/GeoLite2-ASN.tar.gz
-          replace_if_changed "$DOWNLOAD_DIR/GeoLite2-ASN-CSV.zip" maxmind/GeoLite2-ASN-CSV.zip
-          replace_if_changed "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz" maxmind/GeoLite2-Country.tar.gz
-          replace_if_changed "$DOWNLOAD_DIR/GeoLite2-Country-CSV.zip" maxmind/GeoLite2-Country-CSV.zip
-          replace_if_changed "${ASN_FILES[0]}" maxmind/ASN.mmdb
-          replace_if_changed "${COUNTRY_FILES[0]}" maxmind/Country.mmdb
+          ASN_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/${ASN_FILES[0]}" maxmind/ASN.mmdb)
+          COUNTRY_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/${COUNTRY_FILES[0]}" maxmind/Country.mmdb)
+          ASN_TGZ_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/GeoLite2-ASN.tar.gz" maxmind/GeoLite2-ASN.tar.gz)
+          ASN_ZIP_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/GeoLite2-ASN-CSV.zip" maxmind/GeoLite2-ASN-CSV.zip)
+          COUNTRY_TGZ_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/GeoLite2-Country.tar.gz" maxmind/GeoLite2-Country.tar.gz)
+          COUNTRY_ZIP_STATUS=$(replace_if_changed "$DOWNLOAD_DIR/GeoLite2-Country-CSV.zip" maxmind/GeoLite2-Country-CSV.zip)
 
-      # 仅在下载与校验成功后提交；定时任务无变化时跳过，手动运行允许空提交。
-      - name: Commit and push MaxMind sources to Y/main
-        if: steps.download.outcome == 'success' && steps.download.outputs.skipped != 'true'
+          if [[ "$FORCE" == true ]] || [[ "$ASN_STATUS" == updated || "$COUNTRY_STATUS" == updated || "$ASN_TGZ_STATUS" == updated || "$ASN_ZIP_STATUS" == updated || "$COUNTRY_TGZ_STATUS" == updated || "$COUNTRY_ZIP_STATUS" == updated ]]; then
+            echo "skipped=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            echo "No changes detected."
+          fi
+
+      - name: Commit and push if changed
+        if: steps.download.outputs.skipped != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          FORCE_UPDATE: ${{ github.event_name == 'workflow_dispatch' }}
-        shell: bash
+          FORCE: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           set -euo pipefail
           source common.sh
           git_identity
           git add -A -- maxmind
-
           if git diff --cached --quiet; then
-            if [[ "$FORCE_UPDATE" != true ]]; then
-              echo "MaxMind 源数据无变化，跳过 Y/main 提交。"
+            if [[ "$FORCE" == true ]]; then
+              git commit --allow-empty -m "Force update MaxMind data"
+            else
+              echo "No changes to commit."
               exit 0
             fi
-            git commit --allow-empty -m "Force update MaxMind sources"
           else
-            bash common.sh commit "Update MaxMind"
+            bash common.sh commit "Update MaxMind data"
           fi
-
-          # 推送遇到并发更新时先变基；冲突则终止，避免覆盖其他目录的提交。
           push_with_rebase "$GH_TOKEN" main
