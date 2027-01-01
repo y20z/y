@@ -1864,7 +1864,7 @@ func main() {
 	}
 	if len(prepared) > 0 {
 		if err := writeSourceReports(root, prepared); err != nil {
-			writeLog(fmt.Sprintf("Source report: %v", err))
+			fatal(fmt.Errorf("写入来源报告失败：%w", err))
 		}
 	}
 	successful, incomplete := selectCompleteDataSets(prepared)
@@ -1883,14 +1883,14 @@ func main() {
 		}
 		if !incomplete {
 			if e := writeReport(root, successful); e != nil {
-				writeLog(fmt.Sprintf("Conflict report: %v", e))
+				fatal(fmt.Errorf("写入规则冲突报告失败：%w", e))
 			}
 		} else {
 			writeLog("Conflict report unchanged because the current source set is incomplete.")
 		}
 	}
 	if incomplete {
-		fatal(fmt.Errorf("部分规则来源处理失败，受影响的旧输出已保留，请检查 rules/scripts/report.md"))
+		fatal(fmt.Errorf("部分规则来源处理失败，受影响的旧输出已保留，请检查 rules/data/report.md"))
 	}
 }
 
