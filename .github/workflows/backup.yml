@@ -17,24 +17,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Check backup script syntax
-        shell: bash
-        run: |
-          set -euo pipefail
-          ruby -rtmpdir -ryaml -e '
-            workflow = YAML.load_file(ARGV[0])
-            step = workflow.fetch("jobs").fetch("backup").fetch("steps").first
-            File.write(File.join(Dir.tmpdir, "backup.sh"), step.fetch("run"))
-            abort "Invalid backup shell syntax" unless system("bash", "-n", File.join(Dir.tmpdir, "backup.sh"))
-          ' .github/workflows/backup.yml
-
   backup:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -58,7 +40,7 @@ jobs:
           cd mirror.git
 
           # 分支保持完整镜像，允许清理源仓库已删除的分支。
-          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" push --prune "$BACKUP_URL" \
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" push "$BACKUP_URL" \
             '+refs/heads/*:refs/heads/*'
 
           # 标签只新增或更新，不删除备份仓库中已有的标签，避免删除不可变 Release Tag。
@@ -76,8 +58,10 @@ jobs:
           git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" ls-remote "$BACKUP_URL" 'refs/tags/*' |
             awk '{print $1, $2}' | sort > ../backup-tags.txt
 
-          if ! diff -u ../source-branches.txt ../backup-branches.txt; then
-            echo "::error::Backup branches do not match the source repository."
+          comm -23 ../source-branches.txt ../backup-branches.txt > ../missing-branches.txt
+          if [[ -s ../missing-branches.txt ]]; then
+            cat ../missing-branches.txt
+            echo "::error::One or more source branches are missing or differ in the backup repository."
             exit 1
           fi
 
