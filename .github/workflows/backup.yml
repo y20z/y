@@ -51,33 +51,42 @@ jobs:
           set -euo pipefail
           : "${SOURCE_TOKEN:?Missing source token}"
           : "${BACKUP_TOKEN:?Missing BACKUP_TOKEN secret}"
-          SOURCE_REPO="${GITHUB_REPOSITORY}"
-          BACKUP_REPO="${SOURCE_REPO%%/*}/backup"
 
-          git clone --mirror "https://x-access-token:${SOURCE_TOKEN}@github.com/${SOURCE_REPO}.git" source.git
-          git clone --mirror "https://x-access-token:${BACKUP_TOKEN}@github.com/${BACKUP_REPO}.git" backup.git || {
-            echo "::error::Unable to clone backup repository."
-            exit 1
-          }
+          SOURCE_AUTH="$(printf 'x-access-token:%s' "$SOURCE_TOKEN" | base64 | tr -d '\n')"
+          BACKUP_AUTH="$(printf 'x-access-token:%s' "$BACKUP_TOKEN" | base64 | tr -d '\n')"
+          SOURCE_URL="https://github.com/y20z/y.git"
+          BACKUP_URL="https://github.com/y02z/y.git"
 
-          cd backup.git
-          git remote add source ../source.git
-          git fetch source
+          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" clone --bare "$SOURCE_URL" mirror.git
+          cd mirror.git
 
-          # Push all branches and tags from source to backup
-          git push --mirror source
+          # 分支保持完整镜像，允许清理源仓库已删除的分支。
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" push --prune "$BACKUP_URL" \
+            '+refs/heads/*:refs/heads/*'
 
-          # Verify
-          SOURCE_BRANCHES=$(git --git-dir=../source.git for-each-ref --format='%(refname)' refs/heads | sort)
-          BACKUP_BRANCHES=$(git for-each-ref --format='%(refname)' refs/heads | sort)
-          if [[ "$SOURCE_BRANCHES" != "$BACKUP_BRANCHES" ]]; then
+          # 标签只新增或更新，不删除备份仓库中已有的标签，避免删除不可变 Release Tag。
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" push "$BACKUP_URL" \
+            '+refs/tags/*:refs/tags/*'
+
+          # 分支必须完全一致；源仓库的标签必须全部存在且指向相同对象。
+          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" ls-remote "$SOURCE_URL" 'refs/heads/*' |
+            awk '{print $1, $2}' | sort > ../source-branches.txt
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" ls-remote "$BACKUP_URL" 'refs/heads/*' |
+            awk '{print $1, $2}' | sort > ../backup-branches.txt
+
+          git -c "http.extraHeader=Authorization: Basic $SOURCE_AUTH" ls-remote "$SOURCE_URL" 'refs/tags/*' |
+            awk '{print $1, $2}' | sort > ../source-tags.txt
+          git -c "http.extraHeader=Authorization: Basic $BACKUP_AUTH" ls-remote "$BACKUP_URL" 'refs/tags/*' |
+            awk '{print $1, $2}' | sort > ../backup-tags.txt
+
+          if ! diff -u ../source-branches.txt ../backup-branches.txt; then
             echo "::error::Backup branches do not match the source repository."
             exit 1
           fi
 
-          SOURCE_TAGS=$(git --git-dir=../source.git for-each-ref --format='%(refname) %(objectname)' refs/tags | sort)
-          BACKUP_TAGS=$(git for-each-ref --format='%(refname) %(objectname)' refs/tags | sort)
-          if [[ "$SOURCE_TAGS" != "$BACKUP_TAGS" ]]; then
+          comm -23 ../source-tags.txt ../backup-tags.txt > ../missing-tags.txt
+          if [[ -s ../missing-tags.txt ]]; then
+            cat ../missing-tags.txt
             echo "::error::One or more source tags are missing or differ in the backup repository."
             exit 1
           fi
