@@ -131,27 +131,10 @@ jobs:
           fi
           unset SYNC_TOKEN
 
-          # 仅累计允许公开的来源记录；发布成功前保留这些记录以便失败后重试。
-          PENDING_DIR="res/scripts/vendor/pending-logs"
-          mkdir -p "$PENDING_DIR"
-          if [ -s "$CHANGELOG_FILE" ]; then
-            while IFS=$'\t' read -r KEY SOURCE STATUS NAME DIFF_PATH RELATIVE_PATH; do
-              [[ " $PUBLIC_LOG_KEYS " == *" $KEY "* ]] || continue
-              if [[ -n "$DIFF_PATH" && "$DIFF_PATH" != "-" && -f "$DIFF_PATH" ]]; then
-                DIFF_FILE="$(mktemp "$PENDING_DIR/diff-XXXXXX.patch")"
-                cp -- "$DIFF_PATH" "$DIFF_FILE"
-                DIFF_PATH="$DIFF_FILE"
-              fi
-              printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$KEY" "$SOURCE" "$STATUS" "$NAME" "$DIFF_PATH" "$RELATIVE_PATH" >> "$PENDING_DIR/changelog.tsv"
-            done < "$CHANGELOG_FILE"
-            awk -F '\t' '$5 != "-" { print $5 }' "$CHANGELOG_FILE" |
-              while IFS= read -r DIFF_PATH; do
-                [[ "$DIFF_PATH" == /* ]] && rm -f -- "$DIFF_PATH"
-              done
-          fi
-          PENDING_CHANGELOG="$GITHUB_WORKSPACE/$PENDING_DIR/changelog.tsv"
+          # 更新记录和差异文件仅在本次运行的临时目录中使用，不写入仓库。
+          PENDING_CHANGELOG="$CHANGELOG_FILE"
 
-          # 根据累计待发布记录判断，确保失败记录可在后续无更新时重试。
+          # 仅在本轮存在允许公开的来源变更时发布日志。
           if [ -s "$PENDING_CHANGELOG" ]; then
             echo "has_changelog=true" >> "$GITHUB_OUTPUT"
           else
@@ -175,11 +158,8 @@ jobs:
             fi
           done
 
-          # 总报告和待发布记录只有内容变化时才提交。
+          # 总报告只有内容变化时才提交。
           git add -- res/scripts/vendor/report.md
-          if [ -s "$PENDING_DIR/changelog.tsv" ]; then
-            git add -- "$PENDING_DIR"
-          fi
           if ! git diff --cached --quiet; then
             bash common.sh commit "Update resource sync"
           fi
@@ -214,7 +194,7 @@ jobs:
         shell: bash
         env:
           TOKEN: ${{ secrets.TOKEN }}
-          PENDING_CHANGELOG: ${{ github.workspace }}/res/scripts/vendor/pending-logs/changelog.tsv
+          PENDING_CHANGELOG: ${{ runner.temp }}/source-changelog.tsv
         run: |
           set -euo pipefail
           source "$GITHUB_WORKSPACE/common.sh"
@@ -340,23 +320,6 @@ jobs:
           # 推送失败时重新获取远端并变基，避免覆盖并发写入。
           push_with_rebase "$TOKEN" res-logs
 
-      # 只有公开日志发布成功后才清除 Y/main 中对应的待发布记录。
-      - name: Clear published logs
-        if: steps.publish.outcome == 'success' && steps.sync.outputs.has_changelog == 'true'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          source common.sh
-          rm -rf res/scripts/vendor/pending-logs
-          git add -A -- res/scripts/vendor/pending-logs
-          if ! git diff --cached --quiet; then
-            git_identity
-            bash common.sh commit "Clear published resource logs"
-            push_with_rebase "$GH_TOKEN" main
-          fi
-
       # 将 res-logs 分支整理为逐文件提交历史，便于追踪单个日志文件。
       - name: Ensure per-file R res-logs history
         if: steps.r_checkout.outcome == 'success' && steps.publish.outcome == 'success'
@@ -364,7 +327,7 @@ jobs:
           GH_TOKEN: ${{ secrets.TOKEN }}
         run: bash common.sh snapshot --repo "$R_REPO" --branch res-logs
 
-      # 发布失败时在资源报告中记录错误，保留待发布记录供下次重试。
+      # 发布失败时在资源报告中记录错误；本轮临时日志不会写入仓库。
       - name: Record public logs failure
         if: always() && (steps.r_checkout.outcome == 'failure' || steps.publish.outcome == 'failure')
         shell: bash
@@ -373,7 +336,7 @@ jobs:
         run: |
           set -euo pipefail
           source common.sh
-          MESSAGE="- R 来源更新记录推送失败，请检查 TOKEN 权限及 R 仓库状态。"
+          MESSAGE="- R 来源更新记录推送失败，本轮日志未发布；请检查 TOKEN 权限及 R 仓库状态。"
           REPORT="res/scripts/vendor/report.md"
           if grep -Fqx -- "$MESSAGE" "$REPORT" 2>/dev/null; then
             echo "该失败信息已经记录，无需重复写入。"
