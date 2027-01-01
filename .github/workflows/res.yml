@@ -13,6 +13,7 @@ env:
   PUBLIC_LOGS_ENABLED: "true"
 
 on:
+  pull_request:
   schedule:
     - cron: "30 19 * * *"
   workflow_dispatch:
@@ -28,6 +29,8 @@ concurrency:
 jobs:
   validate:
     if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
